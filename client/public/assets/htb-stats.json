@@ -1,14 +1,14 @@
 {
-  "fetchedAt": "2026-11-27T18:55:07.936Z",
-  "generatedAt": "2026-11-27T18:55:07.936Z",
-  "commit": "2e5e937",
-  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/46052927634",
+  "fetchedAt": "2026-11-28T17:29:46.185Z",
+  "generatedAt": "2026-11-28T17:29:46.185Z",
+  "commit": "d3deed1",
+  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/46170744638",
   "userId": 1704613,
   "profile": {
     "name": "SojuPunisher",
     "avatar": "/assets/htb-avatar.png",
     "rank": "Pro Hacker",
-    "ranking": 891,
+    "ranking": 897,
     "points": 184,
     "user_owns": 50,
     "system_owns": 50,
@@ -18,20 +18,20 @@
     "team": "SystemZero",
     "current_rank_progress": 0,
     "next_rank": "Elite Hacker",
-    "next_rank_points": 11.102,
-    "rank_ownership": 15.86,
+    "next_rank_points": 10.962,
+    "rank_ownership": 15.66,
     "rank_requirement": 45
   },
   "activity": [],
   "challenges": {
     "solved": 213,
-    "total": 864
+    "total": 865
   },
   "challengeCategories": [
     {
       "name": "Reversing",
       "solved": 10,
-      "total": 102,
+      "total": 103,
       "percentage": 10
     },
     {
