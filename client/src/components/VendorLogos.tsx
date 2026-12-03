@@ -101,4 +101,5 @@ export const VENDOR_LOGOS: Record<string, FC<LogoProps>> = {
   vertx: VertxLogo,
   openbao: OpenbaoLogo,
   james: ApacheLogo,
+  nifi: ApacheLogo,
 };

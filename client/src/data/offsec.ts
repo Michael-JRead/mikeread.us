@@ -233,6 +233,15 @@ export const VENDORS: VendorInfo[] = [
     brand: "#C99A5B",
     mono: "JM",
   },
+  {
+    key: "nifi",
+    match: "Apache NiFi",
+    name: "Apache NiFi",
+    org: "Apache Software Foundation",
+    blurb: "The dataflow platform for routing, transforming and moving data between systems.",
+    brand: "#7FA6BC",
+    mono: "NI",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -744,8 +753,9 @@ export const DISCLOSURES: Disclosure[] = [
     cwe: "CWE-297 / CWE-300",
     type: "Improper certificate validation with host mismatch (man-in-the-middle)",
     status: "CVE published",
-    // Spring's advisory scores CVSS 3.1 5.0 (AV:A/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L).
-    // The CVE record is not in the CVE List yet, so NVD is not linked until it is.
+    // VMware's CVE record and Spring's advisory both score CVSS 3.1 5.0
+    // (AV:A/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L). The record lists no CWE; the CWEs are
+    // the ones the advisory cites.
     severity: "Medium · CVSS 5.0",
     ref: "CVE-2026-59373",
     cveScores: {
@@ -755,6 +765,7 @@ export const DISCLOSURES: Disclosure[] = [
       "Spring Boot's Redis auto-configuration, when it set up an SSL connection with the Jedis client, did not turn on TLS hostname verification, so a certificate the trust store accepted for any host was accepted for the Redis server. An attacker on the network path could intercept or alter cache traffic. Fixed in 4.1.3 and 4.0.10, and in enterprise releases for the older lines.",
     links: [
       { label: "CVE-2026-59373", url: "https://www.cve.org/CVERecord?id=CVE-2026-59373" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-59373" },
       { label: "Spring advisory", url: "https://spring.io/security/cve-2026-59373" },
     ],
     summary: [
@@ -1417,6 +1428,62 @@ export const DISCLOSURES: Disclosure[] = [
       "Mime4J's MimeConfig had no part-count or nesting-depth limit in any profile, and James's MessageParserImpl parses untrusted inbound mail with MimeConfig.PERMISSIVE, building the full recursive DOM: one BodyPart, Header and BodyDescriptor set per part, with large bodies spooled to disk, so the cost tracks the number of parts rather than the size of the message",
       "Demonstrated end to end against the apache/james 3.9.0 image over unauthenticated SMTP: a 3.5 MB message of 500,000 empty parts to a local recipient raised OutOfMemoryError in the delivery path and left mail delivery down until a restart, while a larger 23 MB single-part control was delivered normally. maxmessagesize does not help at any usable value",
       "Two identifiers: CVE-2026-85108 for the Mime4J library and CVE-2026-85111 for James server. Fixed in Mime4J 0.8.15, which enforces new limits with safer defaults, and James 3.9.1",
+    ],
+  },
+  // Apache NiFi — two findings published together on 2026-12-02, each with a
+  // CVSS 4.0 score in its record alongside Apache's word rating.
+  {
+    title:
+      "Apache NiFi: missing authorization for Controller Service referencing-component updates lets an authenticated user start or stop flow components",
+    short: "Empty revision map skips authorization → any user starts or stops a Controller Service's referencing components",
+    vendor: "Apache NiFi",
+    cwe: "CWE-862",
+    type: "Missing authorization (authenticated user, component-level policies)",
+    status: "CVE published",
+    severity: "Medium · CVSS 6.1 (v4.0)",
+    ref: "CVE-2026-97733",
+    cveScores: {
+      "CVE-2026-97733": { score: 6.1, version: "4.0" },
+    },
+    tagline:
+      "NiFi's Controller Service references endpoint authorized a state change by iterating the referencing-component revisions supplied in the request, then acted on the full set of referencing components it resolved itself. An authenticated user could send an empty set, so nothing was authorized, and still enable or disable referencing Controller Services and start or stop referencing Processors, Reporting Tasks and Flow Analysis Rules. Affects deployments that use component-level authorization policies; fixed in 2.13.0.",
+    links: [
+      { label: "CVE-2026-97733", url: "https://www.cve.org/CVERecord?id=CVE-2026-97733" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-97733" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/9dmd3xbsosnb28vfq5fnvk2tpw8sjz0x" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache NiFi PMC",
+      "PUT /nifi-api/controller-services/{id}/references rejected only a null referencingComponentRevisions map, and its authorization loop iterated that caller-supplied map; with an empty map nothing was checked, while the DAO resolved the service's whole transitive referencing closure server-side and changed its state",
+      "Demonstrated on 2.11.0 with managed authorization: a user holding no access policies at all enabled three referencing Controller Services and started a transitive processor; the same request with a non-empty map returned 403 and changed nothing",
+      "Affects Apache NiFi 1.0.0 through 2.12.0 where component-level authorization policies separate users; fixed in 2.13.0",
+    ],
+  },
+  {
+    title:
+      "Apache NiFi: Parameter Context update and validation requests authorize the identifier in the path but act on the identifier in the body",
+    short: "JSON member order desyncs the Parameter Context ID check → edits to another tenant's context",
+    vendor: "Apache NiFi",
+    cwe: "CWE-639",
+    type: "Authorization bypass through a user-controlled key",
+    status: "CVE published",
+    severity: "Low · CVSS 2.3 (v4.0)",
+    ref: "CVE-2026-97734",
+    cveScores: {
+      "CVE-2026-97734": { score: 2.3, version: "4.0" },
+    },
+    tagline:
+      "NiFi's Parameter Context update endpoint authorized the identifier in the request path, applied the change to the identifier in the request body, and guarded the two with an entity-level comparison that a setter side effect let the order of JSON members defeat. A user with write access to one Parameter Context could rename another tenant's context, rewrite its description and change its unreferenced parameters, while referenced parameters stayed protected. Fixed in 2.13.0, which requires the body identifier to match the path.",
+    links: [
+      { label: "CVE-2026-97734", url: "https://www.cve.org/CVERecord?id=CVE-2026-97734" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-97734" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/sv20mkwzgv3fnhlhgmv8n1kzwyc6t1dn" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache NiFi PMC",
+      "ParameterContextEntity.setComponent() overwrote the entity id as a side effect, so a body that put component before id made the entity-level guard compare the caller's own id with itself while the update acted on the victim context named in the component",
+      "Demonstrated on 2.11.0 with managed authorization: a user with read and write on only its own context renamed another tenant's context and changed an unreferenced parameter; the same request with id before component returned 400. Referenced parameters stayed protected by component authorization",
+      "Affects Apache NiFi 1.10.0 through 2.12.0 where Parameter Contexts carry different authorization levels; fixed in 2.13.0",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates
