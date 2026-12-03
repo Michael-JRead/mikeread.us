@@ -582,6 +582,33 @@ export const DISCLOSURES: Disclosure[] = [
     ],
   },
   {
+    title:
+      "Netty: unbounded growth of the pending HPACK dynamic-table-size-update buffer from repeated SETTINGS_HEADER_TABLE_SIZE changes",
+    short: "Repeated HTTP/2 table-size SETTINGS grow an unbounded HPACK buffer → heap exhaustion before any request",
+    vendor: "Netty",
+    cwe: "CWE-770",
+    type: "Allocation of resources without limits (unauthenticated HTTP/2 DoS)",
+    status: "CVE published",
+    severity: "High · CVSS 7.5",
+    ref: "CVE-2026-142450",
+    cveScores: {
+      "CVE-2026-142450": { score: 7.5, version: "3.1" },
+    },
+    tagline:
+      "Every change a peer made to HTTP/2's SETTINGS_HEADER_TABLE_SIZE appended a 6-byte dynamic-table-size update to a per-connection heap buffer that had no size limit, was never coalesced, and was drained only when the server next wrote headers. A peer that kept changing the setting without ever opening a stream grew it until the JVM ran out of heap: default servers hit OutOfMemoryError after about 232 MiB of SETTINGS traffic, in 11 to 14 seconds at a 192 MB heap. Fixed in 4.2.19.Final and 4.1.139.Final.",
+    links: [
+      { label: "CVE-2026-142450", url: "https://www.cve.org/CVERecord?id=CVE-2026-142450" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-142450" },
+      { label: "GHSA-2p3h-phr9-jf38", url: "https://github.com/netty/netty/security/advisories/GHSA-2p3h-phr9-jf38" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Netty project",
+      "Each SETTINGS_HEADER_TABLE_SIZE change appends to DefaultHttp2HeadersEncoder.tableSizeChangeOutput, an unpooled heap ByteBuf with no capacity ceiling that is never coalesced and is drained only when a HEADERS or PUSH_PROMISE block is written, so an unauthenticated peer that never sends a request grows it without limit",
+      "Default-configured servers reached OutOfMemoryError after about 232 MiB of SETTINGS traffic in 11 to 14 seconds at -Xmx192m, on both 4.1.137.Final and 4.2.17.Final, with no stream ever opened",
+      "Affects netty-codec-http2 through 4.1.138.Final and 4.2.0.Final through 4.2.18.Final; fixed in 4.1.139.Final and 4.2.19.Final",
+    ],
+  },
+  {
     title: "Quarkus websockets-next: unbounded inbound message buffering enables a single-connection heap-exhaustion DoS",
     short: "websockets-next unbounded message buffering → single-connection OOM DoS",
     vendor: "Quarkus / Red Hat",
