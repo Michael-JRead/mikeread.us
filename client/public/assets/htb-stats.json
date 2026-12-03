@@ -1,15 +1,15 @@
 {
-  "fetchedAt": "2026-12-02T06:50:35.381Z",
-  "generatedAt": "2026-12-02T06:50:35.381Z",
-  "commit": "42d803b",
-  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/46827782371",
+  "fetchedAt": "2026-12-03T11:27:43.063Z",
+  "generatedAt": "2026-12-03T11:27:43.063Z",
+  "commit": "dcf5ac8",
+  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/47096114994",
   "userId": 1704613,
   "profile": {
     "name": "SojuPunisher",
     "avatar": "/assets/htb-avatar.png",
     "rank": "Pro Hacker",
-    "ranking": 901,
-    "points": 184,
+    "ranking": 894,
+    "points": 136,
     "user_owns": 50,
     "system_owns": 50,
     "user_bloods": 0,
@@ -24,7 +24,7 @@
   },
   "activity": [],
   "challenges": {
-    "solved": 213,
+    "solved": 300,
     "total": 865
   },
   "challengeCategories": [
@@ -42,15 +42,15 @@
     },
     {
       "name": "Pwn",
-      "solved": 6,
+      "solved": 55,
       "total": 137,
-      "percentage": 4
+      "percentage": 40
     },
     {
       "name": "Web",
-      "solved": 16,
+      "solved": 54,
       "total": 174,
-      "percentage": 9
+      "percentage": 31
     },
     {
       "name": "Misc",
