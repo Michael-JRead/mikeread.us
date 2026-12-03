@@ -762,7 +762,7 @@ export const DISCLOSURES: Disclosure[] = [
       "CVE-2026-59373": { score: 5.0, version: "3.1" },
     },
     tagline:
-      "Spring Boot's Redis auto-configuration, when it set up an SSL connection with the Jedis client, did not turn on TLS hostname verification, so a certificate the trust store accepted for any host was accepted for the Redis server. An attacker on the network path could intercept or alter cache traffic. Fixed in 4.1.3 and 4.0.10, and in enterprise releases for the older lines.",
+      "Spring Boot's Redis auto-configuration, when it set up an SSL connection with the Jedis client, did not turn on TLS hostname verification, so a certificate the trust store accepted for any host was accepted for the Redis server. An attacker on the network path could intercept or alter Redis traffic. Fixed in 4.1.3 and 4.0.10, and in enterprise releases for the older lines.",
     links: [
       { label: "CVE-2026-59373", url: "https://www.cve.org/CVERecord?id=CVE-2026-59373" },
       { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-59373" },
@@ -1435,7 +1435,7 @@ export const DISCLOSURES: Disclosure[] = [
   {
     title:
       "Apache NiFi: missing authorization for Controller Service referencing-component updates lets an authenticated user start or stop flow components",
-    short: "Empty revision map skips authorization → any user starts or stops a Controller Service's referencing components",
+    short: "Empty revision map skips authorization → any authenticated user starts or stops a Controller Service's referencing components",
     vendor: "Apache NiFi",
     cwe: "CWE-862",
     type: "Missing authorization (authenticated user, component-level policies)",
@@ -1455,7 +1455,7 @@ export const DISCLOSURES: Disclosure[] = [
     summary: [
       "Discovered and responsibly disclosed privately to the Apache NiFi PMC",
       "PUT /nifi-api/controller-services/{id}/references rejected only a null referencingComponentRevisions map, and its authorization loop iterated that caller-supplied map; with an empty map nothing was checked, while the DAO resolved the service's whole transitive referencing closure server-side and changed its state",
-      "Demonstrated on 2.11.0 with managed authorization: a user holding no access policies at all enabled three referencing Controller Services and started a transitive processor; the same request with a non-empty map returned 403 and changed nothing",
+      "Demonstrated on 2.11.0 with managed authorization: a user who could not create processors or even read the target service enabled three referencing Controller Services and started a transitive processor, and with no access policies at all the attack still enabled the whole closure; the same request with a non-empty map returned 403 and changed nothing",
       "Affects Apache NiFi 1.0.0 through 2.12.0 where component-level authorization policies separate users; fixed in 2.13.0",
     ],
   },
@@ -1473,7 +1473,7 @@ export const DISCLOSURES: Disclosure[] = [
       "CVE-2026-97734": { score: 2.3, version: "4.0" },
     },
     tagline:
-      "NiFi's Parameter Context update endpoint authorized the identifier in the request path, applied the change to the identifier in the request body, and guarded the two with an entity-level comparison that a setter side effect let the order of JSON members defeat. A user with write access to one Parameter Context could rename another tenant's context, rewrite its description and change its unreferenced parameters, while referenced parameters stayed protected. Fixed in 2.13.0, which requires the body identifier to match the path.",
+      "NiFi's Parameter Context update endpoint authorized the identifier in the request path, applied the change to the identifier in the request body, and guarded the two with an entity-level comparison that a setter side effect let the order of JSON members defeat. A user with read and write access to one Parameter Context could rename another tenant's context, rewrite its description and change its unreferenced parameters, while referenced parameters stayed protected. Fixed in 2.13.0, which requires the body identifier to match the path.",
     links: [
       { label: "CVE-2026-97734", url: "https://www.cve.org/CVERecord?id=CVE-2026-97734" },
       { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-97734" },
