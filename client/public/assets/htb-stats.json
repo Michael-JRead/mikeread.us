@@ -1,14 +1,14 @@
 {
-  "fetchedAt": "2026-12-06T17:50:13.875Z",
-  "generatedAt": "2026-12-06T17:50:13.875Z",
-  "commit": "6580021",
-  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/47681498824",
+  "fetchedAt": "2026-12-07T22:48:40.091Z",
+  "generatedAt": "2026-12-07T22:48:40.091Z",
+  "commit": "35c62be",
+  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/47937949897",
   "userId": 1704613,
   "profile": {
     "name": "SojuPunisher",
     "avatar": "/assets/htb-avatar.png",
     "rank": "Pro Hacker",
-    "ranking": 886,
+    "ranking": 882,
     "points": 107,
     "user_owns": 50,
     "system_owns": 50,
@@ -18,14 +18,14 @@
     "team": "SystemZero",
     "current_rank_progress": 0,
     "next_rank": "Elite Hacker",
-    "next_rank_points": 8.855,
-    "rank_ownership": 12.65,
+    "next_rank_points": 8.841000000000001,
+    "rank_ownership": 12.63,
     "rank_requirement": 45
   },
   "activity": [],
   "challenges": {
     "solved": 300,
-    "total": 866
+    "total": 867
   },
   "challengeCategories": [
     {
@@ -49,7 +49,7 @@
     {
       "name": "Web",
       "solved": 54,
-      "total": 174,
+      "total": 175,
       "percentage": 31
     },
     {
