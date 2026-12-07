@@ -1518,7 +1518,7 @@ export const DISCLOSURES: Disclosure[] = [
       "Discovered and responsibly disclosed privately to the Mongoose maintainers through Tidelift",
       "From 6.3.5, a plain object with an own _bsontype property passed Mongoose's ObjectId and String casts; bson 4.x serialized a forged ObjectID as 12 bytes it never wrote, so the database received whatever the previous command had left at that buffer offset",
       "Demonstrated on 6.13.12 with sanitizeFilter on: right after another user's read, findById with the forged id returned that user's document, and after their edit findByIdAndDelete deleted it; forged ids stored on ObjectId paths carried fragments of other requests' commands, including a whole password-reset code; a forged BSONRegExp matched a String path that refused a $regex operator",
-      "Affects mongoose 6.3.5 through 6.13.12; fixed in 6.13.13. Mongoose 7 and later are not affected because bson 5 refuses such objects",
+      "Affects mongoose 6.3.5 through 6.13.12; fixed in 6.13.13. Mongoose 7 and later are not affected because bson 5 and later refuse such objects",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates
