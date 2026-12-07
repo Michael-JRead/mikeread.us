@@ -242,6 +242,14 @@ export const VENDORS: VendorInfo[] = [
     brand: "#7FA6BC",
     mono: "NI",
   },
+  {
+    key: "mongoose",
+    match: "Mongoose",
+    name: "Mongoose",
+    org: "Automattic",
+    blurb: "The most widely used MongoDB object modelling library for Node.js.",
+    brand: "#C2463A",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -1484,6 +1492,33 @@ export const DISCLOSURES: Disclosure[] = [
       "ParameterContextEntity.setComponent() overwrote the entity id as a side effect, so a body that put component before id made the entity-level guard compare the caller's own id with itself while the update acted on the victim context named in the component",
       "Demonstrated on 2.11.0 with managed authorization: a user with read and write on only its own context renamed another tenant's context and changed an unreferenced parameter; the same request with id before component returned 400. Referenced parameters stayed protected by component authorization",
       "Affects Apache NiFi 1.10.0 through 2.12.0 where Parameter Contexts carry different authorization levels; fixed in 2.13.0",
+    ],
+  },
+  {
+    title:
+      "Mongoose: plain objects with a forged _bsontype bypass ObjectId and String casting, replaying and leaking data from other requests' commands",
+    short: "Forged _bsontype passes the ObjectId and String casts → another request's document read or deleted, past sanitizeFilter",
+    vendor: "Mongoose",
+    cwe: "CWE-843",
+    type: "Type confusion (access of a resource using an incompatible type)",
+    status: "CVE published",
+    // Mongoose rates it Low. The record and the advisory carry CVSS 3.1 0.0 with
+    // every impact None, which contradicts the read, change and delete impact they
+    // describe, so the ledger shows the word rating instead of that number.
+    severity: "Low",
+    ref: "CVE-2026-142608",
+    tagline:
+      "Since 6.3.5, Mongoose 6 treated any plain object with a _bsontype property as a BSON value, so a JSON value such as {\"_bsontype\":\"ObjectID\",\"id\":\"\"} passed the ObjectId cast. bson 4.x then wrote no id bytes but still emitted 12 from its serialization buffer: a forged id could replay the id from another request's preceding command, reading, changing or deleting that document, or store fragments of other commands, and a forged BSONRegExp slipped a regular expression past String-path filtering. sanitizeFilter and the common MongoDB sanitizers did not stop it. Fixed in 6.13.13.",
+    links: [
+      { label: "CVE-2026-142608", url: "https://www.cve.org/CVERecord?id=CVE-2026-142608" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-142608" },
+      { label: "GHSA-rxm2-55pg-68q6", url: "https://github.com/Automattic/mongoose/security/advisories/GHSA-rxm2-55pg-68q6" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Mongoose maintainers through Tidelift",
+      "From 6.3.5, a plain object with an own _bsontype property passed Mongoose's ObjectId and String casts; bson 4.x serialized a forged ObjectID as 12 bytes it never wrote, so the database received whatever the previous command had left at that buffer offset",
+      "Demonstrated on 6.13.12 with sanitizeFilter on: right after another user's read, findById with the forged id returned that user's document, and after their edit findByIdAndDelete deleted it; forged ids stored on ObjectId paths carried fragments of other requests' commands, including a whole password-reset code; a forged BSONRegExp matched a String path that refused a $regex operator",
+      "Affects mongoose 6.3.5 through 6.13.12; fixed in 6.13.13. Mongoose 7 and later are not affected because bson 5 refuses such objects",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates

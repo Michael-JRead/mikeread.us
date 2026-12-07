@@ -142,14 +142,14 @@ function bandOfWord(word: string): CvssRating | undefined {
   return undefined;
 }
 
-/** Until a record carries a CVSS score: the vendor's own word rating, in the same badge. */
+/** While a record carries no usable CVSS score: the vendor's own word rating, in the same badge. */
 function VendorRatingBadge({ word }: { word: string }) {
   const band = bandOfWord(word);
   if (!band) return null;
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap font-mono text-[10px]">
       <span className={`rounded border px-1.5 py-px uppercase tracking-wider ${RATING_TONE[band]}`}>{word}</span>
-      <span title="The CVE record has no CVSS score yet; this is the vendor's own rating." className="cursor-help text-slate-500">
+      <span title="The CVE record carries no usable CVSS score; this is the vendor's own rating." className="cursor-help text-slate-500">
         vendor rating
       </span>
     </span>
