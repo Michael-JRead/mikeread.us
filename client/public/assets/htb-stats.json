@@ -1,15 +1,15 @@
 {
-  "fetchedAt": "2026-12-07T22:48:40.091Z",
-  "generatedAt": "2026-12-07T22:48:40.091Z",
-  "commit": "35c62be",
-  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/47937949897",
+  "fetchedAt": "2026-12-08T21:19:15.389Z",
+  "generatedAt": "2026-12-08T21:19:15.389Z",
+  "commit": "2091d3d",
+  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/48163785339",
   "userId": 1704613,
   "profile": {
     "name": "SojuPunisher",
     "avatar": "/assets/htb-avatar.png",
     "rank": "Pro Hacker",
-    "ranking": 882,
-    "points": 107,
+    "ranking": 900,
+    "points": 79,
     "user_owns": 50,
     "system_owns": 50,
     "user_bloods": 0,
@@ -18,21 +18,21 @@
     "team": "SystemZero",
     "current_rank_progress": 0,
     "next_rank": "Elite Hacker",
-    "next_rank_points": 8.841000000000001,
-    "rank_ownership": 12.63,
+    "next_rank_points": 7.028,
+    "rank_ownership": 10.04,
     "rank_requirement": 45
   },
   "activity": [],
   "challenges": {
-    "solved": 300,
+    "solved": 282,
     "total": 867
   },
   "challengeCategories": [
     {
       "name": "Reversing",
-      "solved": 10,
+      "solved": 5,
       "total": 103,
-      "percentage": 10
+      "percentage": 5
     },
     {
       "name": "Crypto",
@@ -48,9 +48,9 @@
     },
     {
       "name": "Web",
-      "solved": 54,
+      "solved": 53,
       "total": 175,
-      "percentage": 31
+      "percentage": 30
     },
     {
       "name": "Misc",
@@ -60,39 +60,39 @@
     },
     {
       "name": "Forensics",
-      "solved": 34,
+      "solved": 31,
       "total": 77,
-      "percentage": 44
+      "percentage": 40
     },
     {
       "name": "Mobile",
-      "solved": 6,
+      "solved": 4,
       "total": 25,
-      "percentage": 24
+      "percentage": 16
     },
     {
       "name": "OSINT",
-      "solved": 6,
+      "solved": 4,
       "total": 11,
-      "percentage": 55
+      "percentage": 36
     },
     {
       "name": "Hardware",
-      "solved": 12,
+      "solved": 10,
       "total": 44,
-      "percentage": 27
+      "percentage": 23
     },
     {
       "name": "GamePwn",
-      "solved": 1,
+      "solved": 0,
       "total": 13,
-      "percentage": 8
+      "percentage": 0
     },
     {
       "name": "Blockchain",
-      "solved": 4,
+      "solved": 3,
       "total": 17,
-      "percentage": 24
+      "percentage": 18
     },
     {
       "name": "AI/ML",
@@ -102,9 +102,9 @@
     },
     {
       "name": "Coding",
-      "solved": 2,
+      "solved": 1,
       "total": 19,
-      "percentage": 11
+      "percentage": 5
     },
     {
       "name": "Secure Coding",
