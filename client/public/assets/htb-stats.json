@@ -1,8 +1,8 @@
 {
-  "fetchedAt": "2026-12-12T02:25:12.034Z",
-  "generatedAt": "2026-12-12T02:25:12.034Z",
-  "commit": "97717c5",
-  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/48919033605",
+  "fetchedAt": "2026-12-13T01:06:48.867Z",
+  "generatedAt": "2026-12-13T01:06:48.867Z",
+  "commit": "308b5e2",
+  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/49049301837",
   "userId": 1704613,
   "profile": {
     "name": "SojuPunisher",
@@ -18,8 +18,8 @@
     "team": "SystemZero",
     "current_rank_progress": 0,
     "next_rank": "Elite Hacker",
-    "next_rank_points": 7.028,
-    "rank_ownership": 10.04,
+    "next_rank_points": 4.921,
+    "rank_ownership": 7.03,
     "rank_requirement": 45
   },
   "activity": [],
