@@ -735,6 +735,104 @@ export const DISCLOSURES: Disclosure[] = [
       "Affects 11.0.29, 10.1.62 and 9.0.124 with cluster TLS enabled; fixed in 11.0.30 and 10.1.63, with 9.0.x to follow. Setting pskProtocol to TLSv1.2 is the workaround",
     ],
   },
+  // Apache Tomcat — four findings published together on 2026-12-15. Apache rates
+  // each in words and the records carry no CVSS yet, so the ledger shows the word
+  // rating until a score is added to the record.
+  {
+    title:
+      "Apache Tomcat: an HTTP/2 stream closed during async processing returns its request/response pair to the shared pool while the servlet still holds it, so another stream can fail or receive its response",
+    short: "HTTP/2 stream closed during async re-pools its in-use request/response → mix-up between users",
+    vendor: "Apache Tomcat",
+    type: "Incorrect object recycling and re-use (any HTTP/2 client that can reach the servlet)",
+    status: "CVE published",
+    severity: "Important",
+    ref: "CVE-2026-136989",
+    tagline:
+      "With swallowAbortedUploads set to false, an HTTP/2 form or multipart POST over Tomcat's size limits closed the stream cleanly while an asynchronous servlet still held its request and response, and Tomcat returned that pair to the shared pool anyway. The next HTTP/2 stream, which could be another user's on a different connection, then picked up the pair: its request failed with a 500, or it received the response the servlet wrote for the first request. The default configuration is not affected. Affects 11.0.0-M23 to 11.0.29, 10.1.27 to 10.1.62 and 9.0.92 to 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125.",
+    links: [
+      { label: "CVE-2026-136989", url: "https://www.cve.org/CVERecord?id=CVE-2026-136989" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-136989" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/gwthv2l8fj3k6d47nxyyqvpsscstxhch" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache Tomcat security team",
+      "For an oversize form or multipart POST, Request.checkSwallowInput() sent DISABLE_SWALLOW_INPUT and AbstractProcessor set the CLOSE_CLEAN error state; because CLOSE_CLEAN still allows I/O, no async error handling started and CoyoteAdapter skipped request.recycle(), yet StreamProcessor.process() decided re-use from isIoAllowed() without checking isAsync(), so Stream.recycle() pushed the still-in-use request/response back into the pool (StreamProcessor.recycle(), unlike the HTTP/1.1 and AJP processors, never calls checkRecycled())",
+      "Demonstrated live on 11.0.29 and 9.0.124 over h2c and TLS with a raw HTTP/2 client, and as Tomcat JUnit tests: one HEADERS-only form POST declaring a 3,000,000-byte body made the next request on another connection fail with an empty 500, or made a victim stream already queued receive a 200 carrying the servlet output written for the attacker's request. It needs HTTP/2, swallowAbortedUploads=false and an async servlet that parses the form (or calls getParts()) after startAsync() and answers later from an application thread; on 11.0.x the servlet must also catch getParameter()'s IllegalStateException",
+      "Affects 11.0.0-M23 to 11.0.29, 10.1.27 to 10.1.62 and 9.0.92 to 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125. Leaving swallowAbortedUploads at its default avoids it",
+    ],
+  },
+  {
+    title:
+      "Apache Tomcat: a Host name ending in a dot passes the strict SNI check but is mapped to the default host, skipping its client-certificate requirement",
+    short: "Trailing dot in Host passes strict SNI check → default host served without its client cert",
+    vendor: "Apache Tomcat",
+    cwe: "CWE-20",
+    type: "Strict SNI validation bypass (unauthenticated client without a certificate)",
+    status: "CVE published",
+    severity: "Moderate",
+    ref: "CVE-2026-94232",
+    tagline:
+      "Tomcat's strict SNI check removed a trailing dot from the request's host name before matching it to an SSLHostConfig, but the Mapper kept the dot, found no Host of that name and fell back to the Engine's default host. A client with no certificate could send the SNI of a virtual host that did not require one, and that same name with a trailing dot as the Host, and be served the default host even though its SSLHostConfig required a client certificate. Apache rates it Moderate and attributes it to an incomplete fix for CVE-2026-65637. Affects 11.0.25 through 11.0.29, 10.1.58 through 10.1.62 and 9.0.121 through 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125.",
+    links: [
+      { label: "CVE-2026-94232", url: "https://www.cve.org/CVERecord?id=CVE-2026-94232" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-94232" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/w09fr7bl10hbmd08x0vw5xhvcn3y5khg" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache Tomcat security team",
+      "AbstractEndpoint.checkSni() removed a trailing \".\" from the host name before comparing SSLHostConfigs, but the request's server name kept it and Mapper.internalMap() did not remove it, so a Host of \"name.\" passed the SNI check as \"name\" while the Mapper found no such Host and fell back to the Engine's defaultHost",
+      "Demonstrated live on 11.0.27, 10.1.61 and 9.0.123 over HTTP/1.1 and HTTP/2 with strictSni at its default: with the SNI of a host that required no client certificate and no certificate sent, that name with a trailing dot in the Host header or :authority returned the default host's page, whose SSLHostConfig required a certificate; unmodified curl reproduced it on 11.0.27, and an absolute-form request line reached it too. It needs the certificate requirement enforced at the Connector rather than by the web application, plus a second virtual host without one, and only the Engine's defaultHost is reachable",
+      "Affects 11.0.25 through 11.0.29, 10.1.58 through 10.1.62 and 9.0.121 through 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125",
+    ],
+  },
+  {
+    title:
+      "Apache Tomcat: when a chunked body is read through available() or non-blocking I/O, a chunk-size line split by a bare CR and ended by a bare LF is accepted, which can enable request smuggling",
+    short: "Bare CR and bare LF in a chunk-size line accepted after available() → request smuggling",
+    vendor: "Apache Tomcat",
+    cwe: "CWE-444",
+    type: "HTTP request smuggling (remote client, via a front-end proxy that frames the line differently)",
+    status: "CVE published",
+    severity: "Low",
+    ref: "CVE-2026-136767",
+    tagline:
+      "When an application read a chunked request body through available(), a JDK InputStreamReader or non-blocking I/O, Tomcat accepted an invalid chunk-size line such as 2 CR 5 LF: the pre-parse consumed the CR, and the next read joined the hex digits on either side of it into one size (0x25) and accepted the bare LF. A plain blocking read rejected the same line with a 400. Accepting the invalid line can allow HTTP request smuggling where a front end forwards it unchanged but frames it differently. Affects 11.0.0-M20 to 11.0.29, 10.1.24 to 10.1.62 and 9.0.89 to 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125.",
+    links: [
+      { label: "CVE-2026-136767", url: "https://www.cve.org/CVERecord?id=CVE-2026-136767" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-136767" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/wdnj1fkyhhsocj5y1723xfskk0o39qyo" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache Tomcat security team",
+      "ChunkedInputFilter.available() pre-parsed the next chunk header and ignored a false return: skipChunkHeader() consumed the CR of a line such as 2 CR 5 LF through skipCRLF(), set crFound and stopped at the 5 without resetting state, so the next parseChunkHeader() resumed mid-line, appended the 5 as a hex digit and accepted the bare LF because crFound was already set",
+      "Demonstrated with a JUnit test on the 11.0.29 and 9.0.124 source trees and live against stock Tomcat containers (11.0.29, 10.1.61, 9.0.124 among them): with the body read through available(), a JDK InputStreamReader or non-blocking I/O, Tomcat took 2 CR 5 LF as size 0x25 and answered 200, while a plain blocking read got a 400. Smuggling (one request forwarded, two processed) was shown only through a model front end written for the test, using the chunk-extension form; haproxy, nginx, Envoy, httpd and Caddy all refused the line, so no path through a real proxy is claimed",
+      "Affects Apache Tomcat 11.0.0-M20 through 11.0.29, 10.1.24 through 10.1.62 and 9.0.89 through 9.0.124 (8.5.x is not affected); fixed in 11.0.30, 10.1.63 and 9.0.125",
+    ],
+  },
+  {
+    title:
+      "Apache Tomcat: LockOutRealm keeps a separate lock record for each leading- or trailing-space spelling of a user name, so its brute-force lock out can be bypassed",
+    short: "Leading/trailing spaces give a user name a separate lock record → LockOutRealm bypassed",
+    vendor: "Apache Tomcat",
+    cwe: "CWE-156",
+    type: "Improper neutralization of whitespace (brute-force lock-out bypass by an unauthenticated client)",
+    status: "CVE published",
+    severity: "Low",
+    ref: "CVE-2026-118580",
+    tagline:
+      "LockOutRealm tracked failed logins under the user name as the client sent it, folded for case but not trimmed, so \"user\", \"user \" and \" user\" each had their own lock record. Where the backing Realm treats leading and trailing space characters as insignificant, as JNDIRealm over OpenLDAP did in testing, those spellings are one account. Each spelling therefore got a fresh allowance of guesses and could still log in while the account was locked under its plain name, which allowed the LockOutRealm to be bypassed; the stock UserDatabaseRealm is not affected. Affects 11.0.0-M1–11.0.29, 10.1.0-M1–10.1.62 and 9.0.0.M1–9.0.124, plus end-of-life 8.5.0–8.5.100 and 7.0.0–7.0.109; fixed in 11.0.30, 10.1.63 and 9.0.125.",
+    links: [
+      { label: "CVE-2026-118580", url: "https://www.cve.org/CVERecord?id=CVE-2026-118580" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-118580" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/xbrmv3lpwjkc3tfyvr7b22zqztxnpfz6" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache Tomcat security team",
+      "LockOutRealm.normalizeUsername only lower-cased the name (when caseSensitive is false) and did no whitespace handling, and isLocked, registerAuthFailure and registerAuthSuccess all keyed on that value, so spellings that differ only by leading or trailing space characters got separate lock records while the backing Realm resolved them to one account",
+      "Demonstrated on 11.0.27, 10.1.61 and 9.0.123 with JNDIRealm (userSearch) over OpenLDAP 2.4.57, and with a JUnit test on all three: with the account locked and refusing its own correct password, the same password sent as \"user \" or \" user\", or with a NO-BREAK SPACE, still logged in, and each new spelling granted a fresh failureCount allowance (on 11.0.27, fifty wrong passwords across twenty-five spellings left the account open). Needs a backing Realm whose name matching ignores leading and trailing spaces; the stock UserDatabaseRealm is not affected",
+      "Affects 11.0.0-M1–11.0.29, 10.1.0-M1–10.1.62 and 9.0.0.M1–9.0.124, plus end-of-life 8.5.0–8.5.100 and 7.0.0–7.0.109; fixed in 11.0.30, 10.1.63 and 9.0.125",
+    ],
+  },
   {
     title: "Apache Tomcat: OCSP certStatus=UNKNOWN accepted for client-cert auth even with ocspSoftFail=false",
     short: "OCSP certStatus=UNKNOWN accepted for client-cert auth despite soft-fail being disabled",
