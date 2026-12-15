@@ -24,6 +24,7 @@ import {
   cveScoreOf,
   cveUrlOf,
   cvssRating,
+  matchesVendor,
   type CvssRating,
   type CvssScore,
   type Disclosure,
@@ -242,7 +243,7 @@ function stripVendorPrefix(title: string, vendor: VendorInfo): string {
   const idx = title.indexOf(": ");
   if (idx === -1) return title;
   const prefix = title.slice(0, idx).toLowerCase();
-  const names = [vendor.name, vendor.match, `${vendor.name} Streams`, "Apache Kafka Streams"];
+  const names = [vendor.name, ...[vendor.match].flat(), `${vendor.name} Streams`, "Apache Kafka Streams"];
   if (!names.some((n) => prefix.startsWith(n.toLowerCase()))) return title;
   const rest = title.slice(idx + 2);
   return rest.charAt(0).toUpperCase() + rest.slice(1);
@@ -409,7 +410,7 @@ function DisclosureHighlights() {
           </div>
           <div className="grid sm:grid-cols-2 gap-3 items-start">
             {pending.map((d) => {
-              const vendor = VENDORS.find((v) => v.match === d.vendor);
+              const vendor = VENDORS.find((v) => matchesVendor(v, d.vendor));
               if (!vendor) return null;
               return <PendingCveCard key={d.title} d={d} vendor={vendor} />;
             })}
@@ -586,7 +587,7 @@ function VendorShowcase() {
 
   const grouped = VENDORS.map((vendor) => ({
     vendor,
-    rows: sortByStatus(DISCLOSURES.filter((d) => d.vendor === vendor.match)),
+    rows: sortByStatus(DISCLOSURES.filter((d) => matchesVendor(vendor, d.vendor))),
   })).filter((g) => g.rows.length > 0);
 
   const active = grouped.find((g) => g.vendor.key === openKey) ?? null;

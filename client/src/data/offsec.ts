@@ -77,8 +77,8 @@ export function formatCvss(s: CvssScore): string {
  */
 export interface VendorInfo {
   key: string;
-  /** Exact Disclosure.vendor string this card aggregates. */
-  match: string;
+  /** Exact Disclosure.vendor string(s) this card aggregates. */
+  match: string | string[];
   name: string;
   org: string;
   blurb: string;
@@ -89,6 +89,11 @@ export interface VendorInfo {
    * `name`, which reads badly for "Apache …" products — set it explicitly there.
    */
   mono?: string;
+}
+
+/** Whether a vendor card aggregates rows with this Disclosure.vendor string. */
+export function matchesVendor(vendor: VendorInfo, name: string): boolean {
+  return Array.isArray(vendor.match) ? vendor.match.includes(name) : vendor.match === name;
 }
 
 // Card order on the page — largest body of work first.
@@ -126,11 +131,11 @@ export const VENDORS: VendorInfo[] = [
     brand: "#D22128",
   },
   {
-    key: "spring",
-    match: "Spring Boot",
-    name: "Spring Boot",
+    key: "springio",
+    match: ["Spring Boot", "Spring AI"],
+    name: "Spring",
     org: "Spring team / Broadcom",
-    blurb: "The most widely deployed Java application framework in the world.",
+    blurb: "The Java application framework family: Spring Boot, the most widely deployed, and Spring AI.",
     brand: "#6DB33F",
   },
   {
@@ -781,6 +786,35 @@ export const DISCLOSURES: Disclosure[] = [
       "Spring Boot's Redis auto-configuration established SSL connections through Jedis without enabling hostname verification, so the connection accepted a trusted certificate issued for a different host",
       "Spring scores it CVSS 3.1 5.0 Medium (AV:A/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L): an attacker positioned on an adjacent network path can read or tamper with Redis traffic",
       "Affects Spring Boot 4.1.0–4.1.2, 4.0.0–4.0.9, 3.5.0–3.5.17, 3.0.0–3.4.18 and 2.7.35 and earlier; fixed in 4.1.3 and 4.0.10, with 4.1.2.1, 4.0.9.1, 3.5.18, 3.4.19 and 2.7.36 for enterprise support",
+    ],
+  },
+  {
+    title:
+      "Spring AI: incomplete SSRF blocklist in the spring-ai-bedrock-converse URLValidator lets media URLs reach internal address ranges",
+    short: "Media-URL SSRF blocklist misses non-public address ranges → Bedrock chat requests reach internal hosts",
+    vendor: "Spring AI",
+    cwe: "CWE-918",
+    type: "Server-side request forgery (incomplete address blocklist)",
+    status: "CVE published",
+    // VMware's CVE record scores CVSS 3.1 3.5 (AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:N/A:N)
+    // and lists no CWE; CWE-918 is the one Spring's advisory cites.
+    severity: "Low · CVSS 3.5",
+    ref: "CVE-2026-59336",
+    cveScores: {
+      "CVE-2026-59336": { score: 3.5, version: "3.1" },
+    },
+    tagline:
+      "Applications using spring-ai-bedrock-converse to build multi-modal chat requests for Amazon Bedrock fetch media from URLs, and every SSRF defense in that path relies on URLValidator.isBlockedAddress, which applied only the JDK's loopback, link-local, site-local and any-local checks. Several other non-globally-reachable address ranges slipped through, so a crafted media URL could reach internal network destinations that should have been blocked. Fixed in 2.0.3, with enterprise releases 2.0.2.1, 1.1.10 and 1.0.11.",
+    links: [
+      { label: "CVE-2026-59336", url: "https://www.cve.org/CVERecord?id=CVE-2026-59336" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-59336" },
+      { label: "Spring advisory", url: "https://spring.io/security/cve-2026-59336" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Spring team",
+      "URLValidator.isBlockedAddress(InetAddress), the shared predicate behind every SSRF defense layer in the media-fetching path, relied only on the JDK's loopback, link-local, site-local and any-local checks, so several non-globally-reachable address ranges were not recognized",
+      "Spring scores it CVSS 3.1 3.5 Low (AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:N/A:N): a crafted media URL in a multi-modal chat request could reach internal network destinations that should be blocked",
+      "Affects Spring AI 2.0.0–2.0.2, 1.1.0–1.1.9 and 1.0.0–1.0.10; fixed in 2.0.3, with 2.0.2.1, 1.1.10 and 1.0.11 for enterprise support",
     ],
   },
   {
