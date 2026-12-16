@@ -255,6 +255,15 @@ export const VENDORS: VendorInfo[] = [
     blurb: "The most widely used MongoDB object modelling library for Node.js.",
     brand: "#C2463A",
   },
+  {
+    key: "hibernate",
+    match: "Hibernate Validator",
+    name: "Hibernate Validator",
+    org: "Red Hat / IBM",
+    blurb: "The reference implementation of Jakarta Validation, the bean-validation layer under Spring Boot, Quarkus and Jakarta EE servers.",
+    brand: "#8FA8B5",
+    mono: "HV",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -1679,6 +1688,37 @@ export const DISCLOSURES: Disclosure[] = [
       "From 6.3.5, a plain object with an own _bsontype property passed Mongoose's ObjectId and String casts; bson 4.x serialized a forged ObjectID as 12 bytes it never wrote, so the database received whatever the previous command had left at that buffer offset",
       "Demonstrated on 6.13.12 with sanitizeFilter on: right after another user's read, findById with the forged id returned that user's document, and after their edit findByIdAndDelete deleted it; forged ids stored on ObjectId paths carried fragments of other requests' commands, including a whole password-reset code; a forged BSONRegExp matched a String path that refused a $regex operator",
       "Affects mongoose 6.3.5 through 6.13.12; fixed in 6.13.13. Mongoose 7 and later are not affected because bson 5 and later refuse such objects",
+    ],
+  },
+  // IBM issued this record (CVE-2026-93879) and scores it CVSS 3.1 7.5 with
+  // availability impact only. The ledger shows the upstream advisory's CWE-917
+  // alongside the record's CWE-400.
+  {
+    title:
+      "Hibernate Validator: message parameters such as @UniqueElements' {duplicates} are inserted unescaped and then evaluated as Expression Language",
+    short: "Unescaped {duplicates} message parameter evaluated as EL → small request exhausts the JVM heap",
+    vendor: "Hibernate Validator",
+    cwe: "CWE-917 / CWE-400",
+    type: "Expression Language injection leading to uncontrolled resource consumption (unauthenticated remote DoS)",
+    status: "CVE published",
+    severity: "High · CVSS 7.5",
+    ref: "CVE-2026-93879",
+    cveScores: {
+      "CVE-2026-93879": { score: 7.5, version: "3.1" },
+    },
+    tagline:
+      "Hibernate Validator substituted values passed to HibernateConstraintValidatorContext#addMessageParameter into the message verbatim and then interpolated the result as Expression Language, and the built-in @UniqueElements validator passed the request's duplicate values that way unescaped, unlike the escaped {regexp} and {script} parameters. Where an application overrode the @UniqueElements message to include {duplicates}, as the reference guide describes, a repeated JSON value of ${7*6} came back as 42, and an EL formatter expression let a 399-byte unauthenticated request drive the JVM to OutOfMemoryError. The CVE record rates it a remote denial of service; the upstream advisory also lists information disclosure, and remote code execution where the non-default BEAN_METHODS EL level is enabled. Affects 5.4.1.Final through 6.2.5.Final, 7.0.0.Alpha1 through 7.0.5.Final, 8.0.0.Alpha1 through 8.0.5.Final, 9.0.0.Beta2 through 9.0.1.Final and 9.1.0.Alpha1 through 9.1.4.Final; fixed in 6.2.6.Final, 7.0.6.Final, 8.0.6.Final, 9.0.2.Final and 9.1.5.Final.",
+    links: [
+      { label: "CVE-2026-93879", url: "https://www.cve.org/CVERecord?id=CVE-2026-93879" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-93879" },
+      { label: "IBM", url: "https://www.ibm.com/support/pages/node/7293301" },
+      { label: "GHSA-gv36-fx3r-29p5", url: "https://github.com/hibernate/hibernate-validator/security/advisories/GHSA-gv36-fx3r-29p5" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to IBM PSIRT through IBM's vulnerability disclosure program on HackerOne",
+      "Values passed to HibernateConstraintValidatorContext#addMessageParameter were substituted verbatim when message parameters were resolved (ParameterTermResolver returns variable.toString()), and the result was then interpolated as EL. UniqueElementsValidator passed the joined duplicate values this way without the InterpolationHelper.escapeMessageParameter call that PatternValidator and the ScriptAssert validators apply to {regexp} and {script}; per the upstream advisory, custom validators that pass user input to addMessageParameter are exposed the same way",
+      "Demonstrated on 9.1.3.Final in a Quarkus 3.39.1 app with Expressly on the classpath and the @UniqueElements message overridden to include {duplicates}: a repeated tag of ${7*6} came back as 42, and a repeated ${formatter.format('%1$Ns','x')} allocated N characters chosen in the request, so a 399-byte unauthenticated POST raised OutOfMemoryError on a 512 MB heap. It worked at every EL level except NONE; static-member probes came back literally and arbitrary method calls were refused at the default level, and the default @UniqueElements message is not affected",
+      "Affects 5.4.1.Final through 6.2.5.Final, 7.0.0.Alpha1 through 7.0.5.Final, 8.0.0.Alpha1 through 8.0.5.Final, 9.0.0.Beta2 through 9.0.1.Final and 9.1.0.Alpha1 through 9.1.4.Final; fixed in 6.2.6.Final, 7.0.6.Final, 8.0.6.Final, 9.0.2.Final and 9.1.5.Final",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates
