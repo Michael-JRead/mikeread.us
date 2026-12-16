@@ -264,6 +264,15 @@ export const VENDORS: VendorInfo[] = [
     brand: "#8FA8B5",
     mono: "HV",
   },
+  {
+    key: "openliberty",
+    match: "Open Liberty",
+    name: "Open Liberty",
+    org: "IBM",
+    blurb: "IBM's open-source Jakarta EE and MicroProfile runtime, and the code base of WebSphere Liberty.",
+    brand: "#7BA4D9",
+    mono: "OL",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -1719,6 +1728,36 @@ export const DISCLOSURES: Disclosure[] = [
       "Values passed to HibernateConstraintValidatorContext#addMessageParameter were substituted verbatim when message parameters were resolved (ParameterTermResolver returns variable.toString()), and the result was then interpolated as EL. UniqueElementsValidator passed the joined duplicate values this way without the InterpolationHelper.escapeMessageParameter call that PatternValidator and the ScriptAssert validators apply to {regexp} and {script}; per the upstream advisory, custom validators that pass user input to addMessageParameter are exposed the same way",
       "Demonstrated on 9.1.3.Final in a Quarkus 3.39.1 app with Expressly on the classpath and the @UniqueElements message overridden to include {duplicates}: a repeated tag of ${7*6} came back as 42, and a repeated ${formatter.format('%1$Ns','x')} allocated N characters chosen in the request, so a 399-byte unauthenticated POST raised OutOfMemoryError on a 512 MB heap. It worked at every EL level except NONE; static-member probes came back literally and arbitrary method calls were refused at the default level, and the default @UniqueElements message is not affected",
       "Affects 5.4.1.Final through 6.2.5.Final, 7.0.0.Alpha1 through 7.0.5.Final, 8.0.0.Alpha1 through 8.0.5.Final, 9.0.0.Beta2 through 9.0.1.Final and 9.1.0.Alpha1 through 9.1.4.Final; fixed in 6.2.6.Final, 7.0.6.Final, 8.0.6.Final, 9.0.2.Final and 9.1.5.Final",
+    ],
+  },
+  // IBM issued this record (CVE-2026-103499) and scores it CVSS 3.1 7.5 with
+  // availability impact only; the public Open Liberty fix is APAR DT502944.
+  {
+    title:
+      "Open Liberty: EncodingUtils caches every charset= name it checks from a request's Content-Type in a static map with no size limit or eviction, so unauthenticated requests can grow server memory until restart",
+    short: "Content-Type charset= values cached with no bound or eviction → unauthenticated memory DoS",
+    vendor: "Open Liberty",
+    cwe: "CWE-400",
+    type: "Uncontrolled resource consumption through an unbounded cache (unauthenticated remote DoS over HTTP)",
+    status: "CVE published",
+    severity: "High · CVSS 7.5",
+    ref: "CVE-2026-103499",
+    cveScores: {
+      "CVE-2026-103499": { score: 7.5, version: "3.1" },
+    },
+    tagline:
+      "Open Liberty's web container checked request character encodings with EncodingUtils.getCharsetForName, which stored every name it was asked about, supported or not, in a private static map (supportedEncodingsCache) that had no size limit and never evicted anything. SRTServletRequest.getCharacterEncoding() passed the charset= value from the request's Content-Type to that check with no length limit. So whenever the server looked up a request's encoding, as it does to decode the request's parameters or body, each new value an unauthenticated client sent added an entry that stayed until the server restarted. The CVE record rates it a remote unauthenticated denial of service from uncontrolled resource consumption. Affects Liberty 17.0.0.3 through 26.0.0.10 (servlet-3.1 to servlet-6.1 features) and WebSphere Application Server 8.5 and 9.0; fixed in Liberty 26.0.0.11, and in WebSphere 8.5 and 9.0 by the interim fixes or fix packs for APARs DT502944 and DT502943.",
+    links: [
+      { label: "CVE-2026-103499", url: "https://www.cve.org/CVERecord?id=CVE-2026-103499" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-103499" },
+      { label: "IBM", url: "https://www.ibm.com/support/pages/node/7292214" },
+      { label: "Fix commit", url: "https://github.com/OpenLiberty/open-liberty/commit/20a83b0624d35566fcf96efe4fdceb52a93daa39" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to IBM PSIRT through IBM's vulnerability disclosure program on HackerOne",
+      "EncodingUtils.supportedEncodingsCache was a private static final ConcurrentHashMap that the class only ever read and added to, with no size limit or eviction. getCharsetForName put every name it was given into it, storing names that Charset.forName rejected as illegal or unsupported under a NOT_FOUND placeholder, so a value did not have to be a real charset to be kept. SRTServletRequest.getCharacterEncoding() cut the charset= value out of the request's Content-Type, with no length check, and passed it to setCharacterEncoding, which called EncodingUtils.isCharsetSupported and through it getCharsetForName. getReaderEncoding(), which parameter and body decoding use, calls getCharacterEncoding() unless the client.encoding.override system property is set. So whenever a request's encoding was looked up, each new value an unauthenticated client sent became a new entry, held until the server restarted",
+      "The public fix (\"Bounded cache\") turns supportedEncodingsCache into a synchronized, access-ordered LinkedHashMap whose removeEldestEntry drops the least recently used entry once it holds more than 250 (SUPPORTED_ENCODINGS_CACHE_MAX_SIZE). getCharsetForName now returns null for a null name or one longer than 100 characters (MAX_CHARSET_NAME_LENGTH) before it touches the cache. SRTServletRequest.setCharacterEncoding and WebApp40.setRequestCharacterEncoding also cut the name to 100 characters in their unsupported-encoding messages",
+      "Affects WebSphere Application Server Liberty 17.0.0.3 through 26.0.0.10 (servlet-3.1 to servlet-6.1 features) and WebSphere Application Server 8.5 and 9.0; fixed in Liberty 26.0.0.11, and in WebSphere 8.5 and 9.0 by the interim fixes or fix packs for APARs DT502944 and DT502943",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates
