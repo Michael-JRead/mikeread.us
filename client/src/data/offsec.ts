@@ -717,10 +717,13 @@ export const DISCLOSURES: Disclosure[] = [
     cwe: "CWE-322",
     type: "Key exchange without entity authentication (cluster session-data disclosure)",
     status: "CVE published",
-    // Apache rates it "critical" in words; the record has no CVSS yet, so the
-    // ledger shows the word rating until CISA adds a score to the record.
+    // Apache rates it "critical" in words; the score shown is CISA's, added to the
+    // same record.
     severity: "Critical",
     ref: "CVE-2026-133325",
+    cveScores: {
+      "CVE-2026-133325": { score: 9.8, version: "3.1", source: "cisa", vendorRating: "Critical" },
+    },
     tagline:
       "Tomcat's new TLS-PSK cluster transport left the client's certificate verification off and, under TLS 1.3, only offered the pre-shared key without checking that it was used. A sending node therefore completed a handshake with a peer that ignored the key and presented its own certificate, then sent it cluster traffic, including replicated session IDs and attribute values. Affects 11.0.29, 10.1.62 and 9.0.124 with cluster TLS enabled; fixed in 11.0.30 and 10.1.63, with 9.0.x to follow, and setting pskProtocol to TLSv1.2 closes it.",
     links: [
