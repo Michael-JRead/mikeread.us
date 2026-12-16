@@ -738,9 +738,10 @@ export const DISCLOSURES: Disclosure[] = [
       "Affects 11.0.29, 10.1.62 and 9.0.124 with cluster TLS enabled; fixed in 11.0.30 and 10.1.63, with 9.0.x to follow. Setting pskProtocol to TLSv1.2 is the workaround",
     ],
   },
-  // Apache Tomcat — four findings published together on 2026-12-15. Apache rates
-  // each in words and the records carry no CVSS yet, so the ledger shows the word
-  // rating until a score is added to the record.
+  // Apache Tomcat — four findings published together on 2026-12-15 and a fifth
+  // (CVE-2026-136824) on 2026-12-16. Apache rates each in words and the records
+  // carry no CVSS yet, so the ledger shows the word rating until a score is added
+  // to the record.
   {
     title:
       "Apache Tomcat: an HTTP/2 stream closed during async processing returns its request/response pair to the shared pool while the servlet still holds it, so another stream can fail or receive its response",
@@ -834,6 +835,30 @@ export const DISCLOSURES: Disclosure[] = [
       "LockOutRealm.normalizeUsername only lower-cased the name (when caseSensitive is false) and did no whitespace handling, and isLocked, registerAuthFailure and registerAuthSuccess all keyed on that value, so spellings that differ only by leading or trailing space characters got separate lock records while the backing Realm resolved them to one account",
       "Demonstrated on 11.0.27, 10.1.61 and 9.0.123 with JNDIRealm (userSearch) over OpenLDAP 2.4.57, and with a JUnit test on all three: with the account locked and refusing its own correct password, the same password sent as \"user \" or \" user\", or with a NO-BREAK SPACE, still logged in, and each new spelling granted a fresh failureCount allowance (on 11.0.27, fifty wrong passwords across twenty-five spellings left the account open). Needs a backing Realm whose name matching ignores leading and trailing spaces; the stock UserDatabaseRealm is not affected",
       "Affects 11.0.0-M1–11.0.29, 10.1.0-M1–10.1.62 and 9.0.0.M1–9.0.124, plus end-of-life 8.5.0–8.5.100 and 7.0.0–7.0.109; fixed in 11.0.30, 10.1.63 and 9.0.125",
+    ],
+  },
+  {
+    title:
+      "Apache Tomcat: a permessage-deflate WebSocket message received with no handler for its type is skipped without passing through the inflater, so later messages are decoded against the wrong LZ77 window",
+    short: "Unhandled compressed WebSocket message skips the inflater → later messages decoded wrongly",
+    vendor: "Apache Tomcat",
+    cwe: "CWE-372",
+    type: "WebSocket decompression window de-sync (any WebSocket client, on an endpoint that handles only text or only binary messages)",
+    status: "CVE published",
+    severity: "Low",
+    ref: "CVE-2026-136824",
+    tagline:
+      "When permessage-deflate was negotiated with client context takeover (the default), Tomcat dropped a compressed WebSocket message for which the application had not configured a handler without passing its bytes through the inflater, so the message entered the client's LZ77 window but not the server's. Later compressed messages were then decoded against a stale window, letting a client make the application receive a text other than the RFC 7692 decoding of the same frames. Only the client's own messages are affected, and only on an endpoint that handles text or binary messages but not both. Affects 11.0.0-M1 through 11.0.29, 10.1.0-M1 through 10.1.62 and 9.0.0.M1 through 9.0.124, plus end-of-life 8.5.0 through 8.5.100 and 7.0.56 through 7.0.109; fixed in 11.0.30, 10.1.63 and 9.0.125.",
+    links: [
+      { label: "CVE-2026-136824", url: "https://www.cve.org/CVERecord?id=CVE-2026-136824" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-136824" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/9h2rs79qtfkqwj4sbxw5fph06rq7wljq" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache Tomcat security team",
+      "When an endpoint had no text or no binary MessageHandler, WsFrameBase.processData() dropped a message of that type through swallowInput(), which skipped its payload in the input buffer but never called transformation.getMoreData(); PerMessageDeflate feeds its inflater only from getMoreData(), so the skipped message entered the client's LZ77 window but not the server's, and a back-reference into it from the next compressed message resolved into whatever preceded it, contrary to RFC 7692 section 7.2.2",
+      "Demonstrated with Tomcat JUnit tests on the 11.0.29 and 9.0.124 source trees (NIO and NIO2), and live with a raw-frame client against stock Tomcat containers (11.0.29, 11.0.27, 11.0.25, 10.1.61 and 9.0.124). Against a text-only endpoint, Tomcat's own client sent text, binary, then text, and its third message was delivered as a repeat of the first. A crafted client made the application receive a different text from the RFC 7692 decoding of the same frames, and with a binary handler added both decoded correctly. Only the client's own messages are affected, and it needs client context takeover (the default) and an endpoint that handles only one data type. A security consequence also needs a front end that inspects decompressed messages and forwards the compressed frames, which was inferred, not tested",
+      "Affects 11.0.0-M1 through 11.0.29, 10.1.0-M1 through 10.1.62 and 9.0.0.M1 through 9.0.124, plus end-of-life 8.5.0 through 8.5.100 and 7.0.56 through 7.0.109; fixed in 11.0.30, 10.1.63 and 9.0.125. Registering handlers for both text and binary messages avoids it",
     ],
   },
   {
