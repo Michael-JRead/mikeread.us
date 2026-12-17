@@ -282,6 +282,15 @@ export const VENDORS: VendorInfo[] = [
     brand: "#B08D6A",
     mono: "GZ",
   },
+  {
+    key: "pinot",
+    match: "Apache Pinot",
+    name: "Apache Pinot",
+    org: "Apache Software Foundation",
+    blurb: "The real-time distributed OLAP datastore for low-latency, user-facing analytics.",
+    brand: "#A774B0",
+    mono: "PI",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -1826,6 +1835,34 @@ export const DISCLOSURES: Disclosure[] = [
       "HttpCodecFilter.finalizeKnownHeaderValues decided whether a message was chunked with a prefix test on the Transfer-Encoding value. The byte-array path compared only the value's first seven bytes with \"chunked\" through ByteChunk.equalsIgnoreCaseLowerCase (commented in the source as a case-insensitive startsWith), and the Buffer path called BufferChunk.startsWith, a case-sensitive prefix match. On a match it set the content length to -1 and marked the header chunked, and a Content-Length header seen afterwards was skipped, so ChunkedTransferEncoding framed the body. A value whose last coding is chunked but that does not begin with it, such as \"gzip, chunked\", did not match",
       "The fix (PR #2317, \"Validate chunked Transfer-Encoding tokens more strictly\") replaces both prefix checks with a new endsWithValidDelimitedTokenIgnoreCaseLowerCase in ByteChunk and BufferChunk. Chunked must now be the final token, matched whole and case-insensitively on both paths, and must be either the entire value or come after a comma, with optional SP or HTAB around delimiters and no empty comma-separated tokens. Its tests accept \"chunked\", \"gzip, chunked\" and \"gzip, deflate, chunked\" and reject \"chunkedx\", \"xchunked\", \"chunked, gzip\" and \"gzip, , chunked\". The diff adds no configuration option, so the stricter match applies by default",
       "Affects Eclipse Grizzly before 4.1.0 and 5.0.0 through 5.0.2; fixed in 4.1.0 and 5.0.3",
+    ],
+  },
+  // Apache Pinot — published 2026-12-17. Apache rates it in words and the record
+  // carries no CVSS yet, so the ledger shows the word rating.
+  {
+    title:
+      "Apache Pinot: time-series broker queries skip the caller's table grants, so restricted users, and under ZooKeeper-backed Basic Auth callers with no credentials, can read other tables' time-series results",
+    short: "Time-series broker queries skip table grants → reads of tables outside the caller's permissions",
+    vendor: "Apache Pinot",
+    cwe: "CWE-863",
+    type: "Incorrect authorization (broker user with restricted table grants; no credentials needed under ZooKeeper-backed Basic Auth)",
+    status: "CVE published",
+    severity: "Important",
+    ref: "CVE-2026-136583",
+    tagline:
+      "Pinot's broker ran time-series queries without checking the caller's table grants; from 1.4.0 its only table check used a fine-grained hook that the bundled Basic Auth access controls leave at its allow-all default. With the time-series engine enabled (it is disabled by default), a user restricted to some tables could read metric and dimension values from a table outside their grants if the configured language plugin could query it, and on versions with row-level filters the results could include data those filters would exclude. Under ZooKeeper-backed Basic Auth the broker's first access check also passed requests with no credentials, so an unauthenticated caller could read the same results. Affects Apache Pinot 1.3.0 through 1.6.0; fixed in 1.6.1.",
+    links: [
+      { label: "CVE-2026-136583", url: "https://www.cve.org/CVERecord?id=CVE-2026-136583" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-136583" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread/44swrbgon7xm75rq54fc72339h0lr2jt" },
+      { label: "Fix PR #20369", url: "https://github.com/apache/pinot/pull/20369" },
+      { label: "Fix PR #20370", url: "https://github.com/apache/pinot/pull/20370" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache Pinot PMC",
+      "Before the fix, TimeSeriesRequestHandler made two checks: firstStageAccessControlCheck called authorize(requesterIdentity), and tableLevelAccessControlCheck, run from TimeSeriesQueryEnvironment.buildPhysicalPlan, called only the FineGrainedAccessControl overload authorize(httpHeaders, TargetType.TABLE, table, Actions.Table.QUERY). Neither the broker's BasicAuthAccessControlFactory nor ZkBasicAuthAccessControlFactory overrides that overload, whose default allows every action, and authorize(requesterIdentity, tables) and getRowColFilters(), where a principal's tables, excludeTables and row-level filters take effect, were never called. In ZkBasicAuthAccessControlFactory, authorize(requesterIdentity) went to the BrokerRequest overload, which returned success for a request without a table (\"no table restrictions? accept\") without looking for credentials. In 1.3.0 the handler made no access-control call at all",
+      "Demonstrated on the official 1.3.0, 1.4.0, 1.5.0 and 1.5.1 images: a Basic Auth principal limited to one table got 403 for SQL on another table through both query engines, yet an m3ql query to GET /timeseries/api/v1/query_range returned that table's metric and dimension values with HTTP 200, as did POST /query/timeseries and the controller proxy. Adding excludeTables and permissions=read did not stop it, and on a table the principal could query, time-series results also included data its row-level filter would exclude (over SQL the same filter returned no rows). Under ZkBasicAuthAccessControlFactory, a caller with no credentials got 401 from /query/sql but 200 with the table's data from query_range. It needs the time-series engine, which is disabled by default, and a language plugin that can query the table, and the read with no credentials needs ZooKeeper-backed Basic Auth. #20369 checks authorize(requesterIdentity, tables) on every table in the query plan, rejects tables with row-level filters when row/column-level auth is enabled, keeps the fine-grained QUERY check on the resolved OFFLINE/REALTIME tables, and applies these checks to EXPLAIN and to queries whose time range has no buckets; #20370 makes ZkBasicAuthAccessControlFactory check credentials for requests without a table, so missing or wrong ones are refused",
+      "Affects Apache Pinot 1.3.0 through 1.6.0; fixed in 1.6.1 (#20369 and #20370)",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates

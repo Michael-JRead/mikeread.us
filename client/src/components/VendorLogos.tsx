@@ -113,5 +113,6 @@ export const VENDOR_LOGOS: Record<string, FC<LogoProps>> = {
   openbao: OpenbaoLogo,
   james: ApacheLogo,
   nifi: ApacheLogo,
+  pinot: ApacheLogo,
   mongoose: MongooseLogo,
 };
