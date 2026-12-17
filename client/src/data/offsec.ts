@@ -273,6 +273,15 @@ export const VENDORS: VendorInfo[] = [
     brand: "#7BA4D9",
     mono: "OL",
   },
+  {
+    key: "grizzly",
+    match: "Eclipse Grizzly",
+    name: "Eclipse Grizzly",
+    org: "Eclipse Foundation",
+    blurb: "The NIO framework and HTTP server underneath Eclipse GlassFish.",
+    brand: "#B08D6A",
+    mono: "GZ",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -1758,6 +1767,65 @@ export const DISCLOSURES: Disclosure[] = [
       "EncodingUtils.supportedEncodingsCache was a private static final ConcurrentHashMap that the class only ever read and added to, with no size limit or eviction. getCharsetForName put every name it was given into it, storing names that Charset.forName rejected as illegal or unsupported under a NOT_FOUND placeholder, so a value did not have to be a real charset to be kept. SRTServletRequest.getCharacterEncoding() cut the charset= value out of the request's Content-Type, with no length check, and passed it to setCharacterEncoding, which called EncodingUtils.isCharsetSupported and through it getCharsetForName. getReaderEncoding(), which parameter and body decoding use, calls getCharacterEncoding() unless the client.encoding.override system property is set. So whenever a request's encoding was looked up, each new value an unauthenticated client sent became a new entry, held until the server restarted",
       "The public fix (\"Bounded cache\") turns supportedEncodingsCache into a synchronized, access-ordered LinkedHashMap whose removeEldestEntry drops the least recently used entry once it holds more than 250 (SUPPORTED_ENCODINGS_CACHE_MAX_SIZE). getCharsetForName now returns null for a null name or one longer than 100 characters (MAX_CHARSET_NAME_LENGTH) before it touches the cache. SRTServletRequest.setCharacterEncoding and WebApp40.setRequestCharacterEncoding also cut the name to 100 characters in their unsupported-encoding messages",
       "Affects WebSphere Application Server Liberty 17.0.0.3 through 26.0.0.10 (servlet-3.1 to servlet-6.1 features) and WebSphere Application Server 8.5 and 9.0; fixed in Liberty 26.0.0.11, and in WebSphere 8.5 and 9.0 by the interim fixes or fix packs for APARs DT502944 and DT502943",
+    ],
+  },
+  // Eclipse Grizzly — two findings published together on 2026-12-16, each scored
+  // CVSS 4.0 in its Eclipse-issued record. The write-queue record lists the
+  // product as Eclipse GlassFish; its description and fix are Grizzly's.
+  {
+    title:
+      "Eclipse Grizzly: a connection's asynchronous write queue has no hard limit, so the ACKs and PONGs the server sends in reply to HTTP/2 PING and SETTINGS frames or WebSocket PINGs pile up in memory while the client is not reading",
+    short: "Advisory-only write-queue limit → ACKs and PONGs to a client that is not reading exhaust the heap",
+    vendor: "Eclipse Grizzly",
+    cwe: "CWE-770",
+    type: "Allocation of resources without limits (unauthenticated remote DoS over HTTP/2 or WebSocket)",
+    status: "CVE published",
+    severity: "High · CVSS 8.7 (v4.0)",
+    ref: "CVE-2026-104655",
+    cveScores: {
+      "CVE-2026-104655": { score: 8.7, version: "4.0" },
+    },
+    tagline:
+      "Grizzly's per-connection maximum of pending asynchronous write bytes was only reported through the advisory canWrite() check. AbstractNIOAsyncQueueWriter.write() never compared the queue with that maximum, so writes from code that did not ask canWrite() first were queued without bound. The server's replies to HTTP/2 PING and SETTINGS frames and to WebSocket PINGs were written that way. A remote, unauthenticated client that flooded those frames while not reading from the socket could make the ACK or PONG replies build up in memory until the server ran out of heap. Affects Eclipse Grizzly before 5.0.3; fixed in 5.0.3 (the fix is not on the 4.1.x line).",
+    links: [
+      { label: "CVE-2026-104655", url: "https://www.cve.org/CVERecord?id=CVE-2026-104655" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-104655" },
+      { label: "Eclipse report", url: "https://gitlab.eclipse.org/security/vulnerability-reports/-/work_items/865" },
+      { label: "Fix PR #2324", url: "https://github.com/eclipse-ee4j/glassfish-grizzly/pull/2324" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Eclipse Foundation security team",
+      "AbstractNIOAsyncQueueWriter.canWrite() compared the bytes in the connection's write queue (TaskQueue.spaceInBytes()) with NIOConnection.getMaxAsyncWriteQueueSize(). write() never made that comparison: for every record on an open connection it called reserveSpace() and then either wrote the record at once or offered it to the queue, so the maximum held back only callers that checked canWrite() first. The server's control-frame replies did not check it. Http2BaseFilter.processPingFrame sent back each PING that did not already carry the ACK flag, with the flag set, through Http2SessionOutputSink.writeDownStream, which hands the frame to the session's filter chain. processSettingsFrame called sendSettingsAck, which writes a SETTINGS ACK through FilterChainContext.write, for every well-formed non-ACK SETTINGS frame. SimpleWebSocket.onPing answered each WebSocket PING with a PONG through ProtocolHandler.send, which passes it to Connection.write. Per the CVE record, a client that sends these frames without reading from the socket makes the replies accumulate in memory until the heap runs out",
+      "The fix (PR #2324, \"Add a hard limit for per-connection asynchronous write queues\") keeps the existing maximum as the soft limit for canWrite() and backpressure. It adds a hard limit equal to that maximum times a configurable multiplier, which defaults to 4 (AsyncQueueWriter.DEFAULT_PENDING_BYTES_HARD_LIMIT_MULTIPLIER); the soft limit itself defaults to four times the connection's write buffer size. When reserving space for a write would take the queue past the hard limit, write() releases the space, fails the write with \"Asynchronous write queue limit exceeded for connection\" and terminates the connection instead of closing it gracefully. canWrite() also now returns false for a closed connection. The multiplier can be set through NIOTransportBuilder, AsyncQueueWriter and NetworkListener, and is reported through the read-only JMX attribute pending-bytes-hard-limit-multiplier. The builder and NetworkListener reset values of zero or less to 4, and AsyncQueueWriter.setPendingBytesHardLimitMultiplier rejects values below 1. As before, a negative per-connection maximum means no limit, and the hard limit is not applied in that case",
+      "Affects Eclipse Grizzly before 5.0.3; fixed in 5.0.3 (the fix is not on the 4.1.x line)",
+    ],
+  },
+  {
+    title:
+      "Eclipse Grizzly: the HTTP/1.1 parser treats a request body as chunked when Transfer-Encoding starts with \"chunked\" instead of checking that chunked is the final complete coding, so it can disagree with a front-end proxy on where a request ends",
+    short: "Transfer-Encoding read as chunked on a \"chunked\" prefix → request smuggling behind a proxy",
+    vendor: "Eclipse Grizzly",
+    cwe: "CWE-444",
+    type: "HTTP request smuggling (unauthenticated, behind a front-end proxy that reuses backend connections)",
+    status: "CVE published",
+    severity: "High · CVSS 8.3 (v4.0)",
+    ref: "CVE-2026-96458",
+    cveScores: {
+      "CVE-2026-96458": { score: 8.3, version: "4.0" },
+    },
+    tagline:
+      "Eclipse Grizzly's HTTP/1.1 parser treated a request body as chunked whenever the Transfer-Encoding value started with \"chunked\", instead of checking that chunked was the final transfer coding and a complete token as RFC 9112 requires. A value such as \"chunkedX\" was read as chunked and overrode Content-Length, while a valid value such as \"gzip, chunked\" was not read as chunked. When Grizzly runs behind a front-end proxy that parses Transfer-Encoding as the RFC requires and reuses backend connections, the two disagree on where a request ends, which allows HTTP request smuggling. Affects Eclipse Grizzly before 4.1.0 and 5.0.0 through 5.0.2; fixed in 4.1.0 and 5.0.3.",
+    links: [
+      { label: "CVE-2026-96458", url: "https://www.cve.org/CVERecord?id=CVE-2026-96458" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-96458" },
+      { label: "Eclipse report", url: "https://gitlab.eclipse.org/security/vulnerability-reports/-/work_items/867" },
+      { label: "Fix PR #2317", url: "https://github.com/eclipse-ee4j/glassfish-grizzly/pull/2317" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Eclipse Foundation security team",
+      "HttpCodecFilter.finalizeKnownHeaderValues decided whether a message was chunked with a prefix test on the Transfer-Encoding value. The byte-array path compared only the value's first seven bytes with \"chunked\" through ByteChunk.equalsIgnoreCaseLowerCase (commented in the source as a case-insensitive startsWith), and the Buffer path called BufferChunk.startsWith, a case-sensitive prefix match. On a match it set the content length to -1 and marked the header chunked, and a Content-Length header seen afterwards was skipped, so ChunkedTransferEncoding framed the body. A value whose last coding is chunked but that does not begin with it, such as \"gzip, chunked\", did not match",
+      "The fix (PR #2317, \"Validate chunked Transfer-Encoding tokens more strictly\") replaces both prefix checks with a new endsWithValidDelimitedTokenIgnoreCaseLowerCase in ByteChunk and BufferChunk. Chunked must now be the final token, matched whole and case-insensitively on both paths, and must be either the entire value or come after a comma, with optional SP or HTAB around delimiters and no empty comma-separated tokens. Its tests accept \"chunked\", \"gzip, chunked\" and \"gzip, deflate, chunked\" and reject \"chunkedx\", \"xchunked\", \"chunked, gzip\" and \"gzip, , chunked\". The diff adds no configuration option, so the stricter match applies by default",
+      "Affects Eclipse Grizzly before 4.1.0 and 5.0.0 through 5.0.2; fixed in 4.1.0 and 5.0.3",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates
