@@ -291,6 +291,15 @@ export const VENDORS: VendorInfo[] = [
     brand: "#A774B0",
     mono: "PI",
   },
+  {
+    key: "undertow",
+    match: "Undertow",
+    name: "Undertow",
+    org: "Red Hat / JBoss",
+    blurb: "The embeddable Java web server behind WildFly and JBoss EAP.",
+    brand: "#D0463B",
+    mono: "UN",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -881,8 +890,13 @@ export const DISCLOSURES: Disclosure[] = [
     cwe: "CWE-372",
     type: "WebSocket decompression window de-sync (any WebSocket client, on an endpoint that handles only text or only binary messages)",
     status: "CVE published",
+    // Apache rates it "low" in words; the score shown is CISA's, added to the
+    // same record.
     severity: "Low",
     ref: "CVE-2026-136824",
+    cveScores: {
+      "CVE-2026-136824": { score: 9.8, version: "3.1", source: "cisa", vendorRating: "Low" },
+    },
     tagline:
       "When permessage-deflate was negotiated with client context takeover (the default), Tomcat dropped a compressed WebSocket message for which the application had not configured a handler without passing its bytes through the inflater, so the message entered the client's LZ77 window but not the server's. Later compressed messages were then decoded against a stale window, letting a client make the application receive a text other than the RFC 7692 decoding of the same frames. Only the client's own messages are affected, and only on an endpoint that handles text or binary messages but not both. Affects 11.0.0-M1 through 11.0.29, 10.1.0-M1 through 10.1.62 and 9.0.0.M1 through 9.0.124, plus end-of-life 8.5.0 through 8.5.100 and 7.0.56 through 7.0.109; fixed in 11.0.30, 10.1.63 and 9.0.125.",
     links: [
@@ -1778,9 +1792,10 @@ export const DISCLOSURES: Disclosure[] = [
       "Affects WebSphere Application Server Liberty 17.0.0.3 through 26.0.0.10 (servlet-3.1 to servlet-6.1 features) and WebSphere Application Server 8.5 and 9.0; fixed in Liberty 26.0.0.11, and in WebSphere 8.5 and 9.0 by the interim fixes or fix packs for APARs DT502944 and DT502943",
     ],
   },
-  // Eclipse Grizzly — two findings published together on 2026-12-16, each scored
-  // CVSS 4.0 in its Eclipse-issued record. The write-queue record lists the
-  // product as Eclipse GlassFish; its description and fix are Grizzly's.
+  // Eclipse Grizzly — two findings published together on 2026-12-16 and a third
+  // (CVE-2026-154219) on 2026-12-18, each scored CVSS 4.0 in its Eclipse-issued
+  // record. The write-queue and Rapid Reset records list the product as Eclipse
+  // GlassFish; their descriptions and fixes are Grizzly's.
   {
     title:
       "Eclipse Grizzly: a connection's asynchronous write queue has no hard limit, so the ACKs and PONGs the server sends in reply to HTTP/2 PING and SETTINGS frames or WebSocket PINGs pile up in memory while the client is not reading",
@@ -1837,6 +1852,34 @@ export const DISCLOSURES: Disclosure[] = [
       "Affects Eclipse Grizzly before 4.1.0 and 5.0.0 through 5.0.2; fixed in 4.1.0 and 5.0.3",
     ],
   },
+  {
+    title:
+      "Eclipse Grizzly: the HTTP/2 server does not limit the rate of client stream resets, and a reset stream frees its concurrent-stream slot although its request was already dispatched",
+    short: "Unlimited RST_STREAM resets free stream slots at once → unbounded requests exhaust threads and heap",
+    vendor: "Eclipse Grizzly",
+    cwe: "CWE-770 / CWE-400",
+    type: "Allocation of resources without limits or throttling (unauthenticated remote DoS over a single HTTP/2 connection)",
+    status: "CVE published",
+    severity: "High · CVSS 8.7 (v4.0)",
+    ref: "CVE-2026-154219",
+    cveScores: {
+      "CVE-2026-154219": { score: 8.7, version: "4.0" },
+    },
+    tagline:
+      "Eclipse Grizzly's HTTP/2 server did not limit how often a client could reset streams. When a client reset a stream with RST_STREAM, the stream was closed and stopped counting toward the maximum number of concurrent streams at once, although its request had already been dispatched, so that maximum did not bound how many requests one connection could start. A remote, unauthenticated client could open and reset streams in a loop on a single connection (the HTTP/2 Rapid Reset pattern, CVE-2023-44487) and make the server start an unbounded number of requests, exhausting worker threads, the task queue and heap memory. Affects Eclipse Grizzly before 5.0.4; fixed in 5.0.4.",
+    links: [
+      { label: "CVE-2026-154219", url: "https://www.cve.org/CVERecord?id=CVE-2026-154219" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-154219" },
+      { label: "Eclipse report", url: "https://gitlab.eclipse.org/security/vulnerability-reports/-/work_items/866" },
+      { label: "Fix PR #2416", url: "https://github.com/eclipse-ee4j/glassfish-grizzly/pull/2416" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Eclipse Foundation security team",
+      "Http2BaseFilter.processRstStreamFrame handled every RST_STREAM for an open stream by calling Http2Stream.resetRemotely(), and nothing counted how many resets a connection sent. resetRemotely() marks the stream CLOSED and terminates its input buffer and output sink. Once both are closed the stream deregisters itself, and Http2Session.deregisterStream decrements concurrentStreamsCount, the count that Http2Session.acceptStream compares with getLocalMaxConcurrentStreams() before it accepts a new stream. Http2ServerFilter.processInRequest had already passed the request on for processing through sendUpstream, so a reset stream's slot was free again while its request might still be in progress. Per the CVE record, a remote, unauthenticated client that opens and resets streams in a loop on one connection makes the server start an unbounded number of requests (the HTTP/2 Rapid Reset pattern, CVE-2023-44487), exhausting worker threads, the task queue and heap memory",
+      "The fix (PR #2416, commit a072585e \"Add configurable per-connection HTTP/2 frame limits\") gives every server connection a reset budget. It is a token bucket (TokenBucket) that holds Http2Configuration's maxResetBurst and refills at maxResetsPerSecond, which default to 1000 and 100 per second and can be set through the builder or setters. Every RST_STREAM received from the client counts, including resets of closed or unknown streams, and so does every stream the server resets because of a stream error in the client's frames. Two kinds of reset are not counted. One is the first RST_STREAM that declines a stream the server pushed. The other is a RST_STREAM the server sends in answer to a frame on a stream that is already closed: those come out of a second budget of the same size, and past it such frames are ignored without an answer. A connection that uses up the budget is ended with GOAWAY(ENHANCE_YOUR_CALM) and is logged once at INFO with the limit it exceeded. A burst of zero or less disables the budget, and a rate of zero or less means it is never refilled. The server now also always advertises SETTINGS_MAX_CONCURRENT_STREAMS, the default value included (before, it sent only a non-default value), so that a client knows the limit, as streams over it are refused and charged to the reset budget",
+      "Affects Eclipse Grizzly before 5.0.4; fixed in 5.0.4",
+    ],
+  },
   // Apache Pinot — published 2026-12-17. Apache rates it in words and the record
   // carries no CVSS yet, so the ledger shows the word rating.
   {
@@ -1863,6 +1906,36 @@ export const DISCLOSURES: Disclosure[] = [
       "Before the fix, TimeSeriesRequestHandler made two checks: firstStageAccessControlCheck called authorize(requesterIdentity), and tableLevelAccessControlCheck, run from TimeSeriesQueryEnvironment.buildPhysicalPlan, called only the FineGrainedAccessControl overload authorize(httpHeaders, TargetType.TABLE, table, Actions.Table.QUERY). Neither the broker's BasicAuthAccessControlFactory nor ZkBasicAuthAccessControlFactory overrides that overload, whose default allows every action, and authorize(requesterIdentity, tables) and getRowColFilters(), where a principal's tables, excludeTables and row-level filters take effect, were never called. In ZkBasicAuthAccessControlFactory, authorize(requesterIdentity) went to the BrokerRequest overload, which returned success for a request without a table (\"no table restrictions? accept\") without looking for credentials. In 1.3.0 the handler made no access-control call at all",
       "Demonstrated on the official 1.3.0, 1.4.0, 1.5.0 and 1.5.1 images: a Basic Auth principal limited to one table got 403 for SQL on another table through both query engines, yet an m3ql query to GET /timeseries/api/v1/query_range returned that table's metric and dimension values with HTTP 200, as did POST /query/timeseries and the controller proxy. Adding excludeTables and permissions=read did not stop it, and on a table the principal could query, time-series results also included data its row-level filter would exclude (over SQL the same filter returned no rows). Under ZkBasicAuthAccessControlFactory, a caller with no credentials got 401 from /query/sql but 200 with the table's data from query_range. It needs the time-series engine, which is disabled by default, and a language plugin that can query the table, and the read with no credentials needs ZooKeeper-backed Basic Auth. #20369 checks authorize(requesterIdentity, tables) on every table in the query plan, rejects tables with row-level filters when row/column-level auth is enabled, keeps the fine-grained QUERY check on the resolved OFFLINE/REALTIME tables, and applies these checks to EXPLAIN and to queries whose time range has no buckets; #20370 makes ZkBasicAuthAccessControlFactory check credentials for requests without a table, so missing or wrong ones are refused",
       "Affects Apache Pinot 1.3.0 through 1.6.0; fixed in 1.6.1 (#20369 and #20370)",
+    ],
+  },
+  // Undertow — Red Hat issued this record (published 2026-12-18) with CVSS 3.1 5.4
+  // and its own rating Moderate; the record names no fixed version yet.
+  {
+    title:
+      "Undertow: once a response's headers no longer fit the connection buffer, HttpResponseConduit writes header values through a slower path that skips the normal path's CR/LF neutralization",
+    short: "Response headers over the ~16 KB buffer skip CR/LF neutralization → HTTP response splitting",
+    vendor: "Undertow",
+    cwe: "CWE-93",
+    type: "HTTP response splitting through CRLF injection (remote, where an application reflects attacker-controlled data into a response header value)",
+    status: "CVE published",
+    severity: "Medium · CVSS 5.4",
+    ref: "CVE-2026-149713",
+    cveScores: {
+      "CVE-2026-149713": { score: 5.4, version: "3.1" },
+    },
+    tagline:
+      "Undertow's HttpResponseConduit wrote response header values in one of two ways: writeString(), used while the header block fit in the connection buffer, replaced CR and LF with spaces, but processStatefulWrite(), the slower path taken once the headers no longer fit, copied each value into the buffer byte for byte with no such check. Because the attacker controls a reflected value's length as well as its bytes, one value long enough to push the headers past the buffer (about 16 KB by default) could both force the slower path and carry CR/LF characters through unchanged. Per the CVE record, an attacker who can inject control characters into header values and trigger large response headers can use this for HTTP response splitting, injecting arbitrary headers and content into the response stream and potentially causing cache poisoning or cross-user content injection. Reported against the main, 2.4.x, 2.3.x and 2.2.x branches of undertow-core and tested on 2.4.3.Final; the CVE record lists JBoss EAP 8 and the EAP Expansion Pack, Data Grid 8, the Red Hat builds of Apache Camel for Spring Boot 4 and Camel HawtIO 4, and RHEL 8, 9 and 10 as affected, lists JBoss EAP 7, Fuse 7 and Single Sign-On 7 with an unknown status, and names no fixed version.",
+    links: [
+      { label: "CVE-2026-149713", url: "https://www.cve.org/CVERecord?id=CVE-2026-149713" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-149713" },
+      { label: "Red Hat", url: "https://access.redhat.com/security/cve/CVE-2026-149713" },
+      { label: "RHBZ#2491609", url: "https://bugzilla.redhat.com/show_bug.cgi?id=2491609" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the WildFly / Red Hat Product Security teams",
+      "HttpResponseConduit.processWrite wrote each response header value with writeString(), which casts each char to a byte and puts a space in place of any CR or LF (the guard added for CVE-2016-4993 and hardened for CVE-2018-1067). When a value would leave fewer than 2 bytes of the pooled buffer free (remaining < 2), processWrite saved its state, flipped the buffer and called processStatefulWrite(STATE_HDR_VAL, ...), documented as the \"much slower code path\" for header data too big to fit into a buffer. Its STATE_HDR_VAL case wrote buffer.put((byte) string.charAt(charIndex++)) with no CR/LF check (line 436 in 2.4.3.Final), so the same value went out raw. The threshold is the connection's buffer size, 1024 * 16 - 20 = 16,364 bytes on a default Undertow.builder() server with at least 128 MB of heap; per the report, UndertowOptions.MAX_HEADER_SIZE does not limit HTTP/1.1 response headers, and a larger buffer moves the threshold rather than removing it",
+      "Demonstrated against stock undertow-core 2.4.3.Final over HTTP/1.1, using a purpose-built handler that reflects a query parameter into one response header, so the attacker controlled the reflected value's length and bytes; one value, sent in a single request, supplied both the padding and the CR/LF. With identical payload bytes, CR and LF came out as spaces with 200 and 16,000 characters of padding and went out raw with 16,300 and 20,000, once the headers no longer fit the default 16,364-byte buffer. With the full-split payload, the wire carried a first response ended by Content-Length: 0, followed by a complete injected response with its own status line, headers and body ahead of the real one; a U+010D/U+000A narrowing payload split the same way. The report did not demonstrate a shipping application that reflects such data or cache poisoning, and it tested HTTP/1.1 only",
+      "Per the report (September 2026), the unguarded write was on the main, 2.4.x, 2.3.x and 2.2.x branches of undertow-core; tested on 2.4.3.Final. The CVE record lists JBoss EAP 8 and the EAP Expansion Pack, Data Grid 8, the Red Hat builds of Apache Camel for Spring Boot 4 and Camel HawtIO 4, and RHEL 8, 9 and 10 as affected, and JBoss EAP 7, Fuse 7 and Single Sign-On 7 as unknown; it names no fixed version",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates
