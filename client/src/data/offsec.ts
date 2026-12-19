@@ -1880,8 +1880,8 @@ export const DISCLOSURES: Disclosure[] = [
       "Affects Eclipse Grizzly before 5.0.4; fixed in 5.0.4",
     ],
   },
-  // Apache Pinot — published 2026-12-17. Apache rates it in words and the record
-  // carries no CVSS yet, so the ledger shows the word rating.
+  // Apache Pinot — published 2026-12-17. Apache rates it "important" in words; the
+  // score shown is CISA's, added to the same record.
   {
     title:
       "Apache Pinot: time-series broker queries skip the caller's table grants, so restricted users, and under ZooKeeper-backed Basic Auth callers with no credentials, can read other tables' time-series results",
@@ -1892,6 +1892,9 @@ export const DISCLOSURES: Disclosure[] = [
     status: "CVE published",
     severity: "Important",
     ref: "CVE-2026-136583",
+    cveScores: {
+      "CVE-2026-136583": { score: 6.5, version: "3.1", source: "cisa", vendorRating: "Important" },
+    },
     tagline:
       "Pinot's broker ran time-series queries without checking the caller's table grants; from 1.4.0 its only table check used a fine-grained hook that the bundled Basic Auth access controls leave at its allow-all default. With the time-series engine enabled (it is disabled by default), a user restricted to some tables could read metric and dimension values from a table outside their grants if the configured language plugin could query it, and on versions with row-level filters the results could include data those filters would exclude. Under ZooKeeper-backed Basic Auth the broker's first access check also passed requests with no credentials, so an unauthenticated caller could read the same results. Affects Apache Pinot 1.3.0 through 1.6.0; fixed in 1.6.1.",
     links: [
