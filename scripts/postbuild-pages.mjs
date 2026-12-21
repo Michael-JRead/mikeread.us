@@ -166,9 +166,8 @@ const routes = [
   },
   {
     route: "hackthebox",
-    title: "Hack The Box — Live Rank, Stats & Walkthroughs | Michael Read",
-    description:
-      "Live Hack The Box profile — Pro Hacker rank, category coverage, and detailed write-ups for retired machines. Stats sync daily from the live HTB profile.",
+    title: "Hack The Box — Machine Write-ups & Stats | Michael Read",
+    description: `${summaries.length} write-ups of retired Hack The Box machines with full attack chains, plus rank, owns and challenge counts synced daily from the profile.`,
   },
 ];
 

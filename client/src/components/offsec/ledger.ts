@@ -18,6 +18,8 @@ import {
   type VendorInfo,
 } from "@/data/offsec";
 
+export { ICON, plural } from "@/components/dossier/shared";
+
 export type Band = "Critical" | "High" | "Medium" | "Low" | "Unrated";
 export type SortKey = "severity" | "product" | "id";
 
@@ -31,9 +33,6 @@ export const TAIL_THRESHOLD = 80;
 export const TAIL_HEAD = 60;
 /** Rail chips shown at md+ while the rail is collapsed. */
 export const RAIL_COLLAPSED = 14;
-
-/** Icon sizes (px) shared by the ledger components. */
-export const ICON = { xs: 10, sm: 11, md: 12, lg: 14, xl: 16 } as const;
 
 /** Severity pill tones (unchanged from the previous page). */
 export const RATING_TONE: Record<Band, string> = {
@@ -324,10 +323,6 @@ export function scoreSentence(d: Disclosure, id: string): string {
     return `${id}: The CVE record carries no usable CVSS score; this is the vendor's own rating: ${word}.`;
   }
   return `${id}: The CVE record carries no usable CVSS score.`;
-}
-
-export function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
 }
 
 // ---------------------------------------------------------------------------

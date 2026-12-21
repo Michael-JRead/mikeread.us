@@ -22,6 +22,14 @@ import {
 } from "@/data/offsec";
 import { VENDOR_LOGOS } from "@/components/VendorLogos";
 import {
+  FOCUS_RING,
+  NEW_TAB_NOTE_ID,
+  NewTabNote,
+  PILL,
+  ROW_SCROLL_MT,
+  newTab,
+} from "@/components/dossier/shared";
+import {
   BAND_SOLID,
   ICON,
   RATING_TONE,
@@ -40,32 +48,7 @@ import {
 } from "./ledger";
 import type { LedgerAction } from "./useLedgerState";
 
-/** Focus treatment shared by every interactive element on the page. */
-export const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#16080a]";
-
-/** Keeps anchored or focused row content clear of the navbar plus the sticky toolbar. */
-export const ROW_SCROLL_MT =
-  "scroll-mt-[calc(var(--offsec-nav-h,66px)+4.5rem)]";
-
-/**
- * External links are described by one shared, hidden note instead of carrying
- * an sr-only suffix, so a CVE link's text is exactly its ID. The page renders
- * <NewTabNote /> once.
- */
-export const NEW_TAB_NOTE_ID = "offsec-new-tab-note";
-export const newTab = {
-  target: "_blank",
-  rel: "noopener noreferrer",
-  "aria-describedby": NEW_TAB_NOTE_ID,
-} as const;
-export function NewTabNote() {
-  return (
-    <span id={NEW_TAB_NOTE_ID} hidden>
-      opens in new tab
-    </span>
-  );
-}
+export { FOCUS_RING, ROW_SCROLL_MT, NEW_TAB_NOTE_ID, newTab, NewTabNote };
 
 // ---------------------------------------------------------------------------
 // VendorMark: logo (or monogram) tile tinted with the vendor's brand colour.
@@ -231,13 +214,6 @@ export function ScoreSourceInfo({
 // ---------------------------------------------------------------------------
 // IdLine: score pill + linked CVE ID + CVSS version / provenance marker.
 // The same markup serves full rows and the condensed tail.
-
-// Fixed width at lg so the ID column aligns down the ledger; below lg (one row
-// per card) it hugs its text so "v3.1 · CISA" can stay on the ID's line.
-// Scored pills are start-aligned at lg with the score right-aligned in 4ch, so
-// the digits and band words line up down the column; word-only pills centre.
-const PILL =
-  "inline-flex shrink-0 lg:w-[6.75rem] items-baseline gap-1.5 rounded border px-1.5 py-px font-mono text-[11px] whitespace-nowrap";
 
 export function IdLine({
   d,

@@ -1,7 +1,7 @@
 // The CVE ledger section (#published-cves) and the severity distribution used by
 // the summary band. CVE-only: every row is a finding whose status is "CVE published".
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Dispatch, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Search, X } from "lucide-react";
@@ -11,6 +11,7 @@ import {
   type Disclosure,
   type VendorInfo,
 } from "@/data/offsec";
+import { CONTROL, SELECTED, useMediaQuery } from "@/components/dossier/shared";
 import {
   BANDS,
   BAND_SOLID,
@@ -43,24 +44,6 @@ import {
   LedgerRow,
   VendorMark,
 } from "./LedgerRow";
-
-const SELECTED = "border-red-400/70 bg-red-500/10 text-white";
-const CONTROL =
-  "border-slate-600 bg-slate-950/50 text-slate-200 hover:border-slate-400";
-
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(query).matches
-  );
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatches(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, [query]);
-  return matches;
-}
 
 /** Every count on the page is in CVE IDs: "{total} CVE IDs", or "{shown} of {total} CVE IDs" when filtered. */
 export function resultSummary(rows: Disclosure[], filtered: boolean): string {
@@ -322,9 +305,27 @@ function LedgerToolbar({
     return () => io.disconnect();
   }, [navH]);
 
+  // Searching from far down the ledger shortens it, which would leave the input
+  // and its results above the viewport: go back to the top of the results.
+  const lastQ = useRef(q);
+  useLayoutEffect(() => {
+    if (lastQ.current === q) return;
+    lastQ.current = q;
+    const el = sentinel.current;
+    if (el && el.getBoundingClientRect().top < navH)
+      el.scrollIntoView({
+        block: "start",
+        behavior: "instant" as ScrollBehavior,
+      });
+  }, [q, navH]);
+
   return (
     <>
-      <div ref={sentinel} aria-hidden="true" className="h-px" />
+      <div
+        ref={sentinel}
+        aria-hidden="true"
+        className="h-px scroll-mt-[var(--offsec-nav-h,66px)]"
+      />
       <div
         role="search"
         aria-label="Filter the ledger"
@@ -598,9 +599,7 @@ export function Ledger({
           <VendorGroupHeading
             key={`group-${v.key}`}
             vendor={v}
-            count={idCountOf(
-              headRows.filter(r => matchesVendor(v, r.vendor))
-            )}
+            count={idCountOf(headRows.filter(r => matchesVendor(v, r.vendor)))}
           />
         );
       }
@@ -643,7 +642,9 @@ export function Ledger({
           role="status"
           aria-live="polite"
           className={
-            filtered ? "font-mono text-xs tabular-nums text-slate-300" : "sr-only"
+            filtered
+              ? "font-mono text-xs tabular-nums text-slate-300"
+              : "sr-only"
           }
         >
           {summaryText}
@@ -663,9 +664,7 @@ export function Ledger({
         dispatch={dispatch}
       />
       <FilterTokens state={state} dispatch={dispatch} />
-      {selectedVendor && (
-        <VendorContextHeader vendor={selectedVendor} />
-      )}
+      {selectedVendor && <VendorContextHeader vendor={selectedVendor} />}
 
       {rows.length > 0 ? (
         <>

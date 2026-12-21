@@ -2,15 +2,7 @@
 // synced to the query string (replaceState, defaults omitted) and to the hash
 // (#published-cves, #CVE-YYYY-N, #methodology, #arsenal).
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
-import type { RefObject } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { flushSync } from "react-dom";
 import { DISCLOSURES, cveIdsOf } from "@/data/offsec";
 import {
@@ -25,6 +17,8 @@ import {
   type Band,
   type SortKey,
 } from "./ledger";
+
+export { useNavHeight } from "@/components/dossier/shared";
 
 export interface LedgerState {
   sev: Band[];
@@ -256,29 +250,6 @@ export function useLedgerState() {
 }
 
 export type LedgerApi = ReturnType<typeof useLedgerState>;
-
-/**
- * Measures the site navbar (Navbar.tsx is not edited) into --offsec-nav-h on the
- * page root, so the sticky toolbar and scroll margins clear it at every width.
- */
-export function useNavHeight(rootRef: RefObject<HTMLElement | null>): number {
-  const [h, setH] = useState(66);
-  useEffect(() => {
-    const root = rootRef.current;
-    const nav = document.querySelector("nav");
-    if (!root || !nav) return;
-    const set = () => {
-      const px = Math.round(nav.getBoundingClientRect().height) || 66;
-      root.style.setProperty("--offsec-nav-h", `${px}px`);
-      setH(px);
-    };
-    set();
-    const ro = new ResizeObserver(set);
-    ro.observe(nav);
-    return () => ro.disconnect();
-  }, [rootRef]);
-  return h;
-}
 
 /** Move focus to the ledger heading (used when the control that had focus unmounts). */
 export function focusLedgerHeading() {
