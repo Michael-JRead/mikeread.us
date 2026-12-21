@@ -208,14 +208,14 @@ export interface VendorCount {
 }
 
 /**
- * Products with at least one published CVE finding, with their finding counts,
+ * Products with at least one published CVE, with their CVE ID counts,
  * ordered by count desc, ties by VENDORS order. Not affected by search/severity.
  */
 export function vendorCounts(all: Disclosure[]): VendorCount[] {
   const published = all.filter(isPublished);
   return VENDORS.map((vendor, i) => ({
     vendor,
-    count: published.filter(d => matchesVendor(vendor, d.vendor)).length,
+    count: idCountOf(published.filter(d => matchesVendor(vendor, d.vendor))),
     i,
   }))
     .filter(c => c.count > 0)
@@ -225,7 +225,6 @@ export function vendorCounts(all: Disclosure[]): VendorCount[] {
 
 export interface LedgerSummary {
   cveIdCount: number;
-  cveFindingCount: number;
   productsWithCve: number;
   perBand: Record<Band, { ids: number; wordOnly: number }>;
 }
@@ -246,7 +245,6 @@ export function summarize(all: Disclosure[]): LedgerSummary {
   }
   return {
     cveIdCount,
-    cveFindingCount: published.length,
     productsWithCve: VENDORS.filter(v =>
       published.some(d => matchesVendor(v, d.vendor))
     ).length,

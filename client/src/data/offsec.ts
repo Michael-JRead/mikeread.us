@@ -793,18 +793,21 @@ export const DISCLOSURES: Disclosure[] = [
     ],
   },
   // Apache Tomcat — four findings published together on 2026-12-15 and a fifth
-  // (CVE-2026-136824) on 2026-12-16. Apache rates each in words and the records
-  // carry no CVSS yet, so the ledger shows the word rating until a score is added
-  // to the record.
+  // (CVE-2026-136824) on 2026-12-16. Apache rates each in words; the scores shown
+  // are CISA's, added to the same records.
   {
     title:
       "Apache Tomcat: an HTTP/2 stream closed during async processing returns its request/response pair to the shared pool while the servlet still holds it, so another stream can fail or receive its response",
     short: "HTTP/2 stream closed during async re-pools its in-use request/response → mix-up between users",
     vendor: "Apache Tomcat",
+    cwe: "CWE-662",
     type: "Incorrect object recycling and re-use (any HTTP/2 client that can reach the servlet)",
     status: "CVE published",
     severity: "Important",
     ref: "CVE-2026-136989",
+    cveScores: {
+      "CVE-2026-136989": { score: 9.8, version: "3.1", source: "cisa", vendorRating: "Important" },
+    },
     tagline:
       "With swallowAbortedUploads set to false, an HTTP/2 form or multipart POST over Tomcat's size limits closed the stream cleanly while an asynchronous servlet still held its request and response, and Tomcat returned that pair to the shared pool anyway. The next HTTP/2 stream, which could be another user's on a different connection, then picked up the pair: its request failed with a 500, or it received the response the servlet wrote for the first request. The default configuration is not affected. Affects 11.0.0-M23 to 11.0.29, 10.1.27 to 10.1.62 and 9.0.92 to 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125.",
     links: [
@@ -829,6 +832,9 @@ export const DISCLOSURES: Disclosure[] = [
     status: "CVE published",
     severity: "Moderate",
     ref: "CVE-2026-94232",
+    cveScores: {
+      "CVE-2026-94232": { score: 9.8, version: "3.1", source: "cisa", vendorRating: "Moderate" },
+    },
     tagline:
       "Tomcat's strict SNI check removed a trailing dot from the request's host name before matching it to an SSLHostConfig, but the Mapper kept the dot, found no Host of that name and fell back to the Engine's default host. A client with no certificate could send the SNI of a virtual host that did not require one, and that same name with a trailing dot as the Host, and be served the default host even though its SSLHostConfig required a client certificate. Apache rates it Moderate and attributes it to an incomplete fix for CVE-2026-65637. Affects 11.0.25 through 11.0.29, 10.1.58 through 10.1.62 and 9.0.121 through 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125.",
     links: [
@@ -853,6 +859,9 @@ export const DISCLOSURES: Disclosure[] = [
     status: "CVE published",
     severity: "Low",
     ref: "CVE-2026-136767",
+    cveScores: {
+      "CVE-2026-136767": { score: 9.8, version: "3.1", source: "cisa", vendorRating: "Low" },
+    },
     tagline:
       "When an application read a chunked request body through available(), a JDK InputStreamReader or non-blocking I/O, Tomcat accepted an invalid chunk-size line such as 2 CR 5 LF: the pre-parse consumed the CR, and the next read joined the hex digits on either side of it into one size (0x25) and accepted the bare LF. A plain blocking read rejected the same line with a 400. Accepting the invalid line can allow HTTP request smuggling where a front end forwards it unchanged but frames it differently. Affects 11.0.0-M20 to 11.0.29, 10.1.24 to 10.1.62 and 9.0.89 to 9.0.124; fixed in 11.0.30, 10.1.63 and 9.0.125.",
     links: [
@@ -877,6 +886,9 @@ export const DISCLOSURES: Disclosure[] = [
     status: "CVE published",
     severity: "Low",
     ref: "CVE-2026-118580",
+    cveScores: {
+      "CVE-2026-118580": { score: 9.1, version: "3.1", source: "cisa", vendorRating: "Low" },
+    },
     tagline:
       "LockOutRealm tracked failed logins under the user name as the client sent it, folded for case but not trimmed, so \"user\", \"user \" and \" user\" each had their own lock record. Where the backing Realm treats leading and trailing space characters as insignificant, as JNDIRealm over OpenLDAP did in testing, those spellings are one account. Each spelling therefore got a fresh allowance of guesses and could still log in while the account was locked under its plain name, which allowed the LockOutRealm to be bypassed; the stock UserDatabaseRealm is not affected. Affects 11.0.0-M1–11.0.29, 10.1.0-M1–10.1.62 and 9.0.0.M1–9.0.124, plus end-of-life 8.5.0–8.5.100 and 7.0.0–7.0.109; fixed in 11.0.30, 10.1.63 and 9.0.125.",
     links: [
@@ -1065,6 +1077,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Apache CXF: quadratic ReDoS in the JAX-RS FIQL search-expression parser",
     short: "Quadratic ReDoS in the JAX-RS FIQL search parser (FiqlParser)",
     vendor: "Apache CXF",
+    cwe: "CWE-400",
     type: "Regular-expression denial of service (quadratic backtracking)",
     status: "CVE published",
     // Apache rates CXF issues in words ("low" here) and this record lists no CWE;
@@ -1094,6 +1107,7 @@ export const DISCLOSURES: Disclosure[] = [
       "Apache CXF: attachment header size and count limits bypassable — unbounded-heap DoS",
     short: "Attachment header size and count limits bypassable via repeated headers",
     vendor: "Apache CXF",
+    cwe: "CWE-770",
     type: "Uncontrolled resource consumption (unauthenticated memory-exhaustion DoS) — incomplete-fix report",
     status: "CVE published",
     severity: "Low",
@@ -1130,6 +1144,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x DB2 client: unsafe Java deserialization of UDT column data from a malicious or man-in-the-middle DRDA server",
     short: "DRDA UDT column bytes deserialized via unfiltered ObjectInputStream → RCE/DoS",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-502",
     type: "Deserialization of untrusted data (client-side; RCE with a classpath gadget chain, otherwise DoS)",
     status: "CVE published",
     severity: "Critical · CVSS 9.2 (v4.0)",
@@ -1155,6 +1170,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x core: incomplete SSL context cache key lets the HTTP client receive a context with weaker SSL properties than requested",
     short: "Incomplete SSL context cache key → HTTP client reuses weaker SSL context",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-295",
     type: "Incomplete cache key leading to weakened SSL validation (hostname validation bypass)",
     status: "CVE published",
     severity: "Critical · CVSS 9.1 (v4.0)",
@@ -1180,6 +1196,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x JSON Schema: quadratic-time uniqueItems validation allows CPU-exhaustion denial of service",
     short: "uniqueItems validation O(n²) pairwise comparison → CPU exhaustion",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-407",
     type: "Algorithmic complexity denial of service (quadratic CPU consumption)",
     status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
@@ -1205,6 +1222,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x core: WebSocket frame and message decompression has no maximum allocation (zip-bomb DoS)",
     short: "WebSocket decompression has no maximum allocation → zip-bomb DoS",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-770",
     type: "Uncontrolled resource consumption (decompression bomb, memory exhaustion DoS)",
     status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
@@ -1230,6 +1248,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x HTTP Proxy: body transformer interceptor does not correctly enforce its max buffered bytes limit",
     short: "Body transformer max-buffered-bytes limit not enforced → unbounded heap growth",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-770",
     type: "Uncontrolled resource consumption (server-side heap exhaustion DoS)",
     status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
@@ -1255,6 +1274,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x gRPC Server: per-message size limit applies only to compressed bytes, enabling compression bomb memory exhaustion",
     short: "gRPC max message size enforced on compressed bytes → decompression bomb",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-409",
     type: "Uncontrolled resource consumption (server-side decompression bomb / memory exhaustion DoS)",
     status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
@@ -1280,6 +1300,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x core: HTTP/1.x decoder canonicalizes crafted header names such as Content-Xength as Content-Length, enabling request smuggling",
     short: "HTTP/1.x decoder lenient header-name canonicalization → request smuggling",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-444",
     type: "HTTP request smuggling (lenient canonicalization of well-known header names in the HTTP/1.x decoder)",
     status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
@@ -1305,6 +1326,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x MSSQL client: unbounded TDS message reassembly exhausts client direct memory",
     short: "MSSQL TDS message decoder unbounded packet reassembly → direct-memory OOM",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-400",
     type: "Uncontrolled resource consumption (client-side direct-memory OOM DoS)",
     status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",
@@ -1330,6 +1352,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x PostgreSQL client: unbounded array allocation in DataTypeCodec.binaryDecodeArray lets a malicious server crash the client",
     short: "DataTypeCodec.binaryDecodeArray unbounded array allocation → client OOM",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-789",
     type: "Uncontrolled resource consumption (client-side OOM DoS)",
     status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",
@@ -1355,6 +1378,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x Redis client: heap exhaustion via unbounded RESP array, push and attribute allocation",
     short: "RESP parser unbounded array/push/attribute pre-allocation → heap exhaustion",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-770",
     type: "Uncontrolled resource consumption (client-side OOM DoS)",
     status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",
@@ -1380,6 +1404,7 @@ export const DISCLOSURES: Disclosure[] = [
     title: "Vert.x MySQL client: uncapped server-declared column count allocation crashes the event loop with OutOfMemoryError",
     short: "Uncapped server-declared column count array allocation → event loop OOM",
     vendor: "Eclipse Vert.x",
+    cwe: "CWE-789",
     type: "Uncontrolled resource consumption (client-side OOM DoS)",
     status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",

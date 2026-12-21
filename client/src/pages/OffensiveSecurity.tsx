@@ -184,7 +184,7 @@ function PageHeader() {
 
 /** CVE figures + the per-CVE-ID severity distribution (whose legend filters the ledger). */
 function SummaryBand({ api }: { api: LedgerApi }) {
-  const { cveIdCount, cveFindingCount, productsWithCve } = SUMMARY;
+  const { cveIdCount, productsWithCve } = SUMMARY;
   const label =
     "mt-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400";
   return (
@@ -211,11 +211,6 @@ function SummaryBand({ api }: { api: LedgerApi }) {
           >
             CVE IDs published
           </span>
-          {cveIdCount !== cveFindingCount && (
-            <span className="mt-0.5 block font-mono text-[11px] tabular-nums text-slate-400">
-              {cveFindingCount} findings
-            </span>
-          )}
         </a>
         <div>
           <span className="flex h-12 items-end md:h-15">

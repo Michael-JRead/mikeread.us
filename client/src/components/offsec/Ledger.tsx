@@ -62,17 +62,10 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-function idsAndFindings(ids: number, findings: number): string {
-  return ids === findings
-    ? plural(ids, "CVE ID", "CVE IDs")
-    : `${plural(ids, "CVE ID", "CVE IDs")} · ${plural(findings, "finding", "findings")}`;
-}
-
-/** Result summary: totals when unfiltered, "{shown} of {total} findings · {ids} CVE IDs" when filtered. */
+/** Every count on the page is in CVE IDs: "{total} CVE IDs", or "{shown} of {total} CVE IDs" when filtered. */
 export function resultSummary(rows: Disclosure[], filtered: boolean): string {
-  if (!filtered)
-    return idsAndFindings(SUMMARY.cveIdCount, SUMMARY.cveFindingCount);
-  return `${rows.length} of ${plural(SUMMARY.cveFindingCount, "finding", "findings")} · ${plural(idCountOf(rows), "CVE ID", "CVE IDs")}`;
+  const total = plural(SUMMARY.cveIdCount, "CVE ID", "CVE IDs");
+  return filtered ? `${idCountOf(rows)} of ${total}` : total;
 }
 
 // ---------------------------------------------------------------------------
@@ -239,7 +232,7 @@ function VendorRail({
                 key={vendor.key}
                 type="button"
                 aria-pressed={pressed}
-                aria-label={`${vendor.name}, ${plural(count, "finding", "findings")}`}
+                aria-label={`${vendor.name}, ${plural(count, "CVE ID", "CVE IDs")}`}
                 onClick={() =>
                   dispatch({ type: "toggleVendor", key: vendor.key })
                 }
@@ -478,7 +471,7 @@ function VendorContextHeader({ vendor }: { vendor: VendorInfo }) {
             <span aria-hidden="true" className="mr-2">
               ·
             </span>
-            {idsAndFindings(idCountOf(rows), rows.length)} in total
+            {plural(idCountOf(rows), "CVE ID", "CVE IDs")} in total
           </span>
         </p>
         <p className="mt-1 text-sm text-slate-300">{vendor.blurb}</p>
@@ -505,7 +498,7 @@ function VendorGroupHeading({
         {vendor.org}
       </span>
       <span className="ml-auto font-mono text-[11px] tabular-nums text-slate-300">
-        {plural(count, "finding", "findings")}
+        {plural(count, "CVE ID", "CVE IDs")}
       </span>
     </li>
   );
@@ -556,7 +549,7 @@ function CondensedTail({
 function EmptyState({ dispatch }: { dispatch: Dispatch<LedgerAction> }) {
   return (
     <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950/40 px-4 py-8 text-center">
-      <p className="text-sm text-white">No findings match these filters.</p>
+      <p className="text-sm text-white">No CVEs match these filters.</p>
       <button
         type="button"
         onClick={() => {
@@ -605,7 +598,9 @@ export function Ledger({
           <VendorGroupHeading
             key={`group-${v.key}`}
             vendor={v}
-            count={headRows.filter(r => matchesVendor(v, r.vendor)).length}
+            count={idCountOf(
+              headRows.filter(r => matchesVendor(v, r.vendor))
+            )}
           />
         );
       }
@@ -692,7 +687,7 @@ export function Ledger({
           {tailActive && (
             <CondensedTail
               rows={tailRows}
-              total={rows.length}
+              total={idCountOf(rows)}
               dispatch={dispatch}
             />
           )}
