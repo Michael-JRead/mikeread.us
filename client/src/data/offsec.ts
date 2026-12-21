@@ -1051,12 +1051,12 @@ export const DISCLOSURES: Disclosure[] = [
     cwe: "CWE-441 / CWE-863",
     type: "Confused deputy / incorrect authorization (CI approval bypass)",
     status: "CVE published",
-    // Gitea issued the record without a score; its own advisory scores CVSS 3.1
-    // 8.7, which is used rather than CISA's ADP score on the record (9.8).
-    severity: "High · CVSS 8.7",
+    // Gitea issued the record without a score, so the score shown is the one CISA
+    // added to it; Gitea's own advisory scores CVSS 3.1 8.7.
+    severity: "High",
     ref: "CVE-2026-94205",
     cveScores: {
-      "CVE-2026-94205": { score: 8.7, version: "3.1" },
+      "CVE-2026-94205": { score: 9.8, version: "3.1", source: "cisa", vendorRating: "High (CVSS 8.7)" },
     },
     tagline:
       "Gitea Actions decided whether a fork pull request needed approval from whoever triggered the event rather than from the PR author — so an ordinary maintainer triage action, such as adding a label, created the run unapproved while the workflow definition was still read from the fork head. Fork-controlled CI code then ran on the base repository's runners. Fixed in 28.0.0.",
@@ -1080,8 +1080,8 @@ export const DISCLOSURES: Disclosure[] = [
     cwe: "CWE-400",
     type: "Regular-expression denial of service (quadratic backtracking)",
     status: "CVE published",
-    // Apache rates CXF issues in words ("low" here) and this record lists no CWE;
-    // the score shown is CISA's, from the same record.
+    // Apache rates CXF issues in words ("low" here); the CWE and score shown are
+    // CISA's, from the same record.
     severity: "Low",
     ref: "CVE-2026-86463",
     cveScores: {
