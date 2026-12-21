@@ -300,6 +300,15 @@ export const VENDORS: VendorInfo[] = [
     brand: "#D0463B",
     mono: "UN",
   },
+  {
+    key: "floci",
+    match: "Floci",
+    name: "Floci",
+    org: "floci-io",
+    blurb: "The free, open-source local emulator of AWS services: no account, no auth token, just docker compose up.",
+    brand: "#5AA9E6",
+    mono: "FL",
+  },
 ];
 
 // All rows are the owner's real, externally verifiable upstream security work.
@@ -1939,6 +1948,64 @@ export const DISCLOSURES: Disclosure[] = [
       "HttpResponseConduit.processWrite wrote each response header value with writeString(), which casts each char to a byte and puts a space in place of any CR or LF (the guard added for CVE-2016-4993 and hardened for CVE-2018-1067). When a value would leave fewer than 2 bytes of the pooled buffer free (remaining < 2), processWrite saved its state, flipped the buffer and called processStatefulWrite(STATE_HDR_VAL, ...), documented as the \"much slower code path\" for header data too big to fit into a buffer. Its STATE_HDR_VAL case wrote buffer.put((byte) string.charAt(charIndex++)) with no CR/LF check (line 436 in 2.4.3.Final), so the same value went out raw. The threshold is the connection's buffer size, 1024 * 16 - 20 = 16,364 bytes on a default Undertow.builder() server with at least 128 MB of heap; per the report, UndertowOptions.MAX_HEADER_SIZE does not limit HTTP/1.1 response headers, and a larger buffer moves the threshold rather than removing it",
       "Demonstrated against stock undertow-core 2.4.3.Final over HTTP/1.1, using a purpose-built handler that reflects a query parameter into one response header, so the attacker controlled the reflected value's length and bytes; one value, sent in a single request, supplied both the padding and the CR/LF. With identical payload bytes, CR and LF came out as spaces with 200 and 16,000 characters of padding and went out raw with 16,300 and 20,000, once the headers no longer fit the default 16,364-byte buffer. With the full-split payload, the wire carried a first response ended by Content-Length: 0, followed by a complete injected response with its own status line, headers and body ahead of the real one; a U+010D/U+000A narrowing payload split the same way. The report did not demonstrate a shipping application that reflects such data or cache poisoning, and it tested HTTP/1.1 only",
       "Per the report (September 2026), the unguarded write was on the main, 2.4.x, 2.3.x and 2.2.x branches of undertow-core; tested on 2.4.3.Final. The CVE record lists JBoss EAP 8 and the EAP Expansion Pack, Data Grid 8, the Red Hat builds of Apache Camel for Spring Boot 4 and Camel HawtIO 4, and RHEL 8, 9 and 10 as affected, and JBoss EAP 7, Fuse 7 and Single Sign-On 7 as unknown; it names no fixed version",
+    ],
+  },
+  // Floci — two findings published together on 2026-12-20. VulnCheck's records
+  // carry both CVSS 4.0 and 3.1 scores; the ledger shows the 4.0 score.
+  {
+    title:
+      "Floci: CodeBuild emulation honors privilegedMode from unauthenticated CreateProject and StartBuild requests, running the build container with Docker's --privileged so the buildspec can take over the Docker host",
+    short: "Unauthenticated CodeBuild privilegedMode → privileged build container takes over the Docker host",
+    vendor: "Floci",
+    cwe: "CWE-269",
+    type: "Improper privilege management leading to Docker host takeover (unauthenticated caller who can reach the Floci API)",
+    status: "CVE published",
+    severity: "Critical · CVSS 9.3 (v4.0)",
+    ref: "CVE-2026-156316",
+    cveScores: {
+      "CVE-2026-156316": { score: 9.3, version: "4.0" },
+    },
+    tagline:
+      "Floci's CodeBuild emulation took privilegedMode from the API request, in a project's environment at CreateProject or as privilegedModeOverride at StartBuild, started the build container with Docker privilege and ran the buildspec inside it, with the image and buildspec also taken from the request. With Floci's default settings no Authorization header was needed, and in the advisory's test on 1.5.28 neither IAM enforcement nor signature validation stopped it. Per the CVE record, an unauthenticated caller could run privileged build containers, mount host block devices and execute commands as root, taking over the Docker host. Affects Floci 1.5.10 through 2.6.x; fixed in 2.7.0.",
+    links: [
+      { label: "CVE-2026-156316", url: "https://www.cve.org/CVERecord?id=CVE-2026-156316" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-156316" },
+      { label: "GHSA-rx5g-fxx9-fc5r", url: "https://github.com/floci-io/floci/security/advisories/GHSA-rx5g-fxx9-fc5r" },
+      { label: "Fix PR #10641", url: "https://github.com/floci-io/floci/pull/10641" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Floci maintainers through GitHub private vulnerability reporting",
+      "CodeBuildJsonHandler read CreateProject's environment, privilegedMode and image included, straight into the project, and for StartBuild its buildEnvOverride copied privilegedModeOverride into the build's environment whenever the request also carried environmentVariablesOverride, while imageOverride replaced the image. CodeBuildService.startBuild recorded and launched the build without checking either flag, and CodeBuildRunner.runBuild set privileged when the project's or the build's environment had privilegedMode true and passed it to ContainerBuilder.Builder.withPrivileged, which ContainerLifecycleManager applies as HostConfig.Privileged = true. The runner then ran each buildspec phase in that container with docker exec. The buildspec came from the request too, inline in the project's source or as StartBuild's buildspecOverride, and RetryBuild and a CodePipeline CodeBuild action (CreatePipeline and StartPipelineExecution) took the same path",
+      "The advisory's proof of concept, run against floci/floci:1.5.28 with iam.enforcement-enabled=true and validate-signatures=true, sent CreateProject and StartBuild as POST / with an X-Amz-Target of CodeBuild_20161006.* and no Authorization header: both returned 200, the build ended SUCCEEDED, the container ran with HostConfig.Privileged true and CapEff 000001ffffffffff, and its buildspec mounted the host's root block device and read /etc/shadow. The advisory names turning CodeBuild off (floci.services.codebuild.enabled=false) as the only setting that stopped it. The fix (PR #10641, commit 33ecf85e) adds floci.services.codebuild.allow-privileged-containers (FLOCI_SERVICES_CODEBUILD_ALLOW_PRIVILEGED_CONTAINERS), off by default. CodeBuildService.startBuild, and with it RetryBuild and a CodePipeline CodeBuild action, now works out the build's own environment as a copy of the project's with StartBuild's overrides applied, and unless the switch is on refuses a privileged one with InvalidInputException before the build is recorded. CodeBuildRunner takes privilege only from that fixed build environment, so a later UpdateProject cannot make a started build privileged. StartBuild now also reads a privilegedModeOverride sent on its own, and privilegedModeOverride: false runs a privileged project's build unprivileged without the switch",
+      "Affects Floci 1.5.10 through 2.6.x (1.5.10 before 2.7.0); fixed in 2.7.0",
+    ],
+  },
+  {
+    title:
+      "Floci: SNS Subscribe checks only an http or https endpoint's scheme, so an unauthenticated caller can make the emulator send blind POST requests to link-local and cloud metadata addresses",
+    short: "SNS Subscribe checks only the endpoint scheme → blind POSTs to link-local and metadata addresses",
+    vendor: "Floci",
+    cwe: "CWE-918",
+    type: "Blind server-side request forgery (unauthenticated caller that can reach Floci's SNS API)",
+    status: "CVE published",
+    severity: "Medium · CVSS 6.9 (v4.0)",
+    ref: "CVE-2026-156315",
+    cveScores: {
+      "CVE-2026-156315": { score: 6.9, version: "4.0" },
+    },
+    tagline:
+      "Floci's SNS Subscribe action checked an http or https endpoint only for the matching scheme. It then posted a SubscriptionConfirmation to that endpoint, and later each notification delivered to the subscription, without checking which address the endpoint's host resolved to. An unauthenticated caller could therefore create a topic, subscribe an endpoint on a link-local or cloud metadata address, and make the Floci host send POST requests to internal services that only it could reach. The requests were blind: Floci discarded the response body, so the caller could not read the reply or exfiltrate instance-metadata credentials, although the advisory describes timing and the logged status code as a way to tell whether an internal service answered. Affects Floci before 2.2.0; fixed in 2.2.0.",
+    links: [
+      { label: "CVE-2026-156315", url: "https://www.cve.org/CVERecord?id=CVE-2026-156315" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-156315" },
+      { label: "GHSA-j629-qq6m-7q22", url: "https://github.com/floci-io/floci/security/advisories/GHSA-j629-qq6m-7q22" },
+      { label: "Fix PR #4400", url: "https://github.com/floci-io/floci/pull/4400" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Floci maintainers through GitHub private vulnerability reporting",
+      "SnsService.subscribe checked an http or https endpoint only for a matching http:// or https:// prefix (\"Endpoint scheme does not match protocol\") before storing the subscription. It then called sendSubscriptionConfirmation, which built a POST to URI.create(endpoint) carrying the SubscriptionConfirmation message and sent it with httpClient.sendAsync. deliverMessage posted each notification that Publish or PublishBatch delivered to the subscription to the same stored endpoint in the same way. Nothing resolved or screened the endpoint's host, so link-local and cloud metadata addresses were accepted along with loopback and private ones. Both requests used HttpResponse.BodyHandlers.discarding(), and logHttpResult kept only the response's status code, in Floci's own log (a non-2xx one as a warning), so the caller never saw the reply. Per the CVE record, an unauthenticated attacker could subscribe an http or https endpoint pointing to a link-local or cloud metadata address and trigger SubscriptionConfirmation and Publish POST requests to probe internal services",
+      "In the advisory's proof of concept against the floci/floci:1.5.28 image, unauthenticated CreateTopic and Subscribe requests made Floci post to the subscribed endpoint. The listener received an inbound POST from the Floci host, and Floci logged that the request \"returned non-success status 501\". No Authorization header was needed, and per the advisory the POST still went out with IAM enforcement, signature validation and TLS enabled. The advisory states that the response body is discarded, so instance-metadata credentials cannot be exfiltrated. The fix (PR #4400, commit b18ddc2c \"fix(sns): refuse http endpoints on link-local and metadata addresses\") adds requireDeliverableEndpoint to Subscribe. It resolves an http or https endpoint's host and refuses the endpoint with InvalidParameter if any address is link-local or a cloud metadata address (169.254.0.0/16, fe80::/10, fd00:ec2::254), through SsrfProtection.rejectMetadataAddresses, and it also refuses an endpoint with no host. Loopback and private addresses stay allowed, since delivering to a neighbouring container is the normal case, and a host that does not resolve yet is accepted, as on AWS. The confirmation and notification POSTs now go through postScreenedAsync, which skips an endpoint that names a link-local or metadata address as an IPv4 or bracketed IPv6 literal, so a subscription to such an address stored before the fix is not posted to either. It does not resolve hostnames again, so a hostname that passed Subscribe and later resolves to a metadata address is not screened at delivery, and the SNS documentation treats the Subscribe check as the boundary. The diff adds no configuration option, so the check always applies",
+      "Affects Floci before 2.2.0; fixed in 2.2.0",
     ],
   },
   // Apache Kafka — five findings published together on 2026-10-28. Apache rates

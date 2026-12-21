@@ -162,7 +162,7 @@ const routes = [
     route: "offensive-security",
     title: "Offensive Security Research — CVEs & Disclosures | Michael Read",
     description:
-      "Offensive security research dossier: published CVEs and merged upstream security fixes across Quarkus / Red Hat, Eclipse Vert.x, Netty, Apache ActiveMQ Artemis, Spring Boot, Spring AI, Apache Tomcat, Apache HTTP Server, Apache CXF, Apache Pulsar, Apache James, Apache NiFi, Apache Pinot, FreeRDP, OpenBao, Jackson, node-forge, Mongoose, Hibernate Validator, Open Liberty, Eclipse Grizzly, Undertow, Gitea, Apache Kafka and Keycloak — plus engagement methodology and toolchain.",
+      "Offensive security research dossier: published CVEs and merged upstream security fixes across Quarkus / Red Hat, Eclipse Vert.x, Netty, Apache ActiveMQ Artemis, Spring Boot, Spring AI, Apache Tomcat, Apache HTTP Server, Apache CXF, Apache Pulsar, Apache James, Apache NiFi, Apache Pinot, FreeRDP, OpenBao, Jackson, node-forge, Mongoose, Hibernate Validator, Open Liberty, Eclipse Grizzly, Undertow, Floci, Gitea, Apache Kafka and Keycloak — plus engagement methodology and toolchain.",
   },
   {
     route: "hackthebox",
