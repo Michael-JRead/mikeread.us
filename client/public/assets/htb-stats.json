@@ -1,12 +1,11 @@
 {
-  "fetchedAt": "2026-12-22T16:42:04.171Z",
-  "generatedAt": "2026-12-22T16:42:04.171Z",
-  "commit": "71b7378",
-  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/51112773453",
+  "fetchedAt": "2026-12-22T23:29:14.554Z",
+  "generatedAt": "2026-12-22T23:29:14.554Z",
+  "commit": "b261bca",
+  "runUrl": "https://github.com/Michael-JRead/mikeread.us/actions/runs/51197938870",
   "userId": 1704613,
   "profile": {
     "name": "SojuPunisher",
-    "avatar": "/assets/htb-avatar.png",
     "rank": "Pro Hacker",
     "ranking": 952,
     "points": 79,
