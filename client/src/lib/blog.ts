@@ -1,6 +1,4 @@
-// Blog post parsing, shared by the site (client/src/content/blog) and the
-// prerender script (scripts/postbuild-pages.mjs). It must stay free of runtime
-// imports: the prerender step transpiles this file on its own, without bundling.
+// Blog post parsing: front matter, dates and reading time.
 
 export interface BlogPost {
   /** URL segment, taken from the file name: my-first-post.md → my-first-post. */

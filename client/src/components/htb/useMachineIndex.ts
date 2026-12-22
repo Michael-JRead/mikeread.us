@@ -92,7 +92,10 @@ function reducer(state: IndexState, action: IndexAction): IndexState {
   }
 }
 
-/** Initial state from the query string; unknown keys and values are ignored. */
+/**
+ * Initial state from the query string; unknown keys and values are ignored.
+ * routes.tsx lists the keys read here.
+ */
 function fromQuery(): IndexState {
   const state: IndexState = {
     ...NO_FILTERS,
@@ -131,7 +134,8 @@ function urlFor(
 
 const linkedBy = (hash: string) => (w: Machine) => hash === `#${w.slug}`;
 
-// The site sets scroll-behavior: smooth, so every scroll here says otherwise.
+// A click on a #link starts a smooth scroll (see @/lib/arrival); a jump to a row or
+// back to the index does not wait for it.
 export const instant = "instant" as ScrollBehavior;
 
 /** Scroll the index section under the navbar and move focus to its heading. */
@@ -240,7 +244,7 @@ export function useMachineIndex() {
   }, []);
 
   useEffect(() => {
-    const handle = (initial: boolean) => {
+    const handle = () => {
       let id = window.location.hash.slice(1);
       try {
         id = decodeURIComponent(id);
@@ -255,17 +259,15 @@ export function useMachineIndex() {
         return;
       }
       if (ROWS.some(w => w.slug === id)) return arriveAtMachine(id);
-      if (initial) window.scrollTo({ top: 0, behavior: instant });
     };
     const raf = requestAnimationFrame(() => {
       landed.current = true;
-      handle(true);
+      handle();
     });
-    const onHash = () => handle(false);
-    window.addEventListener("hashchange", onHash);
+    window.addEventListener("hashchange", handle);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("hashchange", handle);
     };
   }, [arriveAtMachine]);
 

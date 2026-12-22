@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { CERTIFICATIONS, type CertificationItem } from "@/data/siteContent";
 import { Award, Filter } from "lucide-react";
 import SectionHeader from "./SectionHeader";
@@ -36,7 +35,6 @@ function CertBadge({ cert }: { cert: CertificationItem }) {
 
 export default function CertificationsSection() {
   const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
-  const reduced = useReducedMotion();
 
   const filteredCerts = selectedOrg
     ? CERTIFICATIONS.filter((cert) => cert.issuer === selectedOrg)
@@ -49,7 +47,7 @@ export default function CertificationsSection() {
     <section id="certifications" className="py-20 relative scroll-mt-16">
       <div className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
-          <SectionHeader index="07" eyebrow="credentials" title="Certifications">
+          <SectionHeader index="05" eyebrow="credentials" title="Certifications">
             {activeCount} active industry certifications spanning cloud security, penetration testing, incident response, and security management.
           </SectionHeader>
 
@@ -88,14 +86,10 @@ export default function CertificationsSection() {
 
           {/* Badge Grid */}
           <div key={selectedOrg ?? "all"} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-            {filteredCerts.map((cert, index) => (
-              <motion.div
+            {filteredCerts.map((cert) => (
+              <div
                 key={cert.shortName}
                 className="group p-5 bg-slate-900 bg-opacity-40 border border-red-500 border-opacity-30 rounded-lg hover:border-opacity-60 hover:bg-opacity-60 hover:shadow-[0_0_24px_rgba(239,68,68,0.15)] transition-all duration-300 backdrop-blur-sm text-center flex flex-col"
-                initial={reduced ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ delay: reduced ? 0 : (index % 4) * 0.08, duration: 0.4 }}
               >
                 <CertBadge cert={cert} />
                 <h3 className="font-bold text-white leading-tight group-hover:text-red-400 transition-colors">
@@ -110,7 +104,7 @@ export default function CertificationsSection() {
                     {cert.status}
                   </span>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
 

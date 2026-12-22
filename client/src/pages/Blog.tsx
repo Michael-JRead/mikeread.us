@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowRight, Rss } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -6,16 +5,10 @@ import SkipLink from "@/components/SkipLink";
 import Footer from "@/components/Footer";
 import { POSTS } from "@/content/blog";
 import { formatPostDate } from "@/lib/blog";
+import { TITLES, useDocumentTitle } from "@/lib/titles";
 
 export default function Blog() {
-  useEffect(() => {
-    const prev = document.title;
-    document.title = "Blog — Michael Read";
-    window.scrollTo(0, 0);
-    return () => {
-      document.title = prev;
-    };
-  }, []);
+  useDocumentTitle(TITLES.blog);
 
   return (
     <div className="page-gradient min-h-screen flex flex-col">

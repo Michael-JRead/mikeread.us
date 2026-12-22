@@ -87,6 +87,9 @@ function RowDetail({
   onReveal: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Closed in the prerendered HTML too. Never updated, so React leaves the
+  // attribute to the effect below.
+  const [hidden] = useState(!open);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -125,6 +128,7 @@ function RowDetail({
     <div
       ref={ref}
       id={panelId}
+      hidden={hidden}
       className="transition-opacity duration-150 ease-out motion-reduce:transition-none print:!block print:![content-visibility:visible]"
     >
       <div className="border-t border-white/[0.07] bg-slate-950/50 px-3 py-3 group-last/row:rounded-b-lg lg:px-4 lg:pl-[calc(15.5rem+2rem)]">

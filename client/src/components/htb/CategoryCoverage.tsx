@@ -2,6 +2,7 @@
 // snapshot. Nothing is keyed by category name, so new ones appear by themselves.
 
 import { ExternalLink } from "lucide-react";
+import { SNAPSHOT } from "virtual:htb-snapshot";
 import { SITE_META } from "@/data/siteContent";
 import {
   FOCUS_RING,
@@ -11,10 +12,7 @@ import {
   newTab,
 } from "@/components/dossier/shared";
 import type { ChallengeCategory } from "@/lib/htb";
-import type { SnapshotStatus } from "./useHtbSnapshot";
 
-// The placeholders fill the same rows as 16 to 18 categories do.
-const PLACEHOLDERS = Array.from({ length: 18 }, (_, i) => i);
 // Padding, not margin: a margin is dropped at a column break, which would make
 // the panel's height depend on how full the last column is.
 const ITEM = "break-inside-avoid pb-3.5";
@@ -59,29 +57,9 @@ function CategoryItem({ name, solved, total }: ChallengeCategory) {
   );
 }
 
-function Placeholder() {
-  return (
-    <li
-      aria-hidden="true"
-      className={`${ITEM} animate-pulse motion-reduce:animate-none`}
-    >
-      <div className={`${NAME_LINE} items-center`}>
-        <span className="h-3 w-20 rounded bg-slate-800" />
-      </div>
-      <div className={TRACK} />
-    </li>
-  );
-}
+const CATEGORIES = ranked(SNAPSHOT.challengeCategories ?? []);
 
-export function CategoryCoverage({
-  status,
-  categories,
-}: {
-  status: SnapshotStatus;
-  categories: ChallengeCategory[] | null | undefined;
-}) {
-  const loading = status === "loading";
-  const list = categories == null ? [] : ranked(categories);
+export function CategoryCoverage() {
   return (
     <section
       id="challenges"
@@ -98,21 +76,17 @@ export function CategoryCoverage({
         Challenges by category
       </h2>
       <div className="mt-4 rounded-lg border border-slate-700 bg-slate-900/40 p-4 sm:p-5">
-        {loading || list.length > 0 ? (
+        {CATEGORIES.length > 0 ? (
           // CSS columns, so the ranking reads down each column.
-          <ul
-            aria-busy={loading}
-            className="-mb-3.5 columns-2 gap-x-6 lg:columns-3 lg:gap-x-10"
-          >
-            {loading
-              ? PLACEHOLDERS.map(i => <Placeholder key={i} />)
-              : list.map(c => <CategoryItem key={c.name} {...c} />)}
+          <ul className="-mb-3.5 columns-2 gap-x-6 lg:columns-3 lg:gap-x-10">
+            {CATEGORIES.map(c => (
+              <CategoryItem key={c.name} {...c} />
+            ))}
           </ul>
         ) : (
           <p className="text-sm leading-6 text-slate-200">
-            {status === "error"
-              ? "Stats did not load. The category breakdown is on the Hack The Box profile."
-              : "The category breakdown is not in the current snapshot. It is on the Hack The Box profile."}{" "}
+            The category breakdown is not in the current snapshot. It is on the
+            Hack The Box profile.{" "}
             <a
               href={SITE_META.social.hackthebox}
               {...newTab}

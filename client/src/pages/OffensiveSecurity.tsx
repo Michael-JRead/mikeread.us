@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { Link } from "wouter";
-import { useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,13 +19,19 @@ import SkipLink from "@/components/SkipLink";
 import Footer from "@/components/Footer";
 import { ICON } from "@/components/offsec/ledger";
 import { Ledger, SeverityDistribution } from "@/components/offsec/Ledger";
-import { FOCUS_RING, NewTabNote, newTab } from "@/components/offsec/LedgerRow";
+import {
+  FOCUS_RING,
+  NewTabDescription,
+  newTab,
+} from "@/components/dossier/shared";
 import {
   SUMMARY,
   useLedgerState,
   useNavHeight,
   type LedgerApi,
 } from "@/components/offsec/useLedgerState";
+import { useReducedMotion } from "@/lib/media";
+import { TITLES, useDocumentTitle } from "@/lib/titles";
 
 const SECTION_SCROLL_MT = "scroll-mt-[calc(var(--offsec-nav-h,66px)+1rem)]";
 
@@ -538,15 +543,8 @@ export default function OffensiveSecurity() {
   const rootRef = useRef<HTMLDivElement>(null);
   const navH = useNavHeight(rootRef);
   const api = useLedgerState();
-  const reduced = useReducedMotion() ?? false;
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = "Offensive Security — Michael Read";
-    return () => {
-      document.title = prev;
-    };
-  }, []);
+  const reduced = useReducedMotion();
+  useDocumentTitle(TITLES.offensiveSecurity);
 
   return (
     <div ref={rootRef} className="page-gradient flex min-h-screen flex-col">
@@ -573,7 +571,7 @@ export default function OffensiveSecurity() {
       </main>
 
       <Footer />
-      <NewTabNote />
+      <NewTabDescription />
     </div>
   );
 }

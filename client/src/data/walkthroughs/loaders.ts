@@ -3,7 +3,7 @@ import type { WalkthroughDoc } from "./types";
 // Dynamic imports so each box's full write-up (its heavy `sections` array) is a
 // separate chunk that only downloads when that walkthrough route is opened —
 // keeping the main and offensive-security bundles lean.
-export const WALKTHROUGH_LOADERS: Record<string, () => Promise<WalkthroughDoc>> = {
+const WALKTHROUGH_LOADERS: Record<string, () => Promise<WalkthroughDoc>> = {
   // 2026
   orion: () => import("./orion").then((m) => m.orion),
   nexus: () => import("./nexus").then((m) => m.nexus),
@@ -45,3 +45,16 @@ export const WALKTHROUGH_LOADERS: Record<string, () => Promise<WalkthroughDoc>> 
   legacy: () => import("./legacy").then((m) => m.legacy),
   lame: () => import("./lame").then((m) => m.lame),
 };
+
+const loaded = new Map<string, WalkthroughDoc>();
+
+/** Fetches a write-up so loadedWalkthrough() can return it. Unknown slugs are ignored. */
+export async function loadWalkthrough(slug: string): Promise<void> {
+  if (loaded.has(slug) || !Object.hasOwn(WALKTHROUGH_LOADERS, slug)) return;
+  loaded.set(slug, await WALKTHROUGH_LOADERS[slug]());
+}
+
+/** A write-up already fetched by loadWalkthrough(). */
+export function loadedWalkthrough(slug: string): WalkthroughDoc | undefined {
+  return loaded.get(slug);
+}

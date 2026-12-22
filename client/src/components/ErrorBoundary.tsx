@@ -1,9 +1,10 @@
-import { cn } from "@/lib/utils";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
+  /** A new value (the page path) clears an earlier error. */
+  resetKey: string;
 }
 
 interface State {
@@ -19,6 +20,11 @@ class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error };
+  }
+
+  componentDidUpdate(prev: Props) {
+    if (this.state.hasError && prev.resetKey !== this.props.resetKey)
+      this.setState({ hasError: false, error: null });
   }
 
   render() {
@@ -49,11 +55,7 @@ class ErrorBoundary extends Component<Props, State> {
 
             <button
               onClick={() => window.location.reload()}
-              className={cn(
-                "flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold",
-                "bg-red-600 text-white",
-                "hover:bg-red-500 transition-colors cursor-pointer"
-              )}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-500 transition-colors cursor-pointer"
             >
               <RotateCcw size={16} />
               Reload Page

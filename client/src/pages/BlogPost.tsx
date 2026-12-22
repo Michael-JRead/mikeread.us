@@ -1,35 +1,22 @@
-import { useEffect } from "react";
-import { Link, useParams } from "wouter";
+import { Link } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SkipLink from "@/components/SkipLink";
 import Footer from "@/components/Footer";
 import MarkdownArticle from "@/components/MarkdownArticle";
 import { getPost } from "@/content/blog";
-import { formatPostDate } from "@/lib/blog";
+import { formatPostDate, type BlogPost as BlogPostData } from "@/lib/blog";
+import { postTitle, useDocumentTitle } from "@/lib/titles";
+import type { PageProps } from "@/routes";
 import NotFound from "./NotFound";
 
-export default function BlogPost() {
-  const { slug = "" } = useParams();
-  const post = getPost(slug);
+export default function BlogPost({ params }: PageProps) {
+  const post = getPost(params.slug);
+  return post ? <Post post={post} /> : <NotFound />;
+}
 
-  useEffect(() => {
-    if (!post) return;
-    const prev = document.title;
-    document.title = `${post.title} — Michael Read`;
-    // A link to a #section lands on that heading; otherwise start at the top.
-    const id = window.location.hash.slice(1);
-    requestAnimationFrame(() => {
-      const target = id ? document.getElementById(id) : null;
-      if (target) target.scrollIntoView();
-      else window.scrollTo(0, 0);
-    });
-    return () => {
-      document.title = prev;
-    };
-  }, [post]);
-
-  if (!post) return <NotFound />;
+function Post({ post }: { post: BlogPostData }) {
+  useDocumentTitle(postTitle(post));
 
   return (
     <div className="page-gradient min-h-screen flex flex-col">
@@ -38,7 +25,11 @@ export default function BlogPost() {
       <div className="site-grain" aria-hidden="true" />
       <Navbar />
 
-      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 focus:outline-none"
+      >
         <article className="pt-16 pb-20 relative">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
@@ -60,10 +51,12 @@ export default function BlogPost() {
                   {post.title}
                 </h1>
                 <div className="section-rule mt-5" />
-                <p className="mt-5 text-lg leading-relaxed text-gray-200">{post.summary}</p>
+                <p className="mt-5 text-lg leading-relaxed text-gray-200">
+                  {post.summary}
+                </p>
                 {post.tags.length > 0 && (
                   <div className="mt-5 flex flex-wrap gap-2">
-                    {post.tags.map((t) => (
+                    {post.tags.map(t => (
                       <span
                         key={t}
                         className="rounded-full border border-slate-700 bg-slate-900/60 px-2.5 py-0.5 font-mono text-[11px] text-slate-400"

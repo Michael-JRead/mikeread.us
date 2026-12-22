@@ -17,14 +17,12 @@ import {
   cveIdsOf,
   cveScoreOf,
   cveUrlOf,
-  type Disclosure,
+  type PublishedFinding,
   type VendorInfo,
-} from "@/data/offsec";
+} from "@/data/cve";
 import { VENDOR_LOGOS } from "@/components/VendorLogos";
 import {
   FOCUS_RING,
-  NEW_TAB_NOTE_ID,
-  NewTabNote,
   PILL,
   ROW_SCROLL_MT,
   newTab,
@@ -37,7 +35,6 @@ import {
   bandOfScore,
   bandOfWord,
   cisaTip,
-  displayTitle,
   extraRecords,
   plural,
   rowKey,
@@ -47,8 +44,6 @@ import {
   vendorWordOf,
 } from "./ledger";
 import type { LedgerAction } from "./useLedgerState";
-
-export { FOCUS_RING, ROW_SCROLL_MT, NEW_TAB_NOTE_ID, newTab, NewTabNote };
 
 // ---------------------------------------------------------------------------
 // VendorMark: logo (or monogram) tile tinted with the vendor's brand colour.
@@ -221,7 +216,7 @@ export function IdLine({
   onLinkBlur,
   className = "",
 }: {
-  d: Disclosure;
+  d: PublishedFinding;
   id: string;
   onLinkBlur?: () => void;
   className?: string;
@@ -293,13 +288,16 @@ function RowDetail({
   open,
   onReveal,
 }: {
-  d: Disclosure;
+  d: PublishedFinding;
   panelId: string;
   open: boolean;
   onReveal: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const vendor = vendorOf(d);
+  // Closed in the prerendered HTML too. Never updated, so React leaves the
+  // attribute to the effect below.
+  const [hidden] = useState(!open);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -339,6 +337,7 @@ function RowDetail({
     <div
       ref={ref}
       id={panelId}
+      hidden={hidden}
       className="transition-opacity duration-150 ease-out print:!block print:![content-visibility:visible]"
     >
       <div className="border-t border-white/[0.07] bg-slate-950/50 px-4 py-3 lg:pl-[calc(20.5rem+2rem)]">
@@ -405,7 +404,7 @@ function CweList({ cwe }: { cwe?: string }) {
 }
 
 interface LedgerRowProps {
-  d: Disclosure;
+  d: PublishedFinding;
   open: boolean;
   arriving: boolean;
   reduced: boolean;
@@ -499,7 +498,7 @@ export const LedgerRow = memo(function LedgerRow({
           className={`mt-1.5 min-w-0 break-words text-sm leading-5 text-slate-100 lg:mt-0 ${hasMore ? "cursor-pointer" : ""}`}
         >
           <span className="sr-only">Finding: </span>
-          {displayTitle(d)}
+          {d.title}
         </p>
 
         {/* Below lg: one meta line (logo + product · CWE). From lg to xl the
@@ -531,7 +530,7 @@ export const LedgerRow = memo(function LedgerRow({
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
-            aria-label={`More records for ${ids[0] ?? d.ref ?? displayTitle(d)}, ${plural(extras.length, "link", "links")}`}
+            aria-label={`More records for ${ids[0]}, ${plural(extras.length, "link", "links")}`}
             onClick={() => dispatch({ type: "toggleRow", key })}
             className={`absolute right-2 top-2.5 inline-flex h-7 items-center justify-center gap-1 rounded border px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-[120ms] before:absolute before:-inset-x-1.5 before:-inset-y-[9px] before:content-[''] lg:static lg:-mt-1 lg:w-11 lg:px-0 lg:before:hidden ${
               open

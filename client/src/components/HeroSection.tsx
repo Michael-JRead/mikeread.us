@@ -1,9 +1,9 @@
 import { SITE_META, HERO_STATS } from "@/data/siteContent";
-import { PUBLISHED_CVES } from "@/data/offsec";
+import { cveIdCount } from "virtual:site-facts";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 import HackTheBoxIcon from "./HackTheBoxIcon";
-import ScrambleText from "./ScrambleText";
+import NewTabNote from "./NewTabNote";
 
 export default function HeroSection() {
   return (
@@ -25,23 +25,9 @@ export default function HeroSection() {
       <div className="container mx-auto px-4 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="space-y-8">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.15em] text-slate-300">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="motion-reduce:hidden absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-                </span>
-                Available for opportunities
-              </div>
-
+            <div id="about" className="space-y-4 scroll-mt-24">
               <h1 className="text-5xl md:text-6xl font-bold text-white leading-tight tracking-tight">
-                <ScrambleText
-                  trigger="mount"
-                  speed={0.03}
-                  characterSet="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*"
-                >
-                  {SITE_META.fullName}
-                </ScrambleText>
+                {SITE_META.fullName}
               </h1>
 
               <p className="text-xl text-red-300 font-semibold">{SITE_META.role}</p>
@@ -53,10 +39,13 @@ export default function HeroSection() {
 
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <a
-                href="#contact"
+                href={SITE_META.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-red-600 text-white rounded-lg hover:bg-red-500 transition-all duration-300 font-semibold group shadow-lg shadow-red-600/50 hover:shadow-red-600/70"
               >
-                Let's Connect
+                Message me on LinkedIn
+                <NewTabNote />
                 <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
               </a>
             </div>
@@ -97,16 +86,20 @@ export default function HeroSection() {
 
             {/* One counter rather than every id: the full ledger lives on the
                 Offensive Security page, and this links straight to it. */}
-            {PUBLISHED_CVES.length > 0 && (
+            {cveIdCount > 0 && (
               <Link
                 href="/offensive-security#published-cves"
-                aria-label={`${PUBLISHED_CVES.length} CVEs discovered — view all published CVE records`}
+                aria-label={`${cveIdCount} CVEs discovered — view all published CVE records`}
                 className="group inline-flex items-center gap-3 rounded-lg border border-red-500/40 bg-slate-900/50 px-4 py-2.5 backdrop-blur-sm transition-colors hover:border-red-400/70 hover:bg-slate-900/70"
               >
                 <ShieldCheck size={16} className="text-red-400" aria-hidden="true" />
                 <span className="font-mono text-xs tracking-wide text-slate-300">CVEs Discovered</span>
-                <span className="font-mono text-xl font-bold leading-none text-red-300 tabular-nums">
-                  {PUBLISHED_CVES.length}
+                {/* scripts/check-dist.mjs compares data-fact values with the data. */}
+                <span
+                  data-fact="cve-ids"
+                  className="font-mono text-xl font-bold leading-none text-red-300 tabular-nums"
+                >
+                  {cveIdCount}
                 </span>
                 <ArrowRight
                   size={15}
@@ -122,10 +115,12 @@ export default function HeroSection() {
               <div className="absolute inset-0 bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl blur-2xl opacity-30" />
               <div className="relative bg-white rounded-2xl p-2 shadow-2xl">
                 <img
-                  src={SITE_META.requiredPhotoSrc}
+                  src="/assets/portrait-720.webp"
+                  srcSet="/assets/portrait-480.webp 480w, /assets/portrait-720.webp 720w"
+                  sizes="(min-width: 480px) 432px, calc(100vw - 48px)"
                   alt={`Portrait of ${SITE_META.fullName}`}
-                  width={1000}
-                  height={1500}
+                  width={720}
+                  height={1080}
                   fetchPriority="high"
                   className="w-full h-auto rounded-xl object-cover"
                 />
@@ -134,7 +129,7 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20 pt-12 border-t border-slate-700 border-opacity-50">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-20 pt-12 border-t border-slate-700 border-opacity-50">
           {HERO_STATS.map((stat, index) => (
             <div key={index} className="text-center">
               <div className="text-3xl md:text-4xl font-bold text-red-400">{stat.value}</div>

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Menu, X } from "lucide-react";
 import { SITE_META } from "@/data/siteContent";
+import NewTabNote from "./NewTabNote";
 import { SITE_NAV as ITEMS, isAnchor, isRoute, navHref } from "@/lib/nav";
+import { normalizePath } from "@/routes";
 
 // Only anchor items (#foo) participate in scrollspy; route items (/foo) don't.
 const SECTION_IDS = ITEMS.filter((item) => isAnchor(item.href)).map((item) =>
@@ -10,7 +12,7 @@ const SECTION_IDS = ITEMS.filter((item) => isAnchor(item.href)).map((item) =>
 );
 
 function useActiveSection() {
-  const [active, setActive] = useState<string>(SECTION_IDS[0]);
+  const [active, setActive] = useState("");
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -36,7 +38,7 @@ function useActiveSection() {
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
-  const onHome = location === "/";
+  const onHome = normalizePath(location) === "/";
   const activeSection = useActiveSection();
   const toggleRef = useRef<HTMLButtonElement>(null);
   // Scrollspy only applies on the single-page home; elsewhere nothing is active.
@@ -101,10 +103,13 @@ export default function Navbar() {
         {/* CTA Button */}
         <div className="hidden xl:flex items-center gap-4">
           <a
-            href={`mailto:${SITE_META.email}`}
+            href={SITE_META.social.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
             className="whitespace-nowrap px-5 py-2 border border-red-500/60 text-red-300 rounded-lg hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors font-mono text-xs uppercase tracking-[0.12em]"
           >
-            Get in Touch
+            Message me on LinkedIn
+            <NewTabNote />
           </a>
         </div>
 
@@ -142,11 +147,14 @@ export default function Navbar() {
               );
             })}
             <a
-              href={`mailto:${SITE_META.email}`}
+              href={SITE_META.social.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={handleNavClick}
               className="mt-2 px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500 transition-colors font-medium text-center"
             >
-              Get in Touch
+              Message me on LinkedIn
+            <NewTabNote />
             </a>
           </div>
         </div>

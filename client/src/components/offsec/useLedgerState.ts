@@ -4,16 +4,16 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { flushSync } from "react-dom";
-import { DISCLOSURES, cveIdsOf } from "@/data/offsec";
+import { FINDINGS, PRODUCTS } from "virtual:cve-ledger";
+import { cveIdsOf, summarize, vendorCounts } from "@/data/cve";
 import {
   BANDS,
   PUBLISHED,
   SORT_KEYS,
   filterRows,
   hasFilters,
+  rowKey,
   sortRows,
-  summarize,
-  vendorCounts,
   type Band,
   type SortKey,
 } from "./ledger";
@@ -59,8 +59,8 @@ const DEFAULTS: LedgerState = {
 };
 
 // Static data: derived once per module load.
-export const SUMMARY = summarize(DISCLOSURES);
-export const RAIL = vendorCounts(DISCLOSURES);
+export const SUMMARY = summarize(FINDINGS, PRODUCTS);
+export const RAIL = vendorCounts(FINDINGS, PRODUCTS);
 const PUBLISHED_IDS = new Set(PUBLISHED.flatMap(cveIdsOf));
 
 function reducer(state: LedgerState, action: LedgerAction): LedgerState {
@@ -129,7 +129,10 @@ function reducer(state: LedgerState, action: LedgerAction): LedgerState {
   }
 }
 
-/** Initial state from the query string; unknown keys and values are ignored (?scope included). */
+/**
+ * Initial state from the query string; unknown keys and values are ignored.
+ * routes.tsx lists the keys read here.
+ */
 function fromQuery(): LedgerState {
   if (typeof window === "undefined") return DEFAULTS;
   const p = new URLSearchParams(window.location.search);
@@ -204,7 +207,7 @@ export function useLedgerState() {
   const arriveAtCve = useCallback((id: string) => {
     const d = PUBLISHED.find(r => cveIdsOf(r).includes(id));
     if (!d) return false;
-    flushSync(() => dispatch({ type: "arriveAtCve", id, key: cveIdsOf(d)[0] }));
+    flushSync(() => dispatch({ type: "arriveAtCve", id, key: rowKey(d) }));
     requestAnimationFrame(() => {
       const line = document.getElementById(id);
       if (!line) return;
@@ -217,7 +220,7 @@ export function useLedgerState() {
   }, []);
 
   useEffect(() => {
-    const handle = (initial: boolean) => {
+    const handle = () => {
       let id = window.location.hash.slice(1);
       try {
         id = decodeURIComponent(id);
@@ -235,14 +238,12 @@ export function useLedgerState() {
           ?.scrollIntoView({ block: "start", behavior: instant });
         return;
       }
-      if (initial) window.scrollTo({ top: 0, behavior: instant });
     };
-    const raf = requestAnimationFrame(() => handle(true));
-    const onHash = () => handle(false);
-    window.addEventListener("hashchange", onHash);
+    const raf = requestAnimationFrame(() => handle());
+    window.addEventListener("hashchange", handle);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("hashchange", handle);
     };
   }, [arriveAtLedger, arriveAtCve]);
 

@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "wouter";
-import { ArrowLeft, ExternalLink, Loader2 } from "lucide-react";
+import { Link } from "wouter";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SkipLink from "@/components/SkipLink";
 import Footer from "@/components/Footer";
 import HackTheBoxIcon from "@/components/HackTheBoxIcon";
 import NotFound from "@/pages/NotFound";
 import { SITE_META } from "@/data/siteContent";
-import { WALKTHROUGH_LOADERS, type WalkthroughDoc } from "@/data/walkthroughs";
+import { loadedWalkthrough } from "@/data/walkthroughs/loaders";
+import type { WalkthroughDoc } from "@/data/walkthroughs/types";
 import { Blocks } from "@/components/walkthrough/blocks";
 import RichText from "@/components/walkthrough/RichText";
+import { useDocumentTitle, walkthroughTitle } from "@/lib/titles";
+import type { PageProps } from "@/routes";
 
 const OS_ICON: Record<string, string> = { Linux: "🐧", Windows: "🪟", Other: "🎯" };
 
@@ -23,51 +26,18 @@ function plainText(t: string): string {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 }
 
-export default function WalkthroughPage() {
-  const params = useParams();
-  const slug = params.slug ?? "";
-  const [doc, setDoc] = useState<WalkthroughDoc | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "missing">("loading");
-  const [active, setActive] = useState<string>("");
+export default function WalkthroughPage({ params }: PageProps) {
+  // The route loads the write-up before this renders (see routes.tsx).
+  const doc = loadedWalkthrough(params.slug);
+  return doc ? <Walkthrough doc={doc} /> : <NotFound />;
+}
+
+function Walkthrough({ doc }: { doc: WalkthroughDoc }) {
+  const [active, setActive] = useState<string>(doc.sections[0]?.id ?? "");
   const [progress, setProgress] = useState(0);
-
-  // Lazy-load the box's full write-up chunk only when its route is opened.
-  useEffect(() => {
-    const loader = WALKTHROUGH_LOADERS[slug];
-    if (!loader) {
-      setStatus("missing");
-      return;
-    }
-    let cancelled = false;
-    setStatus("loading");
-    setDoc(null);
-    window.scrollTo(0, 0);
-    loader()
-      .then((d) => {
-        if (cancelled) return;
-        setDoc(d);
-        setActive(d.sections[0]?.id ?? "");
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("missing");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
+  useDocumentTitle(walkthroughTitle(doc));
 
   useEffect(() => {
-    if (!doc) return;
-    const prev = document.title;
-    document.title = `${doc.name} — HTB Walkthrough — Michael Read`;
-    return () => {
-      document.title = prev;
-    };
-  }, [doc]);
-
-  useEffect(() => {
-    if (!doc) return;
     const onScroll = () => {
       const el = document.documentElement;
       const max = el.scrollHeight - el.clientHeight;
@@ -93,26 +63,6 @@ export default function WalkthroughPage() {
       obs.disconnect();
     };
   }, [doc]);
-
-  if (status === "missing") return <NotFound />;
-
-  if (status === "loading" || !doc) {
-    return (
-      <div className="page-gradient min-h-screen flex flex-col">
-        <SkipLink />
-        <div className="site-grid" aria-hidden="true" />
-        <div className="site-grain" aria-hidden="true" />
-        <Navbar />
-        <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center focus:outline-none">
-          <div className="flex items-center gap-3 font-mono text-sm text-slate-400">
-            <Loader2 size={18} className="animate-spin text-red-400" />
-            loading walkthrough…
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
 
   return (
     <div className="page-gradient min-h-screen flex flex-col">

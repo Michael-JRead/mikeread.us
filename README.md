@@ -15,6 +15,11 @@ Important paths:
 
 - App HTML template: `client/index.html`
 - Main content data: `client/src/data/siteContent.ts`
+- CVE ledger: `client/src/data/offsec.ts` (`client/src/data/featured.ts` lists the
+  ones the home page may feature)
+- Routes: `client/src/routes.tsx`
+- Page titles: `client/src/lib/titles.ts`; descriptions, structured data and the
+  list of prerendered pages: `client/src/lib/head.ts`
 - Global styles: `client/src/index.css`
 - Required public assets: `client/public/assets/`
 - Pages workflow: `.github/workflows/deploy-pages.yml`
@@ -39,6 +44,35 @@ Local preview of production build:
 corepack pnpm build:pages
 corepack pnpm preview --host 127.0.0.1 --port 4173
 ```
+
+## How the build works
+
+`corepack pnpm build:pages` runs four steps:
+
+1. `scripts/validate-required-assets.mjs` checks that required images exist.
+2. `scripts/build-site.mjs` builds the browser bundle (`dist/public`) and the same
+   app for Node (`dist/ssr`, never published).
+3. `scripts/postbuild-pages.mjs` prerenders every page to static HTML with its own
+   `<head>`, and writes `404.html`, the redirect pages, `sitemap.xml`, `rss.xml`,
+   `robots.txt` and `security.txt`.
+4. `scripts/check-dist.mjs` checks the result and fails the build, and so the
+   deploy, if something is wrong. It prints what to fix.
+
+In the browser, React takes over the prerendered HTML. With one of the page's own
+filters in the query string (`query` in `routes.tsx`) or an unknown path, it renders
+from scratch instead.
+
+Numbers such as the CVE count are never typed: pages import them from
+`virtual:site-facts` (see `client/src/virtual.d.ts`), which
+`scripts/vite-site-data.ts` works out from the data files. On the home page, put
+each one inside an element with a `data-fact` attribute so the build can check it.
+
+To add a page: a component in `client/src/pages/` with one `<h1>` that calls
+`useDocumentTitle`, then an entry in `routes.tsx` and one in `lib/head.ts`.
+
+The Hack The Box figures come from `client/public/assets/htb-stats.json`. A workflow
+updates that file daily and deploys the site, so the build prints them into the
+pages.
 
 ## Daily update workflow
 
@@ -83,7 +117,46 @@ This file controls:
 - Name, role, summary
 - Social links
 - Experience, education, certifications, projects
-- Share metadata defaults (title/description/image URL)
+
+The documents on `/case-studies` are in `client/src/data/caseStudies.ts`.
+
+When the job changes, add it at the top of `EXPERIENCES`: the site's title line, page
+titles and structured data follow. Three things are written by hand: the "Previously"
+part of the home description in `client/src/lib/head.ts`, the description in
+`client/public/manifest.webmanifest`, and the share image.
+
+### Add a CVE
+
+Add a row to `DISCLOSURES` in `client/src/data/offsec.ts`:
+
+```ts
+{
+  title: "Project: what goes wrong and what it allows",
+  short: "What goes wrong and what it allows",
+  vendor: "Apache Kafka",
+  cwe: "CWE-400",
+  type: "Uncontrolled resource consumption",
+  severity: "Moderate",
+  ref: "CVE-YYYY-NNNNN",
+  cveScores: { "CVE-YYYY-NNNNN": { score: 6.5, version: "3.1" } },
+  links: [
+    { label: "CVE-YYYY-NNNNN", url: "https://www.cve.org/CVERecord?id=CVE-YYYY-NNNNN" },
+    { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-YYYY-NNNNN" },
+  ],
+},
+```
+
+- `ref`, `cveScores` and `links` must use the same ID. The build checks it.
+- `short` is the text the ledger shows; without it, `title` is shown.
+- `vendor` must match exactly one entry of `VENDORS` in the same file. For a new
+  product, add an entry there. A logo in `client/src/components/VendorLogos.tsx` is
+  optional: without one the product gets a monogram, which `mono` sets.
+- `cveScores` holds the score in the CVE record itself. If the record has only a word
+  rating, leave `cveScores` out and put the word in `severity`; if CISA added the
+  score, add `source: "cisa"` and the project's own word as `vendorRating`.
+
+Every count and list of products on the site, and in its descriptions, updates
+itself.
 
 ### Section-level UI
 
@@ -113,20 +186,27 @@ Current design direction:
 
 ## Required assets
 
-Build will fail if these are missing (checked at the start of `build:pages`):
+Build will fail if these are missing (checked at the start of `build:pages`), all
+in `client/public/assets/`:
 
-- `client/public/assets/profile-photo.webp`
+- `profile-photo.webp`, `portrait-480.webp`, `portrait-720.webp`
+- `og-preview-v5.jpg`
+- `htb-stats.json`
 
 Validation script:
 
 - `scripts/validate-required-assets.mjs`
 
-To replace the portrait, drop in a new source image and regenerate the WebP
-(the site serves WebP only — ~52 KB vs the old 1.9 MB PNG):
+To replace the portrait, make a 1000 px wide `profile-photo.webp` from the new
+picture (2:3), then the two sizes the page loads from it:
 
 ```bash
-corepack pnpm dlx sharp-cli -i <source>.png -o client/public/assets -f webp -q 86 --chromaSubsampling "4:4:4" resize 1000
+cd client/public/assets
+for w in 480 720; do convert profile-photo.webp -resize ${w}x -quality 84 portrait-$w.webp; done
 ```
+
+Fonts are self-hosted in `client/public/fonts/` (Geist and Geist Mono, SIL Open
+Font License in `OFL.txt`).
 
 ## Link preview (text-message popup) guide
 
@@ -134,33 +214,22 @@ corepack pnpm dlx sharp-cli -i <source>.png -o client/public/assets -f webp -q 8
 
 Current social preview image:
 
-- `client/public/assets/og-preview-v4.jpg`
+- `client/public/assets/og-preview-v5.jpg`
 
 Metadata source:
 
-- `client/index.html` (the home page's default OG/Twitter tags and canonical)
-- `scripts/postbuild-pages.mjs` (rewrites `title`, `description`, `canonical`,
-  and OG/Twitter tags **per route** for `/offensive-security` and every
-  walkthrough, and emits `sitemap.xml` + `robots.txt`)
-- `client/src/data/walkthroughs/summaries.ts` (single source of truth for the
-  walkthrough route list and per-page descriptions — no hardcoded slug list)
-
-### Required tags for rich preview
-
-Ensure these exist in `client/index.html`:
-
-- `canonical`
-- `og:title`, `og:description`, `og:type`, `og:url`, `og:site_name`
-- `og:image`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`
-- `twitter:card=summary_large_image`
-- `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`
+- `client/src/lib/titles.ts` and `client/src/lib/head.ts` (title, description and
+  canonical URL of every page)
+- `scripts/postbuild-pages.mjs` (writes the tags, the share image and the security
+  policy)
 
 ### If preview is stale after deploy
 
 Link previews are cached by messaging/social platforms. If old previews persist:
 
-1. Change image filename version (example: `og-preview-v5.jpg`).
-2. Update metadata URLs to the new filename.
+1. Change image filename version (example: `og-preview-v6.jpg`).
+2. Update `SHARE_IMAGE` in `scripts/postbuild-pages.mjs` and the list in
+   `scripts/validate-required-assets.mjs`.
 3. Rebuild and redeploy.
 4. Re-share the link (or append a temporary query parameter when testing).
 
@@ -203,20 +272,15 @@ Artifact path:
 - `dist/public/CNAME`
 - `dist/public/robots.txt`
 - `dist/public/sitemap.xml`
-- `dist/public/assets/profile-photo.webp`
-- `dist/public/assets/og-preview-v4.jpg`
-- `dist/public/offensive-security/index.html` and one `index.html` per
-  walkthrough slug (each with per-route metadata)
+- `dist/public/security.txt` and `dist/public/.well-known/security.txt`
+- one `index.html` per page, plus a redirect page for each write-up's old address
 
 ## Troubleshooting
 
-### Build warning about `%VITE_ANALYTICS_*%`
+### Build stops with "not fit to publish"
 
-If you see warnings from unresolved analytics placeholders, check `index.html`/`client/index.html` for raw `%VITE_*%` tags.
-
-Preferred behavior:
-
-- Only inject analytics script at runtime when env vars exist (already handled in app logic).
+`scripts/check-dist.mjs` lists each problem with its fix. If a budget is exceeded
+on purpose, change it at the top of that file.
 
 ### 404 on live site
 
@@ -249,7 +313,7 @@ Notes:
 
 - Keep changes scoped per task (content vs theme vs metadata).
 - Use clear commit messages:
-  - `Refine contact form readability`
+  - `Refine contact section readability`
   - `Polish OG preview and social metadata`
 
 ## Repo quick commands
@@ -265,4 +329,3 @@ git log --oneline --decorate -n 5
 git fetch origin --prune
 git pull --ff-only origin main
 ```
-

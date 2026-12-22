@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
 import path from "node:path";
 import { defineConfig } from "vite";
+import { siteData } from "./scripts/vite-site-data";
 
 function gitShortSha() {
   try {
@@ -13,12 +14,22 @@ function gitShortSha() {
   }
 }
 
-export default defineConfig({
+// scripts/build-site.mjs sets this once for both of its builds, so the browser
+// and the prerendered HTML print the same time.
+const buildTime = process.env.SITE_BUILD_TIME ?? new Date().toISOString();
+
+export default defineConfig(({ command }) => ({
   define: {
     __BUILD_SHA__: JSON.stringify(gitShortSha()),
-    __BUILD_TIME__: JSON.stringify(new Date().toISOString().slice(0, 16) + "Z"),
+    __BUILD_TIME__: JSON.stringify(buildTime.slice(0, 16) + "Z"),
   },
-  plugins: [react(), tailwindcss(), jsxLocPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    siteData(),
+    // Tags elements with their source position; an editor aid for dev only.
+    command === "serve" && jsxLocPlugin(),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
@@ -40,4 +51,4 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
-});
+}));

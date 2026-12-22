@@ -1,19 +1,21 @@
 import { SITE_META } from "@/data/siteContent";
 import { SITE_NAV, navHref } from "@/lib/nav";
-import { Github, Linkedin, Mail, ArrowUp } from "lucide-react";
+import { normalizePath } from "@/routes";
+import { Github, Linkedin, ArrowUp } from "lucide-react";
 import { useLocation } from "wouter";
 import HackTheBoxIcon from "./HackTheBoxIcon";
 
 export default function Footer() {
   const [location] = useLocation();
-  const onHome = location === "/";
+  const onHome = normalizePath(location) === "/";
   const to = (href: string) => navHref(href, onHome);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const currentYear = new Date().getFullYear();
+  // Build time, so the prerendered page and the browser agree on New Year's Eve.
+  const currentYear = __BUILD_TIME__.slice(0, 4);
 
   return (
     <footer className="bg-slate-950 text-gray-300 py-12 border-t border-red-500 border-opacity-20">
@@ -72,13 +74,6 @@ export default function Footer() {
             <div>
               <h4 className="font-semibold mb-4 text-white">Connect</h4>
               <div className="flex gap-3">
-                <a
-                  href={`mailto:${SITE_META.email}`}
-                  className="inline-flex items-center justify-center w-10 h-10 bg-slate-800 text-gray-400 rounded-lg hover:bg-red-500 hover:bg-opacity-30 hover:text-red-400 transition-all border border-red-500 border-opacity-20 hover:border-opacity-60"
-                  title="Email"
-                >
-                  <Mail size={18} />
-                </a>
                 <a
                   href={SITE_META.social.linkedin}
                   target="_blank"

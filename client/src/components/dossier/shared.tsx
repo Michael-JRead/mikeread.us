@@ -1,6 +1,6 @@
 // Shared by the two dossier pages (/offensive-security and /hackthebox): focus
-// and control styles, the "opens in new tab" note, and two small hooks. Imports
-// react only, so neither page pulls the other's data into its route chunk.
+// and control styles, the new-tab description, and the navbar height hook.
+// Imports react only, so neither page pulls the other's data into its route chunk.
 
 import { useEffect, useState } from "react";
 import type { RefObject } from "react";
@@ -41,36 +41,23 @@ export const PILL =
   "inline-flex shrink-0 lg:w-[6.75rem] items-baseline gap-1.5 rounded border px-1.5 py-px font-mono text-[11px] whitespace-nowrap";
 
 /**
- * External links are described by one shared, hidden note instead of carrying
- * an sr-only suffix, so a CVE link's text is exactly its ID. The page renders
- * <NewTabNote /> once.
+ * External links on these pages take their new-tab wording from one hidden
+ * element, so a CVE link's text is exactly its ID. Spread `newTab` on each link
+ * and render <NewTabDescription /> once per page. (Elsewhere, NewTabNote.tsx goes
+ * inside each link instead.)
  */
-export const NEW_TAB_NOTE_ID = "offsec-new-tab-note";
+const NEW_TAB_ID = "new-tab-description";
 export const newTab = {
   target: "_blank",
   rel: "noopener noreferrer",
-  "aria-describedby": NEW_TAB_NOTE_ID,
+  "aria-describedby": NEW_TAB_ID,
 } as const;
-export function NewTabNote() {
+export function NewTabDescription() {
   return (
-    <span id={NEW_TAB_NOTE_ID} hidden>
-      opens in new tab
+    <span id={NEW_TAB_ID} hidden>
+      opens in a new tab
     </span>
   );
-}
-
-export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(query).matches
-  );
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatches(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, [query]);
-  return matches;
 }
 
 /**

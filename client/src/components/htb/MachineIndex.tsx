@@ -13,8 +13,8 @@ import {
   SECTION_SCROLL_MT,
   SELECTED,
   plural,
-  useMediaQuery,
 } from "@/components/dossier/shared";
+import { useMediaQuery } from "@/lib/media";
 import {
   DIFF_SOLID,
   ROWS,

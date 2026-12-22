@@ -1,30 +1,38 @@
-// Pure derivations for the /offensive-security CVE ledger. No React here: every
-// number the page prints comes from these functions over DISCLOSURES / VENDORS,
-// so the ledger, its filters and the homepage counter can never drift apart.
-//
-// The page is CVE-only: it renders findings whose status is "CVE published" and
-// nothing else. Other rows stay in the data file but are neither shown nor counted.
+// Pure derivations for the /offensive-security CVE ledger that only this page
+// needs: search, filters, ordering and score copy. Counting lives in
+// @/data/cve, which the build also uses for the numbers other pages print.
 
+import { FINDINGS, PRODUCTS } from "virtual:cve-ledger";
 import {
-  DISCLOSURES,
-  PUBLISHED_CVES,
-  VENDORS,
+  BANDS,
+  bandOfId,
+  bandOfScore,
+  bandOfWord,
   cveIdsOf,
   cveScoreOf,
-  cvssRating,
   matchesVendor,
+  vendorWordOf,
+  type Band,
   type CvssScore,
-  type Disclosure,
+  type PublishedFinding,
+  type VendorCount,
   type VendorInfo,
-} from "@/data/offsec";
+} from "@/data/cve";
 
+export {
+  BANDS,
+  bandOfScore,
+  bandOfWord,
+  idCountOf,
+  vendorWordOf,
+  type Band,
+  type LedgerSummary,
+  type VendorCount,
+} from "@/data/cve";
 export { ICON, plural } from "@/components/dossier/shared";
 
-export type Band = "Critical" | "High" | "Medium" | "Low" | "Unrated";
 export type SortKey = "severity" | "product" | "id";
 
-/** Distribution / legend order, most severe first. */
-export const BANDS: Band[] = ["Critical", "High", "Medium", "Low", "Unrated"];
 export const SORT_KEYS: SortKey[] = ["severity", "product", "id"];
 
 /** Above this many unfiltered rows the ledger condenses its tail into ID lines. */
@@ -52,60 +60,22 @@ export const BAND_SOLID: Record<Band, string> = {
   Unrated: "bg-slate-700",
 };
 
-export function isPublished(d: Disclosure): boolean {
-  return d.status === "CVE published";
-}
-
-/** Every published finding, in source order. The only rows the page renders. */
-export const PUBLISHED: Disclosure[] = DISCLOSURES.filter(isPublished);
-
-/** Every public record for a row, normalized to one list. */
-export function recordLinks(d: Disclosure): { label: string; url: string }[] {
-  if (d.links) return d.links;
-  if (d.url) return [{ label: d.ref ?? "public record", url: d.url }];
-  return [];
-}
+/** Every row, in source order. */
+export const PUBLISHED: PublishedFinding[] = FINDINGS;
 
 /** The records behind the row expander: everything except the CVE ID links on the row. */
-export function extraRecords(d: Disclosure): { label: string; url: string }[] {
-  return recordLinks(d).filter(l => !l.label.startsWith("CVE-"));
+export function extraRecords(
+  d: PublishedFinding
+): { label: string; url: string }[] {
+  return d.links.filter(l => !l.label.startsWith("CVE-"));
 }
 
-/** A vendor's word rating, mapped onto the CVSS band of the same name. */
-export function bandOfWord(word: string | undefined): Band | undefined {
-  if (!word) return undefined;
-  const w = word.toLowerCase();
-  if (w.startsWith("critical")) return "Critical";
-  if (w.startsWith("high") || w.startsWith("important")) return "High";
-  if (w.startsWith("moderate") || w.startsWith("medium")) return "Medium";
-  if (w.startsWith("low")) return "Low";
-  return undefined;
-}
-
-/** The vendor's own word rating: the leading word of `severity` ("Important · CVSS 7.5" → "Important"). */
-export function vendorWordOf(d: Disclosure): string | undefined {
-  const w = d.severity?.split("·")[0].trim();
-  return w ? w : undefined;
-}
-
-export function bandOfScore(score: number): Band {
-  const r = cvssRating(score);
-  return r === "None" ? "Unrated" : r;
-}
-
-/** The band one CVE ID counts under: its own record's score, else the vendor's word, else Unrated. */
-export function bandOfId(d: Disclosure, id: string): Band {
-  const s = cveScoreOf(d, id);
-  if (s) return bandOfScore(s.score);
-  return bandOfWord(vendorWordOf(d)) ?? "Unrated";
-}
-
-export function bandsOf(d: Disclosure): Band[] {
+export function bandsOf(d: PublishedFinding): Band[] {
   return cveIdsOf(d).map(id => bandOfId(d, id));
 }
 
 /** Highest band across a row's IDs (the row tick colour). */
-export function topBand(d: Disclosure): Band {
+export function topBand(d: PublishedFinding): Band {
   const bands = bandsOf(d);
   for (const b of BANDS) if (bands.includes(b)) return b;
   return "Unrated";
@@ -113,7 +83,7 @@ export function topBand(d: Disclosure): Band {
 
 // Numeric weight for ordering findings by how serious they are: the CVSS score
 // when the row carries one, otherwise the vendor's severity word.
-export function severityWeight(d: Disclosure): number {
+export function severityWeight(d: PublishedFinding): number {
   const scored = Object.values(d.cveScores ?? {}).map(s => s.score);
   if (scored.length > 0) return Math.max(...scored);
   const m = d.severity?.match(/CVSS\s+([\d.]+)/i);
@@ -126,37 +96,32 @@ export function severityWeight(d: Disclosure): number {
   return 0;
 }
 
-export function vendorOf(d: Disclosure): VendorInfo | undefined {
-  return VENDORS.find(v => matchesVendor(v, d.vendor));
+export function vendorOf(d: PublishedFinding): VendorInfo | undefined {
+  return PRODUCTS.find(v => matchesVendor(v, d.vendor));
 }
 
-/** Stable React key / panel id seed: the first CVE ID, else vendor + reference. */
-export function rowKey(d: Disclosure): string {
-  return cveIdsOf(d)[0] ?? `${d.vendor}|${d.ref ?? d.title}`;
-}
-
-export function displayTitle(d: Disclosure): string {
-  return d.short ?? d.title;
+/** Stable React key / panel id seed: the first CVE ID. */
+export function rowKey(d: PublishedFinding): string {
+  return d.ref;
 }
 
 // ---------------------------------------------------------------------------
-// Search: displayed fields only. Never type, tagline, summary or status, and
-// never the long title when a short one exists.
+// Search: displayed fields only.
 
-const searchCache = new WeakMap<Disclosure, string>();
+const searchCache = new WeakMap<PublishedFinding, string>();
 
-export function searchText(d: Disclosure): string {
+export function searchText(d: PublishedFinding): string {
   const hit = searchCache.get(d);
   if (hit !== undefined) return hit;
   const v = vendorOf(d);
   const text = [
-    displayTitle(d),
+    d.title,
     d.vendor,
     v?.name,
     v?.org,
     d.cwe,
     ...cveIdsOf(d),
-    ...recordLinks(d).map(l => l.label),
+    ...d.links.map(l => l.label),
   ]
     .filter(Boolean)
     .join(" ")
@@ -180,13 +145,15 @@ export function hasFilters(f: LedgerFilters): boolean {
 }
 
 /** Published findings matching every active filter, in source order. */
-export function filterRows(all: Disclosure[], f: LedgerFilters): Disclosure[] {
+export function filterRows(
+  all: PublishedFinding[],
+  f: LedgerFilters
+): PublishedFinding[] {
   const vendor = f.vendorKey
-    ? VENDORS.find(v => v.key === f.vendorKey)
+    ? PRODUCTS.find(v => v.key === f.vendorKey)
     : undefined;
   const terms = queryTerms(f.q);
   return all.filter(d => {
-    if (!isPublished(d)) return false;
     if (f.sev.length > 0 && !bandsOf(d).some(b => f.sev.includes(b)))
       return false;
     if (vendor && !matchesVendor(vendor, d.vendor)) return false;
@@ -199,69 +166,12 @@ export function filterRows(all: Disclosure[], f: LedgerFilters): Disclosure[] {
 }
 
 // ---------------------------------------------------------------------------
-// Counts
-
-export interface VendorCount {
-  vendor: VendorInfo;
-  count: number;
-}
-
-/**
- * Products with at least one published CVE, with their CVE ID counts,
- * ordered by count desc, ties by VENDORS order. Not affected by search/severity.
- */
-export function vendorCounts(all: Disclosure[]): VendorCount[] {
-  const published = all.filter(isPublished);
-  return VENDORS.map((vendor, i) => ({
-    vendor,
-    count: idCountOf(published.filter(d => matchesVendor(vendor, d.vendor))),
-    i,
-  }))
-    .filter(c => c.count > 0)
-    .sort((a, b) => b.count - a.count || a.i - b.i)
-    .map(({ vendor, count }) => ({ vendor, count }));
-}
-
-export interface LedgerSummary {
-  cveIdCount: number;
-  productsWithCve: number;
-  perBand: Record<Band, { ids: number; wordOnly: number }>;
-}
-
-export function summarize(all: Disclosure[]): LedgerSummary {
-  const published = all.filter(isPublished);
-  const perBand = Object.fromEntries(
-    BANDS.map(b => [b, { ids: 0, wordOnly: 0 }])
-  ) as LedgerSummary["perBand"];
-  let cveIdCount = 0;
-  for (const d of published) {
-    for (const id of cveIdsOf(d)) {
-      cveIdCount += 1;
-      const band = bandOfId(d, id);
-      perBand[band].ids += 1;
-      if (!cveScoreOf(d, id) && band !== "Unrated") perBand[band].wordOnly += 1;
-    }
-  }
-  return {
-    cveIdCount,
-    productsWithCve: VENDORS.filter(v =>
-      published.some(d => matchesVendor(v, d.vendor))
-    ).length,
-    perBand,
-  };
-}
-
-export function idCountOf(rows: Disclosure[]): number {
-  return rows.reduce((n, d) => n + cveIdsOf(d).length, 0);
-}
-
-// ---------------------------------------------------------------------------
 // Ordering
 
-function bySeverity(a: Disclosure, b: Disclosure): number {
+function bySeverity(a: PublishedFinding, b: PublishedFinding): number {
   return (
     severityWeight(b) - severityWeight(a) ||
-    recordLinks(b).length - recordLinks(a).length
+    b.links.length - a.links.length
   );
 }
 
@@ -275,14 +185,14 @@ function cveNumber(id: string | undefined): [number, number] {
  * Sorted copy of `rows` (which arrive in source order; Array.prototype.sort is
  * stable, so source order is the final tiebreak).
  * - severity: severityWeight desc, then record count desc.
- * - product: rail order (count desc, ties by VENDORS order), severity within.
+ * - product: rail order (count desc, ties by data order), severity within.
  * - id: year desc, then sequence desc, of the first CVE ID.
  */
 export function sortRows(
-  rows: Disclosure[],
+  rows: PublishedFinding[],
   sort: SortKey,
   rail: VendorCount[]
-): Disclosure[] {
+): PublishedFinding[] {
   const out = [...rows];
   if (sort === "severity") return out.sort(bySeverity);
   if (sort === "id") {
@@ -292,7 +202,7 @@ export function sortRows(
       return yb - ya || sb - sa;
     });
   }
-  const railIndex = (d: Disclosure) => {
+  const railIndex = (d: PublishedFinding) => {
     const i = rail.findIndex(c => matchesVendor(c.vendor, d.vendor));
     return i === -1 ? rail.length : i;
   };
@@ -310,7 +220,7 @@ export function cisaTip(score: CvssScore): string {
 }
 
 /** One sentence per CVE ID for the detail panel. */
-export function scoreSentence(d: Disclosure, id: string): string {
+export function scoreSentence(d: PublishedFinding, id: string): string {
   const s = cveScoreOf(d, id);
   if (s) {
     const head = `${id}: CVSS ${s.version} base score ${s.score.toFixed(1)} (${bandOfScore(s.score)})`;
@@ -323,44 +233,4 @@ export function scoreSentence(d: Disclosure, id: string): string {
     return `${id}: The CVE record carries no usable CVSS score; this is the vendor's own rating: ${word}.`;
   }
   return `${id}: The CVE record carries no usable CVSS score.`;
-}
-
-// ---------------------------------------------------------------------------
-// Dev-only guard rails (there is no unit-test runner in the repo).
-
-export function checkInvariants(all: Disclosure[]): string[] {
-  const errors: string[] = [];
-  const s = summarize(all);
-  const bandSum = BANDS.reduce((n, b) => n + s.perBand[b].ids, 0);
-  if (bandSum !== s.cveIdCount)
-    errors.push(`band counts sum to ${bandSum}, expected ${s.cveIdCount}`);
-  if (s.cveIdCount !== PUBLISHED_CVES.length) {
-    errors.push(
-      `ledger counts ${s.cveIdCount} CVE IDs but the homepage counter has ${PUBLISHED_CVES.length}`
-    );
-  }
-  if (vendorCounts(all).length !== s.productsWithCve)
-    errors.push("rail chip count differs from the Products figure");
-  const published = all.filter(isPublished);
-  for (const d of published) {
-    if (!vendorOf(d)) errors.push(`no VENDORS entry matches "${d.vendor}"`);
-    if (cveIdsOf(d).length === 0)
-      errors.push(`published finding without a CVE ID: ${d.title}`);
-  }
-  const ids = published.flatMap(cveIdsOf);
-  const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
-  if (dupes.length)
-    errors.push(`CVE IDs listed on more than one finding: ${dupes.join(", ")}`);
-  const keys = published.map(rowKey);
-  if (new Set(keys).size !== keys.length)
-    errors.push("row keys are not unique");
-  return errors;
-}
-
-if (import.meta.env.DEV) {
-  const problems = checkInvariants(DISCLOSURES);
-  if (problems.length)
-    console.error(
-      "[offsec ledger] invariant check failed:\n- " + problems.join("\n- ")
-    );
 }

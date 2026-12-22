@@ -1,102 +1,13 @@
-// Offensive-security disclosure data. Every row is the owner's real, externally
-// verifiable upstream security work.
+// The CVE ledger. Every row is a published CVE with links to its public records;
+// "Add a CVE" in README.md says how to write one.
+//
+// Build-time only: pages never import this file. scripts/vite-site-data.ts gives
+// the browser the ledger's rows (virtual:cve-ledger) and the counts
+// (virtual:site-facts).
 
-export type DisclosureStatus =
-  | "Merged"
-  | "Advisory pending"
-  | "CVE published"
-  | "Confirmed — CVE pending"
-  | "Fix in progress"
-  | "Accepted (hardening)";
+import type { Disclosure, VendorInfo } from "./cve";
 
-export interface Disclosure {
-  title: string;
-  /** Short display title for compact renders (finding rows, pending cards). */
-  short?: string;
-  vendor: string;
-  cwe?: string;
-  type: string; // vulnerability class in plain language
-  status: DisclosureStatus;
-  severity?: string; // e.g. "Important · CVSS 7.5"
-  ref?: string; // short label for the single-link case (PR number, CVE id)
-  url?: string;
-  /** Multiple labeled public records (CVE, NVD, vendor advisory, errata). */
-  links?: { label: string; url: string }[];
-  /**
-   * CVSS score per CVE identifier, keyed by id — a finding tracked under two
-   * ids can be scored differently in each record (and under different CVSS
-   * versions). Each is the score in that identifier's own record: the issuing
-   * CNA's (its CVSS 4.0 score when it publishes both), or, where the CNA
-   * published only a word rating, the CVSS 3.1 score CISA added to the same
-   * record. Ids absent from this map render without a score rather than
-   * borrowing another record's.
-   */
-  cveScores?: Record<string, CvssScore>;
-  /** One-line description used by compact renders (the CVE hero). */
-  tagline?: string;
-  /**
-   * Longer scannable bullets. Kept as the canonical record for each finding;
-   * the page intentionally renders links instead of prose — readers click through.
-   */
-  summary?: string[];
-}
-
-/** A CVSS base score published for one CVE identifier. */
-export interface CvssScore {
-  score: number;
-  version: "3.1" | "4.0";
-  /**
-   * "cisa" when the issuing CNA published only a word rating and the score is
-   * the one CISA added to the same CVE record (its ADP container). The CNA's own
-   * rating is kept in `vendorRating`.
-   */
-  source?: "cisa";
-  vendorRating?: string;
-}
-
-export type CvssRating = "Critical" | "High" | "Medium" | "Low" | "None";
-
-/** The qualitative band CVSS 3.1 and 4.0 both define for a base score. */
-export function cvssRating(score: number): CvssRating {
-  if (score >= 9) return "Critical";
-  if (score >= 7) return "High";
-  if (score >= 4) return "Medium";
-  if (score > 0) return "Low";
-  return "None";
-}
-
-/** "CVSS 7.5" or "CVSS 8.7 (v4.0)". */
-export function formatCvss(s: CvssScore): string {
-  return `CVSS ${s.score.toFixed(1)}${s.version === "4.0" ? " (v4.0)" : ""}`;
-}
-
-/**
- * A vendor/product the owner has contributed security research to.
- * `match` joins against Disclosure.vendor; `key` joins against the logo map
- * in @/components/VendorLogos.
- */
-export interface VendorInfo {
-  key: string;
-  /** Exact Disclosure.vendor string(s) this card aggregates. */
-  match: string | string[];
-  name: string;
-  org: string;
-  blurb: string;
-  /** Brand tint for the logo mark (hex). */
-  brand: string;
-  /**
-   * Monogram shown when no logo is mapped. Defaults to the first two letters of
-   * `name`, which reads badly for "Apache …" products — set it explicitly there.
-   */
-  mono?: string;
-}
-
-/** Whether a vendor card aggregates rows with this Disclosure.vendor string. */
-export function matchesVendor(vendor: VendorInfo, name: string): boolean {
-  return Array.isArray(vendor.match) ? vendor.match.includes(name) : vendor.match === name;
-}
-
-// Card order on the page — largest body of work first.
+// Order only breaks ties: products are sorted by CVE count.
 export const VENDORS: VendorInfo[] = [
   {
     key: "quarkus",
@@ -137,14 +48,6 @@ export const VENDORS: VendorInfo[] = [
     org: "Spring team / Broadcom",
     blurb: "The Java application framework family: Spring Boot, the most widely deployed, and Spring AI.",
     brand: "#6DB33F",
-  },
-  {
-    key: "keycloak",
-    match: "Keycloak",
-    name: "Keycloak",
-    org: "CNCF / Red Hat",
-    blurb: "The open-source identity and access management platform behind Red Hat SSO.",
-    brand: "#4D4D4D",
   },
   {
     key: "netty",
@@ -311,7 +214,6 @@ export const VENDORS: VendorInfo[] = [
   },
 ];
 
-// All rows are the owner's real, externally verifiable upstream security work.
 export const DISCLOSURES: Disclosure[] = [
   {
     title:
@@ -320,7 +222,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Quarkus / Red Hat",
     cwe: "CWE-425",
     type: "Missing authorization — security requirement dropped by code generation",
-    status: "CVE published",
     severity: "Important · CVSS 9.1",
     ref: "CVE-2026-87744",
     cveScores: {
@@ -349,7 +250,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Quarkus / Red Hat",
     cwe: "CWE-770",
     type: "Uncontrolled Resource Consumption (unauthenticated DoS)",
-    status: "CVE published",
     severity: "Important · CVSS 7.5",
     ref: "CVE-2026-16308",
     cveScores: {
@@ -377,7 +277,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Quarkus / Red Hat",
     cwe: "CWE-524",
     type: "Cross-tenant authentication bypass (sensitive-cache reuse)",
-    status: "CVE published",
     // IBM issued this record and scores it CVSS 3.1 5.3 (C:L); the record wins.
     severity: "Medium · CVSS 5.3",
     ref: "CVE-2026-19625",
@@ -403,7 +302,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Quarkus / Red Hat",
     cwe: "CWE-551",
     type: "Authorization bypass (query string parsed as a request header)",
-    status: "CVE published",
     severity: "Important · CVSS 7.4",
     ref: "CVE-2026-19651",
     cveScores: {
@@ -429,7 +327,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache ActiveMQ Artemis",
     cwe: "CWE-1333",
     type: "Regular-expression denial of service (algorithmic complexity)",
-    status: "CVE published",
     // Severity per the CVE record as imported into the GitHub Advisory
     // Database (GHSA-c9m2-388v-p4rq); no numeric CVSS published there.
     severity: "Moderate",
@@ -455,7 +352,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache ActiveMQ Artemis",
     cwe: "CWE-502",
     type: "Deserialization of untrusted data",
-    status: "CVE published",
     // Severity per the CVE record as imported into the GitHub Advisory
     // Database (GHSA-73q3-xq4g-44wj); no numeric CVSS published there.
     severity: "Moderate",
@@ -481,7 +377,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache ActiveMQ Artemis",
     cwe: "CWE-306",
     type: "Missing authentication / authorization for a critical function",
-    status: "CVE published",
     // Severity per the CVE record as imported into the GitHub Advisory
     // Database (GHSA-593h-2v8w-vxpx); no numeric CVSS published there.
     severity: "High",
@@ -507,7 +402,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Netty",
     cwe: "CWE-444",
     type: "HTTP request smuggling (inconsistent interpretation of requests)",
-    status: "CVE published",
     // VulnCheck's record carries CVSS 4.0 6.9 and 3.1 6.5; the 4.0 score is shown,
     // as for the other VulnCheck records.
     severity: "Medium · CVSS 6.9 (v4.0)",
@@ -534,7 +428,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Netty",
     cwe: "CWE-770",
     type: "Uncontrolled resource consumption (unauthenticated DoS)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-93491",
     // A second id was once assigned to this report by another CNA and was
@@ -562,7 +455,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Netty",
     cwe: "CWE-772",
     type: "Missing release of resource after effective lifetime (memory leak)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-93494",
     // A second id was once assigned to this report by another CNA and was
@@ -589,7 +481,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Netty",
     cwe: "CWE-400 / CWE-770",
     type: "Uncontrolled resource consumption (malicious-server DoS)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-93563",
     cveScores: {
@@ -613,7 +504,6 @@ export const DISCLOSURES: Disclosure[] = [
     short: "HAProxy PROXY-v2 nested-TLV grandchild ByteBuf leak (incomplete fix)",
     vendor: "Netty",
     type: "Missing release of resource (reference-count leak) — incomplete-fix report",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-93564",
     cveScores: {
@@ -638,7 +528,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Netty",
     cwe: "CWE-400",
     type: "Uncontrolled resource consumption — incomplete-fix report",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-93575",
     cveScores: {
@@ -664,7 +553,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Netty",
     cwe: "CWE-770",
     type: "Allocation of resources without limits (unauthenticated HTTP/2 DoS)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-142450",
     cveScores: {
@@ -690,7 +578,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Quarkus / Red Hat",
     cwe: "CWE-400 / CWE-770",
     type: "Uncontrolled resource consumption (unauthenticated DoS)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-87742",
     cveScores: {
@@ -717,7 +604,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Quarkus / Red Hat",
     cwe: "CWE-285 / CWE-288 / CWE-436",
     type: "Authorization bypass (path-normalization discrepancy)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-87743",
     cveScores: {
@@ -743,7 +629,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Quarkus / Red Hat",
     cwe: "CWE-79",
     type: "Cross-site scripting / injection via output-escaping bypass",
-    status: "CVE published",
     severity: "Moderate · CVSS 6.1",
     ref: "CVE-2026-93432",
     cveScores: {
@@ -770,7 +655,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Tomcat",
     cwe: "CWE-322",
     type: "Key exchange without entity authentication (cluster session-data disclosure)",
-    status: "CVE published",
     // Apache rates it "critical" in words; the score shown is CISA's, added to the
     // same record.
     severity: "Critical",
@@ -802,7 +686,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Tomcat",
     cwe: "CWE-662",
     type: "Incorrect object recycling and re-use (any HTTP/2 client that can reach the servlet)",
-    status: "CVE published",
     severity: "Important",
     ref: "CVE-2026-136989",
     cveScores: {
@@ -829,7 +712,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Tomcat",
     cwe: "CWE-20",
     type: "Strict SNI validation bypass (unauthenticated client without a certificate)",
-    status: "CVE published",
     severity: "Moderate",
     ref: "CVE-2026-94232",
     cveScores: {
@@ -856,7 +738,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Tomcat",
     cwe: "CWE-444",
     type: "HTTP request smuggling (remote client, via a front-end proxy that frames the line differently)",
-    status: "CVE published",
     severity: "Low",
     ref: "CVE-2026-136767",
     cveScores: {
@@ -883,7 +764,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Tomcat",
     cwe: "CWE-156",
     type: "Improper neutralization of whitespace (brute-force lock-out bypass by an unauthenticated client)",
-    status: "CVE published",
     severity: "Low",
     ref: "CVE-2026-118580",
     cveScores: {
@@ -910,7 +790,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Tomcat",
     cwe: "CWE-372",
     type: "WebSocket decompression window de-sync (any WebSocket client, on an endpoint that handles only text or only binary messages)",
-    status: "CVE published",
     // Apache rates it "low" in words; the score shown is CISA's, added to the
     // same record.
     severity: "Low",
@@ -938,7 +817,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Tomcat",
     cwe: "CWE-299",
     type: "Improper check for certificate revocation — incomplete-fix report",
-    status: "CVE published",
     ref: "CVE-2026-86248",
     cveScores: {
       "CVE-2026-86248": { score: 9.8, version: "3.1", source: "cisa", vendorRating: "Moderate" },
@@ -962,7 +840,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Spring Boot",
     cwe: "CWE-297 / CWE-300",
     type: "Improper certificate validation with host mismatch (man-in-the-middle)",
-    status: "CVE published",
     // VMware's CVE record and Spring's advisory both score CVSS 3.1 5.0
     // (AV:A/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L). The record lists no CWE; the CWEs are
     // the ones the advisory cites.
@@ -992,7 +869,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Spring AI",
     cwe: "CWE-918",
     type: "Server-side request forgery (incomplete address blocklist)",
-    status: "CVE published",
     // VMware's CVE record scores CVSS 3.1 3.5 (AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:N/A:N)
     // and lists no CWE; CWE-918 is the one Spring's advisory cites.
     severity: "Low · CVSS 3.5",
@@ -1021,7 +897,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache HTTP Server",
     cwe: "CWE-269",
     type: "Improper privilege management — incomplete-fix report",
-    status: "CVE published",
     // Apache rates httpd issues in words ("low" here) rather than CVSS; the score
     // shown is CISA's, from the same record.
     severity: "Low",
@@ -1050,7 +925,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Gitea",
     cwe: "CWE-441 / CWE-863",
     type: "Confused deputy / incorrect authorization (CI approval bypass)",
-    status: "CVE published",
     // Gitea issued the record without a score, so the score shown is the one CISA
     // added to it; Gitea's own advisory scores CVSS 3.1 8.7.
     severity: "High",
@@ -1079,7 +953,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache CXF",
     cwe: "CWE-400",
     type: "Regular-expression denial of service (quadratic backtracking)",
-    status: "CVE published",
     // Apache rates CXF issues in words ("low" here); the CWE and score shown are
     // CISA's, from the same record.
     severity: "Low",
@@ -1109,7 +982,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache CXF",
     cwe: "CWE-770",
     type: "Uncontrolled resource consumption (unauthenticated memory-exhaustion DoS) — incomplete-fix report",
-    status: "CVE published",
     severity: "Low",
     ref: "CVE-2026-107937",
     cveScores: {
@@ -1146,7 +1018,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-502",
     type: "Deserialization of untrusted data (client-side; RCE with a classpath gadget chain, otherwise DoS)",
-    status: "CVE published",
     severity: "Critical · CVSS 9.2 (v4.0)",
     ref: "CVE-2026-102469",
     cveScores: {
@@ -1172,7 +1043,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-295",
     type: "Incomplete cache key leading to weakened SSL validation (hostname validation bypass)",
-    status: "CVE published",
     severity: "Critical · CVSS 9.1 (v4.0)",
     ref: "CVE-2026-102476",
     cveScores: {
@@ -1198,7 +1068,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-407",
     type: "Algorithmic complexity denial of service (quadratic CPU consumption)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-102461",
     cveScores: {
@@ -1224,7 +1093,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-770",
     type: "Uncontrolled resource consumption (decompression bomb, memory exhaustion DoS)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-102467",
     cveScores: {
@@ -1250,7 +1118,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-770",
     type: "Uncontrolled resource consumption (server-side heap exhaustion DoS)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-102475",
     cveScores: {
@@ -1276,7 +1143,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-409",
     type: "Uncontrolled resource consumption (server-side decompression bomb / memory exhaustion DoS)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-102477",
     cveScores: {
@@ -1302,7 +1168,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-444",
     type: "HTTP request smuggling (lenient canonicalization of well-known header names in the HTTP/1.x decoder)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-102479",
     cveScores: {
@@ -1328,7 +1193,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-400",
     type: "Uncontrolled resource consumption (client-side direct-memory OOM DoS)",
-    status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",
     ref: "CVE-2026-102462",
     cveScores: {
@@ -1354,7 +1218,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-789",
     type: "Uncontrolled resource consumption (client-side OOM DoS)",
-    status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",
     ref: "CVE-2026-102463",
     cveScores: {
@@ -1380,7 +1243,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-770",
     type: "Uncontrolled resource consumption (client-side OOM DoS)",
-    status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",
     ref: "CVE-2026-102465",
     cveScores: {
@@ -1406,7 +1268,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-789",
     type: "Uncontrolled resource consumption (client-side OOM DoS)",
-    status: "CVE published",
     severity: "High · CVSS 8.2 (v4.0)",
     ref: "CVE-2026-102466",
     cveScores: {
@@ -1432,7 +1293,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-93",
     type: "CRLF injection (SMTP header injection)",
-    status: "CVE published",
     severity: "Medium · CVSS 6.9 (v4.0)",
     ref: "CVE-2026-102471",
     cveScores: {
@@ -1458,7 +1318,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Vert.x",
     cwe: "CWE-770",
     type: "Allocation of resources without limits (unauthenticated DoS against server or client)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-118487",
     cveScores: {
@@ -1485,7 +1344,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Pulsar",
     cwe: "CWE-306",
     type: "Missing authentication for a critical function — end-of-life component, no fix",
-    status: "CVE published",
     severity: "Critical · CVSS 10.0 (v4.0)",
     ref: "CVE-2026-105944",
     cveScores: {
@@ -1512,7 +1370,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Pulsar",
     cwe: "CWE-862",
     type: "Missing authorization (cross-tenant data disclosure and destruction)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-105937",
     cveScores: {
@@ -1539,7 +1396,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "FreeRDP",
     cwe: "CWE-416 / CWE-762",
     type: "Use after free (mismatched memory-management routine, client-side)",
-    status: "CVE published",
     // The record carries CVSS 4.0 7.1 High and CVSS 3.1 6.5 Medium; the GHSA
     // agrees on the 3.1 score. The 4.0 vector is shown, as for the other rows.
     severity: "High · CVSS 7.1 (v4.0)",
@@ -1569,7 +1425,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "OpenBao",
     cwe: "CWE-24 / CWE-863",
     type: "Incorrect authorization via path traversal in a cache key (cross-namespace privilege escalation)",
-    status: "CVE published",
     // The record carries CVSS 4.0 7.5 High (PR:H) and CVSS 3.1 6.6 Medium; the
     // GHSA scores CVSS 4.0 7.7 with PR:L. The record's 4.0 vector is shown.
     severity: "High · CVSS 7.5 (v4.0)",
@@ -1599,7 +1454,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Jackson",
     cwe: "CWE-789",
     type: "Memory allocation with excessive size value (unauthenticated DoS)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-104895",
     cveScores: {
@@ -1627,7 +1481,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "node-forge",
     cwe: "CWE-674 / CWE-400",
     type: "Uncontrolled recursion and resource consumption (unauthenticated DoS; incomplete fix)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-119191",
     cveScores: {
@@ -1658,7 +1511,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache James",
     cwe: "CWE-770",
     type: "Allocation of resources without limits (unauthenticated DoS over inbound SMTP)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-85108",
     cveScores: {
@@ -1691,7 +1543,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache NiFi",
     cwe: "CWE-862",
     type: "Missing authorization (authenticated user, component-level policies)",
-    status: "CVE published",
     severity: "Medium · CVSS 6.1 (v4.0)",
     ref: "CVE-2026-97733",
     cveScores: {
@@ -1718,7 +1569,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache NiFi",
     cwe: "CWE-639",
     type: "Authorization bypass through a user-controlled key",
-    status: "CVE published",
     severity: "Low · CVSS 2.3 (v4.0)",
     ref: "CVE-2026-97734",
     cveScores: {
@@ -1745,7 +1595,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Mongoose",
     cwe: "CWE-843",
     type: "Type confusion (access of a resource using an incompatible type)",
-    status: "CVE published",
     // Mongoose rates it Low. The record and the advisory carry CVSS 3.1 0.0 with
     // every impact None, which contradicts the read, change and delete impact they
     // describe, so the ledger shows the word rating instead of that number.
@@ -1775,7 +1624,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Hibernate Validator",
     cwe: "CWE-917 / CWE-400",
     type: "Expression Language injection leading to uncontrolled resource consumption (unauthenticated remote DoS)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-93879",
     cveScores: {
@@ -1805,7 +1653,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Open Liberty",
     cwe: "CWE-400",
     type: "Uncontrolled resource consumption through an unbounded cache (unauthenticated remote DoS over HTTP)",
-    status: "CVE published",
     severity: "High · CVSS 7.5",
     ref: "CVE-2026-103499",
     cveScores: {
@@ -1837,7 +1684,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Grizzly",
     cwe: "CWE-770",
     type: "Allocation of resources without limits (unauthenticated remote DoS over HTTP/2 or WebSocket)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-104655",
     cveScores: {
@@ -1865,7 +1711,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Grizzly",
     cwe: "CWE-444",
     type: "HTTP request smuggling (unauthenticated, behind a front-end proxy that reuses backend connections)",
-    status: "CVE published",
     severity: "High · CVSS 8.3 (v4.0)",
     ref: "CVE-2026-96458",
     cveScores: {
@@ -1893,7 +1738,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Eclipse Grizzly",
     cwe: "CWE-770 / CWE-400",
     type: "Allocation of resources without limits or throttling (unauthenticated remote DoS over a single HTTP/2 connection)",
-    status: "CVE published",
     severity: "High · CVSS 8.7 (v4.0)",
     ref: "CVE-2026-154219",
     cveScores: {
@@ -1923,7 +1767,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Pinot",
     cwe: "CWE-863",
     type: "Incorrect authorization (broker user with restricted table grants; no credentials needed under ZooKeeper-backed Basic Auth)",
-    status: "CVE published",
     severity: "Important",
     ref: "CVE-2026-136583",
     cveScores: {
@@ -1954,7 +1797,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Undertow",
     cwe: "CWE-93",
     type: "HTTP response splitting through CRLF injection (remote, where an application reflects attacker-controlled data into a response header value)",
-    status: "CVE published",
     severity: "Medium · CVSS 5.4",
     ref: "CVE-2026-149713",
     cveScores: {
@@ -1984,7 +1826,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Floci",
     cwe: "CWE-269",
     type: "Improper privilege management leading to Docker host takeover (unauthenticated caller who can reach the Floci API)",
-    status: "CVE published",
     severity: "Critical · CVSS 9.3 (v4.0)",
     ref: "CVE-2026-156316",
     cveScores: {
@@ -2012,7 +1853,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Floci",
     cwe: "CWE-918",
     type: "Blind server-side request forgery (unauthenticated caller that can reach Floci's SNS API)",
-    status: "CVE published",
     severity: "Medium · CVSS 6.9 (v4.0)",
     ref: "CVE-2026-156315",
     cveScores: {
@@ -2042,7 +1882,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Kafka",
     cwe: "CWE-789 / CWE-400 / CWE-1284",
     type: "Uncontrolled memory allocation (broker OOM DoS)",
-    status: "CVE published",
     severity: "Important",
     ref: "CVE-2026-114349",
     cveScores: {
@@ -2068,7 +1907,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Kafka",
     cwe: "CWE-770 / CWE-789 / CWE-400",
     type: "Uncontrolled memory allocation (broker OOM DoS)",
-    status: "CVE published",
     severity: "Important",
     ref: "CVE-2026-111108",
     cveScores: {
@@ -2094,7 +1932,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Kafka",
     cwe: "CWE-789 / CWE-400 / CWE-20",
     type: "Uncontrolled memory allocation (consumer / Kafka Streams OOM DoS)",
-    status: "CVE published",
     severity: "Important",
     ref: "CVE-2026-111551",
     cveScores: {
@@ -2120,7 +1957,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Kafka",
     cwe: "CWE-480",
     type: "Incorrect boolean operator (KRaft controller crash DoS)",
-    status: "CVE published",
     severity: "Low",
     ref: "CVE-2026-83525",
     cveScores: {
@@ -2147,7 +1983,6 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache Kafka",
     cwe: "CWE-190 / CWE-835",
     type: "Integer overflow leading to an infinite loop (Kafka Streams application DoS)",
-    status: "CVE published",
     severity: "Low",
     ref: "CVE-2026-111496",
     cveScores: {
@@ -2167,232 +2002,4 @@ export const DISCLOSURES: Disclosure[] = [
       "Fixed in 4.2.2, 4.3.2 and 4.4.0, which compute the next punctuation time with overflow-checked arithmetic (clamped to Long.MAX_VALUE) and re-queue a rescheduled punctuation only when its time moves forward; upgrade Kafka Streams, and as defense in depth keep log.message.timestamp.after.max.ms bounded on source topics and restrict write access to them",
     ],
   },
-  {
-    title: "Quarkus 3.38.0: reintroduced CVE-2026-50559 path-normalization authorization bypass",
-    short: "Reintroduced CVE-2026-50559 path-normalization bypass in 3.38.0 GA",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-863",
-    type: "Authorization bypass (path normalization) — regression report",
-    status: "Merged",
-    ref: "GHSA-qcxp-gm7m-4j5v",
-    url: "https://github.com/quarkusio/quarkus/security/advisories/GHSA-qcxp-gm7m-4j5v",
-    summary: [
-      "Reported that the fix for CVE-2026-50559 was reintroduced in Quarkus 3.38.0 GA",
-      "Vendor confirmed the regression and updated the advisory metadata to mark 3.38.0 affected",
-      "Refixed in Quarkus 3.38.1, 3.33.3.1, and 3.27.5.1",
-    ],
-  },
-  {
-    title: "Apache Kafka: CIDR ACL bypass in Authorizer.authorizeByResourceType() default impl",
-    short: "CIDR ACL bypass in authorizeByResourceType()",
-    vendor: "Apache Kafka",
-    cwe: "CWE-863",
-    type: "Authorization bypass (ACL)",
-    status: "Merged",
-    ref: "PR #22883",
-    url: "https://github.com/apache/kafka/pull/22883",
-    summary: [
-      "Reported to Apache Kafka security team",
-      "Maintainers confirmed the issue and pointed to an already-open fix PR",
-      "Fix now merged upstream (PR #22883)",
-    ],
-  },
-  {
-    title: "Quarkus OIDC DPoP: no iat window / no jti replay cache (RFC 9449 conformance)",
-    short: "OIDC DPoP proofs accepted with no iat window / jti replay cache",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-294",
-    type: "Auth bypass by capture-replay",
-    status: "Accepted (hardening)",
-    ref: "issue #55916",
-    url: "https://github.com/quarkusio/quarkus/issues/55916",
-    links: [
-      { label: "issue #55916", url: "https://github.com/quarkusio/quarkus/issues/55916" },
-      { label: "issue #55917", url: "https://github.com/quarkusio/quarkus/issues/55917" },
-    ],
-    summary: [
-      "RFC 9449 gap: DPoP proofs accepted with no iat freshness window and no jti replay cache",
-      "Vendor declined a CVE (nonce checks are SHOULD/optional per spec)",
-      'Opened enhancement issues #55916 and #55917, crediting me as "Mike Read"',
-    ],
-  },
-  {
-    title: "Remote dev mode: path traversal + unsafe deserialization",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-22 / CWE-502",
-    type: "Path Traversal + Insecure Deserialization",
-    status: "Merged",
-    ref: "PR #55380",
-    url: "https://github.com/quarkusio/quarkus/pull/55380",
-    summary: [
-      "Path-traversal escape from the application root via unnormalized path resolution",
-      "Unsafe deserialization of network input through a raw ObjectInputStream with no filter",
-      "Both hardened in one backported fix",
-    ],
-  },
-  {
-    title: "Pulsar extension silently skipped TLS hostname verification",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-297",
-    type: "Improper Certificate Validation (MITM)",
-    status: "Merged",
-    ref: "PR #55308",
-    url: "https://github.com/quarkusio/quarkus/pull/55308",
-    summary: [
-      "Pulsar extension skipped TLS hostname verification even when explicitly configured",
-      "Enables man-in-the-middle exposure against Pulsar brokers",
-      "Fixed by properly enabling verification and honoring the trust settings",
-    ],
-  },
-  {
-    title: "SmallRye GraphQL unauthenticated memory-exhaustion DoS",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-770",
-    type: "Uncontrolled Resource Consumption",
-    status: "Merged",
-    ref: "PR #55361",
-    url: "https://github.com/quarkusio/quarkus/pull/55361",
-    summary: [
-      "Unauthenticated deeply-nested queries against cyclic schemas balloon into multi-gigabyte heap allocation",
-      "Resolved with a sensible default query-depth limit",
-    ],
-  },
-  {
-    title: "Dev MCP endpoints missing localhost / CORS / Host checks",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-346",
-    type: "Origin Validation / Dev-endpoint Exposure",
-    status: "Merged",
-    ref: "PR #55353",
-    url: "https://github.com/quarkusio/quarkus/pull/55353",
-    summary: [
-      "Dev MCP endpoints exposed without the localhost, CORS, and Host-header checks that guard other dev-mode endpoints",
-      "Lockdown fix landed with credit to me (milestone 3.27.5)",
-    ],
-  },
-  {
-    title: "Dev-mode Host validation missing on sibling routes",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-346 / CWE-668",
-    type: "Missing Origin / Host Validation",
-    status: "Merged",
-    ref: "PR #55431",
-    url: "https://github.com/quarkusio/quarkus/pull/55431",
-    summary: [
-      "Sibling dev routes (/q/arc/*, /q/quarkus-oidc/*, /q/open-in-ide/*, /q/dev-mcp) reachable via DNS rebinding or an off-loopback bind",
-      "New global Host-validation filter that covers every dev-mode route",
-    ],
-  },
-  {
-    title: "quarkus-security: @PermissionChecker with String[] parameter invoked with null (object-level auth silently no-ops)",
-    short: "@PermissionChecker invoked with null — object-level auth silently no-ops",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-863",
-    type: "Incorrect authorization (silent evaluation on empty data)",
-    status: "Merged",
-    ref: "PR #56066",
-    url: "https://github.com/quarkusio/quarkus/pull/56066",
-    summary: [
-      "@PermissionChecker methods whose only object parameter is String[] were invoked with null at call time",
-      "Object-level authorization silently evaluated against no data, defaulting to allow in common check patterns",
-      "Vendor confirmed and merged the fix within three days of the report (Quarkus 3.38.2)",
-    ],
-  },
-  {
-    title: "quarkus-spring-security: @PostAuthorize / @PreFilter / @PostFilter silently ignored on Spring migration",
-    short: "Spring @PostAuthorize / @PreFilter / @PostFilter silently ignored",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-863",
-    type: "Incorrect authorization (dropped object-level checks)",
-    status: "Fix in progress",
-    ref: "issue #56070",
-    url: "https://github.com/quarkusio/quarkus/issues/56070",
-    summary: [
-      "Spring @PostAuthorize / @PreFilter / @PostFilter annotations honored upstream are silently dropped when apps migrate to Quarkus via quarkus-spring-security",
-      'Vendor opened public tracking issue #56070 crediting me as "Mike Read"',
-      "Hardening / developer-experience fix in flight",
-    ],
-  },
-  {
-    title: "Quarkus OIDC: JWT token-type not checked on the server-less verification path (refresh token usable as a bearer token)",
-    short: "OIDC server-less path skips the JWT token-type check (refresh token → bearer)",
-    vendor: "Quarkus / Red Hat",
-    cwe: "CWE-287",
-    type: "Token-type confusion (refresh token accepted as a bearer token)",
-    status: "Fix in progress",
-    ref: "PR #56359",
-    url: "https://github.com/quarkusio/quarkus/pull/56359",
-    summary: [
-      "Discovered and responsibly disclosed to the Quarkus / Red Hat security team",
-      "On the server-less OIDC verification path (e.g. inlined public keys), Quarkus did not check the JWT token-type claim, so a refresh token in JWT format — verifiable by the same key — could be presented and accepted as a bearer/access token",
-      'Maintainer opened fix PR #56359 (backported to 3.27 / 3.33 / 3.39), crediting me — "The issue was identified by Michael-JRead"',
-    ],
-  },
-  {
-    title: "Keycloak: username enumeration via empty-password login timing (dummyHash bypassed)",
-    short: "Username enumeration via empty-password login timing",
-    vendor: "Keycloak",
-    cwe: "CWE-208",
-    type: "Username enumeration (observable timing discrepancy)",
-    status: "Fix in progress",
-    ref: "issue #51887",
-    url: "https://github.com/keycloak/keycloak/issues/51887",
-    summary: [
-      "Keycloak runs a dummy PBKDF2 hash for non-existent users to make login timing uniform — but the empty-password path early-returns for an existing user without hashing, so an existing username answers ~one PBKDF2 faster than a non-existent one",
-      "Unauthenticated attacker can enumerate valid usernames from response latency alone; brute-force protection is off by default, so nothing masks it (Keycloak 26.7.2)",
-      'Maintainer opened public tracking issue #51887, crediting "Mike Read for discovering the timing issue"',
-    ],
-  },
 ];
-
-/** A published CVE surfaced as a compact chip (homepage hero strip). */
-export interface PublishedCve {
-  id: string;
-  url: string;
-  /** Short descriptor next to the id, e.g. "CVSS 8.7" or "Important". */
-  label?: string;
-}
-
-/**
- * Every CVE identifier carried by a row, in order: the `ref` first, then any
- * further CVE ids that appear among its public records. A finding can carry two
- * identifiers: when a project assigns one per affected product (Apache James did
- * for Mime4J and James server), or when a vendor CNA and a coordinating CNA each
- * assign one to the same report. While both records stand, both are shown; one
- * rejected as a duplicate comes out of `links` and stops being counted.
- */
-export function cveIdsOf(d: Disclosure): string[] {
-  const ids: string[] = [];
-  if (d.ref?.startsWith("CVE-")) ids.push(d.ref);
-  for (const l of d.links ?? []) {
-    if (l.label.startsWith("CVE-") && !ids.includes(l.label)) ids.push(l.label);
-  }
-  return ids;
-}
-
-/** The published CVSS for one identifier, if a citable source gives one. */
-export function cveScoreOf(d: Disclosure, id: string): CvssScore | undefined {
-  return d.cveScores?.[id];
-}
-
-/** The canonical record URL for one CVE id on a row. */
-export function cveUrlOf(d: Disclosure, id: string): string {
-  return (
-    d.links?.find((l) => l.label === id)?.url ?? `https://www.cve.org/CVERecord?id=${id}`
-  );
-}
-
-/**
- * Published CVE records, derived from DISCLOSURES so the homepage "CVEs
- * Discovered" counter and this ledger can never drift: add a `CVE published`
- * row above and the count moves with it. One entry per identifier, so a
- * finding that is genuinely tracked under two live ids would contribute both.
- */
-export const PUBLISHED_CVES: PublishedCve[] = DISCLOSURES.filter(
-  (d) => d.status === "CVE published",
-).flatMap((d) =>
-  cveIdsOf(d).map((id) => {
-    const score = cveScoreOf(d, id);
-    return { id, url: cveUrlOf(d, id), label: score && formatCvss(score) };
-  }),
-);

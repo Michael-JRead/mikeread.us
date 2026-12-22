@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { CERTIFICATIONS, EDUCATION, type EducationItem } from "@/data/siteContent";
 import { Award, GraduationCap } from "lucide-react";
 import SectionHeader from "./SectionHeader";
@@ -8,7 +9,7 @@ import SectionHeader from "./SectionHeader";
 // brand-tinted monogram, so the section always renders cleanly.
 const INSTITUTIONS: Record<
   string,
-  { short: string; brand: string; kind: string; logo?: string; fit?: "cover" | "contain" }
+  { short: string; brand: string; kind?: string; logo?: string; fit?: "cover" | "contain" }
 > = {
   "SANS Technology Institute": {
     short: "SANS",
@@ -20,7 +21,6 @@ const INSTITUTIONS: Record<
   "University of Maryland": {
     short: "UMD",
     brand: "#E03A3E",
-    kind: "College Park, Maryland",
     logo: "/assets/edu/UM.png",
     fit: "contain", // detailed seal on white — sit it on a white chip
   },
@@ -31,7 +31,6 @@ function metaFor(institution: string) {
     INSTITUTIONS[institution] ?? {
       short: institution.slice(0, 2).toUpperCase(),
       brand: "#ef4444",
-      kind: "",
     }
   );
 }
@@ -181,13 +180,23 @@ export default function EducationSection() {
     <section id="education" className="py-20 relative scroll-mt-16">
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto">
-          <SectionHeader index="03" eyebrow="academics" title="Education" />
+          <SectionHeader index="02" eyebrow="academics" title="Education" />
 
           <div className="grid gap-5 md:grid-cols-2 items-stretch">
             {order.map((institution) => (
               <InstitutionCard key={institution} institution={institution} items={groups[institution]} />
             ))}
           </div>
+
+          {/* /#case-studies lands here. */}
+          <p id="case-studies" className="mt-6 scroll-mt-24">
+            <Link
+              href="/case-studies"
+              className="font-medium text-red-300 underline decoration-red-500/40 underline-offset-4 hover:text-red-200"
+            >
+              Case studies
+            </Link>
+          </p>
 
           {/* Certifications summary */}
           <div className="mt-12 rounded-xl border border-red-500/40 bg-gradient-to-br from-slate-800 to-slate-900 p-8 backdrop-blur-sm transition-all duration-300 hover:border-red-500/60">

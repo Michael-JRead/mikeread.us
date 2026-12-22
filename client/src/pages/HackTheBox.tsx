@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Link } from "wouter";
-import { useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Bug, ExternalLink } from "lucide-react";
 import { SITE_META } from "@/data/siteContent";
 import Navbar from "@/components/Navbar";
@@ -9,7 +8,7 @@ import Footer from "@/components/Footer";
 import {
   FOCUS_RING,
   ICON,
-  NewTabNote,
+  NewTabDescription,
   SECTION_SCROLL_MT,
   TOUCH_HIT,
   newTab,
@@ -19,8 +18,9 @@ import { CategoryCoverage } from "@/components/htb/CategoryCoverage";
 import { MachineIndex } from "@/components/htb/MachineIndex";
 import { ProfileBand } from "@/components/htb/ProfileBand";
 import { ROWS } from "@/components/htb/machines";
-import { useHtbSnapshot } from "@/components/htb/useHtbSnapshot";
 import { useMachineIndex } from "@/components/htb/useMachineIndex";
+import { useReducedMotion } from "@/lib/media";
+import { TITLES, useDocumentTitle } from "@/lib/titles";
 
 function PageHeader() {
   return (
@@ -95,17 +95,9 @@ export default function HackTheBox() {
   const rootRef = useRef<HTMLDivElement>(null);
   // Before useMachineIndex: a deep link scrolls below the measured navbar.
   const navH = useNavHeight(rootRef);
-  const { status, data } = useHtbSnapshot();
   const api = useMachineIndex();
-  const reduced = useReducedMotion() ?? false;
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = "Hack The Box — Michael Read";
-    return () => {
-      document.title = prev;
-    };
-  }, []);
+  const reduced = useReducedMotion();
+  useDocumentTitle(TITLES.hackTheBox);
 
   return (
     <div ref={rootRef} className="page-gradient flex min-h-screen flex-col">
@@ -122,24 +114,16 @@ export default function HackTheBox() {
         <div className="container mx-auto px-4 pb-16">
           <div className="mx-auto max-w-6xl">
             <PageHeader />
-            <ProfileBand
-              status={status}
-              data={data}
-              count={ROWS.length}
-              onJump={api.arriveAtIndex}
-            />
+            <ProfileBand count={ROWS.length} onJump={api.arriveAtIndex} />
             <MachineIndex api={api} navH={navH} reduced={reduced} />
-            <CategoryCoverage
-              status={status}
-              categories={data?.challengeCategories}
-            />
+            <CategoryCoverage />
             <ClosingBand />
           </div>
         </div>
       </main>
 
       <Footer />
-      <NewTabNote />
+      <NewTabDescription />
     </div>
   );
 }

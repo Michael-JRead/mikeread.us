@@ -1,5 +1,5 @@
 // The CVE ledger section (#published-cves) and the severity distribution used by
-// the summary band. CVE-only: every row is a finding whose status is "CVE published".
+// the summary band. CVE-only: every row is a finding whose CVE is published.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Dispatch, ReactNode } from "react";
@@ -8,10 +8,11 @@ import { Search, X } from "lucide-react";
 import {
   cveIdsOf,
   matchesVendor,
-  type Disclosure,
+  type PublishedFinding,
   type VendorInfo,
-} from "@/data/offsec";
-import { CONTROL, SELECTED, useMediaQuery } from "@/components/dossier/shared";
+} from "@/data/cve";
+import { CONTROL, FOCUS_RING, SELECTED } from "@/components/dossier/shared";
+import { useMediaQuery } from "@/lib/media";
 import {
   BANDS,
   BAND_SOLID,
@@ -37,16 +38,13 @@ import {
   type LedgerApi,
   type LedgerState,
 } from "./useLedgerState";
-import {
-  FOCUS_RING,
-  IdLine,
-  LEDGER_COLS,
-  LedgerRow,
-  VendorMark,
-} from "./LedgerRow";
+import { IdLine, LEDGER_COLS, LedgerRow, VendorMark } from "./LedgerRow";
 
 /** Every count on the page is in CVE IDs: "{total} CVE IDs", or "{shown} of {total} CVE IDs" when filtered. */
-export function resultSummary(rows: Disclosure[], filtered: boolean): string {
+export function resultSummary(
+  rows: PublishedFinding[],
+  filtered: boolean
+): string {
   const total = plural(SUMMARY.cveIdCount, "CVE ID", "CVE IDs");
   return filtered ? `${idCountOf(rows)} of ${total}` : total;
 }
@@ -510,7 +508,7 @@ function CondensedTail({
   total,
   dispatch,
 }: {
-  rows: Disclosure[];
+  rows: PublishedFinding[];
   total: number;
   dispatch: Dispatch<LedgerAction>;
 }) {

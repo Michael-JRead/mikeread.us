@@ -6,8 +6,6 @@
 // Keep these headers in sync with each box's WalkthroughDoc header. HTB policy:
 // only RETIRED, compliance-verified machines appear here.
 
-import type { Walkthrough } from "@/data/siteContent";
-
 export interface WalkthroughSummary {
   slug: string;
   name: string;
@@ -509,19 +507,3 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
     ],
   },
 ];
-
-export const WALKTHROUGH_SLUGS: string[] = WALKTHROUGH_SUMMARIES.map((s) => s.slug);
-
-// Card shape consumed by the /hackthebox walkthrough grid.
-export const WALKTHROUGHS: Walkthrough[] = WALKTHROUGH_SUMMARIES.map((s) => ({
-  name: s.name,
-  platform: s.platform,
-  kind: "Machine",
-  os: s.os,
-  difficulty: s.difficulty,
-  date: s.retired,
-  tags: s.tags,
-  summary: s.summary,
-  bullets: s.bullets,
-  url: `/hackthebox/walkthroughs/${s.slug}`,
-}));

@@ -10,7 +10,7 @@ directly in `client/src/content/blog/` go live. Files in this `drafts/` folder
 are skipped.
 
 **This repository is public.** A draft is hidden from the website, but anyone
-can read it on GitHub. Never put embargoed or unpublished findings here.
+can read it on GitHub, so write only about published CVEs.
 
 ## Publishing a post
 

@@ -70,7 +70,8 @@ const components: Components = {
     const cls =
       "text-red-300 underline decoration-red-500/40 underline-offset-4 transition-colors hover:text-red-200 hover:decoration-red-300";
     // An unsafe URL arrives here emptied; show the text rather than a dead link.
-    if (!href) return <>{children}</>;
+    // GFM also links bare addresses (user@lab.htb), which are never real contacts.
+    if (!href || href.startsWith("mailto:")) return <>{children}</>;
     if (isAppRoute(href)) {
       return (
         <Link href={href} className={cls}>
