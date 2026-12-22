@@ -13,13 +13,12 @@ import { build } from "esbuild";
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist", "public");
 
-/** Kilobytes. The first three are gzipped, as GitHub Pages sends them. */
+/** Kilobytes. The first two are gzipped, as GitHub Pages sends them. */
 const BUDGET_KB = {
-  homeScript: 95,
-  homeHtml: 25,
-  // Every image the home page can load, at its largest size. Nearly all of it is
-  // certification badges and logos: bring this down to 120 when they go.
-  homeImages: 1250,
+  homeScript: 76,
+  homeHtml: 8,
+  // One file per picture on the home page: the largest a browser may choose.
+  homeImages: 60,
 };
 
 /** Addresses on the home page that other sites and old bookmarks use. */
@@ -75,7 +74,7 @@ const { EXPERIENCES, ORIGIN, PAGES, REDIRECTS, SITE_META, addressOf } =
     pathToFileURL(path.join(root, "dist", "ssr", "entry-server.js")).href
   );
 const { siteFacts } = await load("client/src/data/facts.ts");
-const facts = siteFacts(JSON.parse(read("assets/htb-stats.json")));
+const facts = siteFacts();
 
 // ---------------------------------------------------------------------------
 // HTML helpers. The build writes this HTML itself, so patterns are enough.
@@ -101,6 +100,11 @@ const textOf = html =>
     html
       .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "")
       .replace(/<[^>]*>/g, "\n")
+  );
+/** The addresses in every srcset of these elements, smallest image first. */
+const candidates = (html, tag) =>
+  attributes(html, tag, "srcSet").map(set =>
+    set.split(/,\s*/).map(entry => entry.split(" ")[0])
   );
 const isExternal = url => /^(https?:)?\/\//.test(url);
 
@@ -134,7 +138,7 @@ for (const page of pages.values()) {
       "give the page component exactly one <h1>, the page's own heading."
     );
 
-  if (!html.includes(`<div id="root" data-path="${page.path}"><`))
+  if (!html.includes(`<div id="app_root" data-path="${page.path}"><`))
     problem(
       file,
       "was not prerendered",
@@ -179,7 +183,8 @@ for (const page of pages.values()) {
   const loaded = [
     ...attributes(html, "script", "src"),
     ...attributes(html, "img", "src"),
-    ...attributes(html, "img", "srcSet").flatMap(s => s.split(/,\s*/)),
+    ...candidates(html, "img").flat(),
+    ...candidates(html, "source").flat(),
     ...[...html.matchAll(/<link\b[^>]*>/g)]
       .filter(([tag]) => !/rel="(canonical|alternate)"/.test(tag))
       .flatMap(([tag]) => [
@@ -303,27 +308,35 @@ for (const [name, value] of Object.entries(FACTS)) {
 // ---------------------------------------------------------------------------
 // Lists that have to match the data
 
-const sameDashes = text => text.replace(/[–—]/g, "-");
-const experience = home.html.match(
-  /<section\b[^>]*id="experience"[\s\S]*?<\/section>/
+const jobList = first(
+  home.html,
+  /<ol\b[^>]*\bdata-jobs\b[^>]*>([\s\S]*?)<\/ol>/
 );
-const jobs = [
-  ...(experience?.[0] ?? "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g),
-].map(m => sameDashes(textOf(m[1])));
-/** Whether an entry is its job's four fields and, apart from them, no words. */
-const isJob = (text, { role, company, period, location }) => {
-  const fields = [role, company, period, location].map(sameDashes);
-  const rest = fields.reduce((left, field) => left.replace(field, ""), text);
+const sameDashes = text => text.replace(/\s*[-–—]\s*/g, "-");
+const jobs = [...(jobList ?? "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(
+  m => sameDashes(textOf(m[1]))
+);
+/**
+ * Whether an entry is its job's title, employer and years and, apart from them,
+ * no words. The place may be there too.
+ */
+const isJob = (text, { role, company, short, period, location }) => {
+  const fields = [role, short ?? company, period].map(sameDashes);
+  const rest = [...fields, sameDashes(location)].reduce(
+    (left, field) => left.replace(field, ""),
+    text
+  );
   return fields.every(field => text.includes(field)) && !/[a-z\d]/i.test(rest);
 };
+const oldestFirst = [...EXPERIENCES].reverse();
 if (
-  jobs.length !== EXPERIENCES.length ||
-  !jobs.every((text, i) => isJob(text, EXPERIENCES[i]))
+  jobs.length !== oldestFirst.length ||
+  !jobs.every((text, i) => isJob(text, oldestFirst[i]))
 )
   problem(
     home.file,
-    "the Experience section does not match EXPERIENCES",
-    "print one <li> per entry of EXPERIENCES in client/src/data/siteContent.ts, with its role, company, period and location."
+    "the career line does not match EXPERIENCES",
+    "print one <li> per entry of EXPERIENCES in client/src/data/siteContent.ts in an <ol data-jobs>, oldest first, with its role, its company (or short name) and its period, and nothing else."
   );
 
 const ledger = pages.get("/offensive-security");
@@ -332,7 +345,7 @@ const linkedCves = new Set(
     .map(m => first(textOf(m[1]).trim(), /^(CVE-\d{4}-\d+)/))
     .filter(Boolean)
 );
-const ledgerCves = new Set(facts.cves.map(cve => cve.id));
+const ledgerCves = new Set(facts.cveIds);
 for (const id of new Set([...ledgerCves, ...linkedCves])) {
   if (ledgerCves.has(id) && linkedCves.has(id)) continue;
   problem(
@@ -342,6 +355,26 @@ for (const id of new Set([...ledgerCves, ...linkedCves])) {
       : `does not link ${id}`,
     "render the ledger from virtual:cve-ledger, one link per CVE ID."
   );
+}
+
+// ---------------------------------------------------------------------------
+// Write-ups
+
+const { loadWalkthrough, loadedWalkthrough } = await load(
+  "client/src/data/walkthroughs/loaders.ts"
+);
+for (const { from } of REDIRECTS) {
+  const slug = path.posix.basename(from);
+  await loadWalkthrough(slug);
+  for (const { num, blocks } of loadedWalkthrough(slug).sections)
+    for (const { label, lang, lines, highlight = [] } of blocks)
+      for (const index of highlight)
+        if (index >= lines.length)
+          problem(
+            `client/src/data/walkthroughs/${slug}.ts`,
+            `highlights line ${index} of the "${label ?? lang}" block in section ${num}, which ends at line ${lines.length - 1}`,
+            "correct the highlight list; it counts from 0."
+          );
 }
 
 // ---------------------------------------------------------------------------
@@ -365,19 +398,26 @@ for (const url of [
   ].map(m => m[1]),
 ])
   withImports(url.slice(1), homeScripts);
+const imageKb = file =>
+  exists(file) ? fs.statSync(path.join(dist, file)).size / 1024 : 0;
+/** One file per picture: the largest that a browser may choose. */
 const homeImages = new Set(
-  [...home.html.matchAll(/<img\b[^>]*>/g)].map(([tag]) => {
-    const sizes = first(tag, /srcSet="([^"]*)"/)?.split(/,\s*/);
-    return (sizes?.at(-1).split(" ")[0] ?? first(tag, /src="([^"]*)"/)).slice(
-      1
-    );
-  })
+  [...home.html.matchAll(/<picture\b[\s\S]*?<\/picture>|<img\b[^>]*>/g)].map(
+    ([html]) =>
+      [
+        ...candidates(html, "source").map(set => set.at(-1)),
+        ...candidates(html, "img").map(set => set.at(-1)),
+        ...attributes(html, "img", "src"),
+      ]
+        .map(url => url.slice(1))
+        .sort((a, b) => imageKb(b) - imageKb(a))[0]
+  )
 );
 const sum = (list, size) => [...list].reduce((n, file) => n + size(file), 0);
 const sizes = {
   homeScript: sum(homeScripts, gzipKb),
   homeHtml: gzipKb(home.file),
-  homeImages: sum(homeImages, f => fs.statSync(path.join(dist, f)).size / 1024),
+  homeImages: sum(homeImages, imageKb),
 };
 const BUDGET_FIX = {
   homeScript: `the home page loads ${[...homeScripts].join(", ")}. Find what a recent change imports into it; data is usually better taken from virtual:site-facts (client/src/virtual.d.ts).`,

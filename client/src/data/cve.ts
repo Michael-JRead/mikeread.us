@@ -5,11 +5,10 @@
 /** One row of the ledger: a published CVE (or two, see cveIdsOf). */
 export interface Disclosure {
   title: string;
-  /** Short display title for compact renders. */
+  /** What the ledger prints instead of `title`. */
   short?: string;
   vendor: string;
   cwe?: string;
-  type: string; // vulnerability class in plain language
   severity?: string; // e.g. "Important · CVSS 7.5"
   /** The CVE ID. The same ID labels one of `links`. */
   ref: string;
@@ -25,12 +24,10 @@ export interface Disclosure {
    * borrowing another record's.
    */
   cveScores?: Record<string, CvssScore>;
-  /** One-line description used by compact renders. */
+  // The finding in more words. Not sent to the browser (see PublishedFinding).
+  /** The vulnerability class in plain language. */
+  type?: string;
   tagline?: string;
-  /**
-   * Longer scannable bullets. Kept as the canonical record for each finding;
-   * the page intentionally renders links instead of prose — readers click through.
-   */
   summary?: string[];
 }
 
@@ -56,25 +53,14 @@ export interface CvssScore {
   vendorRating?: string;
 }
 
-/**
- * A product in the ledger. `match` joins against Disclosure.vendor; `key` joins
- * against the logo map in @/components/VendorLogos and is the value that
- * /offensive-security?vendor= takes.
- */
+/** A product in the ledger. `match` joins against Disclosure.vendor. */
 export interface VendorInfo {
+  /** The value /offensive-security?vendor= takes. */
   key: string;
   /** Exact Disclosure.vendor string(s) that count under this product. */
   match: string | string[];
   name: string;
   org: string;
-  blurb: string;
-  /** Brand tint for the logo mark (hex). */
-  brand: string;
-  /**
-   * Monogram shown when no logo is mapped. Defaults to the first two letters of
-   * `name`, which reads badly for "Apache …" products — set it explicitly there.
-   */
-  mono?: string;
 }
 
 /** Whether rows with this Disclosure.vendor string count under a product. */
@@ -170,6 +156,30 @@ export function bandOfId(d: PublishedFinding, id: string): Band {
   return bandOfWord(vendorWordOf(d)) ?? "Unrated";
 }
 
+/**
+ * Numeric weight for ordering findings by how serious they are: the CVSS score
+ * when the row carries one, otherwise the vendor's severity word.
+ */
+function severityWeight(d: PublishedFinding): number {
+  const scored = Object.values(d.cveScores ?? {}).map(s => s.score);
+  if (scored.length > 0) return Math.max(...scored);
+  const m = d.severity?.match(/CVSS\s+([\d.]+)/i);
+  if (m) return parseFloat(m[1]);
+  const s = (d.severity ?? "").toLowerCase();
+  if (s.includes("critical")) return 9.5;
+  if (s.includes("high") || s.includes("important")) return 7.4;
+  if (s.includes("moderate") || s.includes("medium")) return 5.4;
+  if (s.includes("low")) return 3;
+  return 0;
+}
+
+/** Most severe first, then the row with more public records. */
+export function bySeverity(a: PublishedFinding, b: PublishedFinding): number {
+  return (
+    severityWeight(b) - severityWeight(a) || b.links.length - a.links.length
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Counts. Every count on the site is in CVE IDs.
 
@@ -199,33 +209,4 @@ export function vendorCounts(
     .filter(c => c.count > 0)
     .sort((a, b) => b.count - a.count || a.i - b.i)
     .map(({ vendor, count }) => ({ vendor, count }));
-}
-
-export interface LedgerSummary {
-  cveIdCount: number;
-  productsWithCve: number;
-  perBand: Record<Band, { ids: number; wordOnly: number }>;
-}
-
-export function summarize(
-  published: PublishedFinding[],
-  vendors: VendorInfo[]
-): LedgerSummary {
-  const perBand = Object.fromEntries(
-    BANDS.map(b => [b, { ids: 0, wordOnly: 0 }])
-  ) as LedgerSummary["perBand"];
-  let cveIdCount = 0;
-  for (const d of published) {
-    for (const id of cveIdsOf(d)) {
-      cveIdCount += 1;
-      const band = bandOfId(d, id);
-      perBand[band].ids += 1;
-      if (!cveScoreOf(d, id) && band !== "Unrated") perBand[band].wordOnly += 1;
-    }
-  }
-  return {
-    cveIdCount,
-    productsWithCve: vendorCounts(published, vendors).length,
-    perBand,
-  };
 }

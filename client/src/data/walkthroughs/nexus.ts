@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const nexus: WalkthroughDoc = {
   slug: "nexus",
   name: "Nexus",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Easy",
   retired: "Jul 2026",

@@ -1,8 +1,7 @@
-// Pure derivations for the /hackthebox write-up index. No state here: every
-// count, filter and ordering on the page is computed from WALKTHROUGH_SUMMARIES.
+// Pure derivations for the /hackthebox write-up index: every count, filter and
+// order on the page comes from WALKTHROUGH_SUMMARIES.
 
-import { createElement } from "react";
-import type { ReactNode } from "react";
+import { latticeCols, type LatticeModel } from "@/data/lattice";
 import {
   WALKTHROUGH_SUMMARIES,
   type WalkthroughSummary,
@@ -12,131 +11,91 @@ export type Machine = WalkthroughSummary;
 export type Difficulty = Machine["difficulty"];
 export type SortKey = "difficulty" | "retired" | "name";
 
-/** Every write-up, in source order (most recently retired first). */
+/** Every write-up, the most recently retired machine first. */
 export const ROWS: Machine[] = WALKTHROUGH_SUMMARIES;
 
-export const urlOf = (w: Machine) => `/hackthebox/walkthroughs/${w.slug}`;
+/** Hardest first. */
+export const DIFFICULTIES: Difficulty[] = ["Insane", "Hard", "Medium", "Easy"];
+const SYSTEMS: Machine["os"][] = ["Linux", "Windows", "Other"];
 
-/** Bar, chip and default sort order, hardest first. */
-export const DIFFS: Difficulty[] = ["Insane", "Hard", "Medium", "Easy"];
-export const SORT_KEYS: SortKey[] = ["difficulty", "retired", "name"];
-export const DEFAULT_SORT: SortKey = "difficulty";
+export const SORTS: [SortKey, string][] = [
+  ["difficulty", "Difficulty, hardest first"],
+  ["retired", "Retired, newest first"],
+  ["name", "Machine, A to Z"],
+];
 
-/** Above this many unfiltered rows the index condenses its tail into one-line entries. */
+/** Above this many unfiltered rows the index only names the last ones. */
 export const TAIL_THRESHOLD = 48;
-/** Full rows kept above the condensed tail; never more than the threshold, so the tail is never empty. */
-export const TAIL_HEAD = Math.min(36, TAIL_THRESHOLD);
+/** Full rows kept above those. */
+export const TAIL_HEAD = 36;
 
-// The two tone maps repeat the CVE ledger's severity literals (offsec/ledger.ts)
-// instead of importing them, so this route never pulls the disclosure data.
-export const DIFF_TONE: Record<Difficulty, string> = {
-  Insane: "border-red-500/50 bg-red-500/15 text-red-200",
-  Hard: "border-orange-400/40 bg-orange-500/10 text-orange-200",
-  Medium: "border-amber-400/35 bg-amber-500/10 text-amber-200",
-  Easy: "border-slate-600/60 bg-slate-800/50 text-slate-300",
-};
-export const DIFF_SOLID: Record<Difficulty, string> = {
-  Insane: "bg-red-500",
-  Hard: "bg-orange-400",
-  Medium: "bg-amber-400",
-  Easy: "bg-slate-500",
-};
-
-// ---------------------------------------------------------------------------
-// Counts (always over the full list, never the filtered one)
-
-export interface Count<T extends string> {
-  key: T;
-  count: number;
-}
-
-/** Difficulties with at least one write-up, hardest first. */
-export const diffCounts: Count<Difficulty>[] = DIFFS.map(key => ({
-  key,
-  count: ROWS.filter(w => w.difficulty === key).length,
-})).filter(c => c.count > 0);
-
-const OS_ORDER: Machine["os"][] = ["Linux", "Windows", "Other"];
-
-/** Operating systems with at least one write-up. */
-export const osCounts: Count<Machine["os"]>[] = OS_ORDER.map(key => ({
+/** The operating systems that occur, with their write-ups counted. */
+export const BY_SYSTEM = SYSTEMS.map(key => ({
   key,
   count: ROWS.filter(w => w.os === key).length,
-})).filter(c => c.count > 0);
+})).filter(({ count }) => count > 0);
+
+const LEVEL_ROWS = DIFFICULTIES.map(key => ({
+  key,
+  label: key,
+  blocks: ROWS.filter(w => w.difficulty === key).map(w => w.slug),
+})).filter(({ blocks }) => blocks.length > 0);
+
+/** The index as a picture: one square per write-up, one row per difficulty. */
+export const LEVELS: LatticeModel = {
+  cols: latticeCols(LEVEL_ROWS, 12, 18),
+  rows: LEVEL_ROWS,
+  summary: `${ROWS.length} write-ups by difficulty, one block each: ${LEVEL_ROWS.map(
+    ({ label, blocks }) => `${label} ${blocks.length}`
+  ).join(", ")}.`,
+};
 
 // ---------------------------------------------------------------------------
 // Search and filters
 
-const stripTicks = (s: string) => s.replace(/`/g, "");
-const haystacks = new WeakMap<Machine, string>();
+const searchable = (text: string) => text.toLowerCase().replaceAll("`", "");
 
-/** Everything a row or its detail panel prints, lower-cased, without backticks. */
-export function haystack(w: Machine): string {
-  const hit = haystacks.get(w);
-  if (hit !== undefined) return hit;
-  const text = stripTicks(
-    [w.name, w.os, w.difficulty, w.retired, ...w.tags, w.summary, ...w.bullets]
-      .join(" ")
-      .toLowerCase()
-  );
-  haystacks.set(w, text);
-  return text;
-}
+/** Everything a row prints, open or closed. */
+const TEXT = new Map(
+  ROWS.map(w => {
+    const text = [w.name, w.os, w.difficulty, w.retired, w.summary];
+    return [w, searchable([...text, ...w.tags, ...w.bullets].join(" "))];
+  })
+);
 
 export interface MachineFilters {
   diff: Difficulty[];
-  os: string | null;
+  os: Machine["os"] | null;
   q: string;
 }
 
-export function hasFilters(f: MachineFilters): boolean {
-  return f.diff.length > 0 || f.os !== null || f.q.trim() !== "";
-}
+export const NO_FILTERS: MachineFilters = { diff: [], os: null, q: "" };
 
-/** Difficulties OR'd, then AND the OS, then AND every search term. Keeps source order. */
-export function filterRows(all: Machine[], f: MachineFilters): Machine[] {
-  const terms = stripTicks(f.q).toLowerCase().split(/\s+/).filter(Boolean);
-  return all.filter(
+export const hasFilters = ({ diff, os, q }: MachineFilters) =>
+  diff.length > 0 || os !== null || q.trim() !== "";
+
+/** The rows that match every filter, in the order of the data. */
+export function filterRows({ diff, os, q }: MachineFilters) {
+  const terms = searchable(q).split(/\s+/);
+  return ROWS.filter(
     w =>
-      (f.diff.length === 0 || f.diff.includes(w.difficulty)) &&
-      (f.os === null || w.os === f.os) &&
-      terms.every(t => haystack(w).includes(t))
+      (diff.length === 0 || diff.includes(w.difficulty)) &&
+      (os === null || w.os === os) &&
+      terms.every(term => TEXT.get(w)!.includes(term))
   );
 }
 
 /**
- * Sorted copy of `rows`, which arrive in source order. Array.prototype.sort is
- * stable, so newest-retired-first is kept inside each difficulty. "retired" is
- * the source order itself: some dates are year-only and are never parsed.
+ * A sorted copy. Rows that are equal keep the order they came in, so a
+ * difficulty has its newest first. "retired" is the order of the data itself:
+ * some of its dates are only a year.
  */
-export function sortRows(rows: Machine[], sort: SortKey): Machine[] {
-  const out = [...rows];
-  if (sort === "difficulty")
-    return out.sort(
-      (a, b) => DIFFS.indexOf(a.difficulty) - DIFFS.indexOf(b.difficulty)
-    );
-  if (sort === "name") return out.sort((a, b) => a.name.localeCompare(b.name));
-  return out;
-}
-
-// ---------------------------------------------------------------------------
-// Copy
-
-/** Text with `backticked` fragments as <code>; an unbalanced string is printed as it is. */
-export function inlineCode(text: string): ReactNode {
-  const parts = text.split("`");
-  if (parts.length === 1 || parts.length % 2 === 0) return text;
-  return parts.map((part, i) =>
-    i % 2 === 0
-      ? part
-      : createElement(
-          "code",
-          {
-            key: i,
-            className:
-              "rounded bg-white/[0.06] px-1 font-mono text-[0.92em] text-slate-100",
-          },
-          part
-        )
-  );
+export function sortRows(rows: Machine[], sort: SortKey) {
+  const level = (w: Machine) => DIFFICULTIES.indexOf(w.difficulty);
+  const orders = {
+    difficulty: (a, b) => level(a) - level(b),
+    retired: () => 0,
+    name: (a, b) => a.name.localeCompare(b.name),
+  } satisfies Record<SortKey, (a: Machine, b: Machine) => number>;
+  return [...rows].sort(orders[sort]);
 }

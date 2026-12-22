@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const thefrizz: WalkthroughDoc = {
   slug: "thefrizz",
   name: "TheFrizz",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Medium",
   retired: "Aug 2025",
@@ -97,7 +96,7 @@ export const thefrizz: WalkthroughDoc = {
             "$ curl -s http://frizz.htb/Gibbon-LMS/version.php",
             "# Gibbon v25.0.00",
           ],
-          highlight: [4],
+          highlight: [5],
         },
         { kind: "callout", variant: "warn", title: "Pin the version before firing", text: "Gibbon-LMS `v25.0.00` is squarely inside the range affected by **CVE-2023-45878**. The version string is the pivot to the right exploit — confirm it from `version.php` / `CHANGEDB.php` rather than assuming, because the wrong CVE against a patched build wastes time." },
       ],

@@ -1,8 +1,7 @@
 import type { WalkthroughDoc } from "./types";
 
 // Dynamic imports so each box's full write-up (its heavy `sections` array) is a
-// separate chunk that only downloads when that walkthrough route is opened —
-// keeping the main and offensive-security bundles lean.
+// separate chunk that only downloads when that walkthrough route is opened.
 const WALKTHROUGH_LOADERS: Record<string, () => Promise<WalkthroughDoc>> = {
   // 2026
   orion: () => import("./orion").then((m) => m.orion),

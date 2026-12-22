@@ -1,21 +1,10 @@
-// What a full page load does for free and a client-side route change does not:
-// start at the top (or at the #section in the URL) and move focus to the new
-// page. Back and forward keep the browser's own scroll restoration.
-//
-// /offensive-security and /hackthebox also handle their own hashes (a CVE ID, a
-// machine) just after this runs, because those open a row first.
+// Scrolling to a #section: smoothly on a click, and exactly on arrival from
+// another page. The lists on /offensive-security and /hackthebox add their own
+// step for the #id of a row, which may have to be brought back or opened first.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 
-let move: "load" | "push" | "pop" = "load";
-
-if (typeof window !== "undefined") {
-  // wouter dispatches pushState and replaceState events when it navigates.
-  addEventListener("pushState", () => (move = "push"));
-  addEventListener("replaceState", () => (move = "push"));
-  addEventListener("popstate", () => (move = "pop"));
-  addEventListener("click", glideToSection);
-}
+if (typeof window !== "undefined") addEventListener("click", glideToSection);
 
 /**
  * A click on a link to a section of the same page scrolls there smoothly. This is
@@ -34,13 +23,13 @@ function glideToSection(event: MouseEvent) {
   );
 }
 
-function hashTarget(): HTMLElement | null {
+/** What follows the "#" in the address. */
+function hashId(): string {
   const id = window.location.hash.slice(1);
-  if (!id) return null;
   try {
-    return document.getElementById(decodeURIComponent(id));
+    return decodeURIComponent(id);
   } catch {
-    return document.getElementById(id);
+    return id;
   }
 }
 
@@ -49,31 +38,49 @@ function hashTarget(): HTMLElement | null {
  * section by a line or two. Anything further off is the visitor's own scrolling.
  */
 function straighten(target: HTMLElement) {
-  const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
-  const off = target.getBoundingClientRect().top - margin;
+  const { scrollMarginTop } = getComputedStyle(target);
+  const { scrollPaddingTop } = getComputedStyle(document.documentElement);
+  const off =
+    target.getBoundingClientRect().top -
+    (parseFloat(scrollMarginTop) || 0) -
+    (parseFloat(scrollPaddingTop) || 0);
   if (Math.abs(off) < 100) target.scrollIntoView();
 }
 
-/** Call from the component that renders the page for `path`, once it is loaded. */
-export function useArrival(path: string) {
-  const shown = useRef<string | null>(null);
+/** Call from the component that renders the page, once it is loaded. */
+export function useArrival() {
   useEffect(() => {
-    const first = shown.current === null;
-    if (shown.current === path) return;
-    shown.current = path;
-    const target = hashTarget();
-    if (first) {
-      if (!target) return;
-      // The browser has already scrolled a prerendered page to its #section.
-      // Only a page that was drawn just now still needs it.
-      if (window.scrollY === 0) target.scrollIntoView();
-      document.fonts.ready.then(() => straighten(target));
-      return;
-    }
-    if (move !== "pop") {
-      if (target) target.scrollIntoView();
-      else window.scrollTo(0, 0);
-    }
-    document.getElementById("main-content")?.focus({ preventScroll: true });
-  }, [path]);
+    const target = document.getElementById(hashId());
+    if (!target) return;
+    // The browser has already scrolled a prerendered page to its #section. Only a
+    // page that was drawn just now still needs it.
+    if (window.scrollY === 0) target.scrollIntoView();
+    document.fonts.ready.then(() => straighten(target));
+  }, []);
+}
+
+/** Calls `onHash` with the id the page was opened at, and with each later one. */
+export function useHash(onHash: (id: string) => void) {
+  const handle = useEffectEvent(() => onHash(hashId()));
+  useEffect(() => {
+    // Once the page has loaded, the browser goes to the id itself and takes the
+    // focus along. This has to come after that.
+    const onLoad = () =>
+      requestAnimationFrame(() => requestAnimationFrame(handle));
+    if (document.readyState === "complete") onLoad();
+    else addEventListener("load", onLoad);
+    addEventListener("hashchange", handle);
+    return () => {
+      removeEventListener("load", onLoad);
+      removeEventListener("hashchange", handle);
+    };
+  }, []);
+}
+
+/** Puts a row right under the bars at the top, and the focus on its first link. */
+export function arriveAt(row: HTMLElement) {
+  // Not smooth, even if a click on a #link led here.
+  row.scrollIntoView({ block: "start", behavior: "instant" });
+  row.querySelector("a")?.focus({ preventScroll: true });
+  document.fonts.ready.then(() => straighten(row));
 }

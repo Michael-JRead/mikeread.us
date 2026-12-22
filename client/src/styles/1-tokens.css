@@ -1,0 +1,172 @@
+/* ---------- 1 TOKENS ---------- */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* metric-matched stand-ins, measured on the site's own words: the page keeps its line breaks and height if the face is late */
+@font-face {
+  font-family: "Schibsted Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-weight: 400 599;
+  size-adjust: 104.3%;
+  ascent-override: 93.6%;
+  descent-override: 24.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Schibsted Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 600 900;
+  size-adjust: 103%;
+  ascent-override: 94.8%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* COLOUR. One job each, in pages and in pictures:
+    paper  the page                         white  a surface (a tile, a sheet, a row being pointed at)
+    ink    text; software and systems       red    something he found, and the one thing to press
+    sand   quiet structure                  stone  the ordinary case in a picture; never text
+    mute   secondary text on light          dim    secondary text on ink
+    signal red for small text on ink only (red itself is 3.6:1 there: fine for figures and blocks, not for small type) */
+  --paper: #f2ede4;
+  --sand: #e6dfd1;
+  --sand-d: #d3c9b6;
+  --white: #fff;
+  --ink: #17130f;
+  --mute: #5b5348;
+  --dim: #c9c1b4;
+  --stone: #8b8377;
+  --stone-d: #3b342d;
+  --red: #d4241c;
+  --red-deep: #a61912;
+  --signal: #ff5a4d;
+  /* severity and difficulty in a row's score square: how much red = how severe. The number is always printed on it. */
+  --r4: #d4241c;
+  --r3: #e4675e;
+  --r2: #efa9a1;
+  --r1: #f7d9d3;
+
+  /* SPACE. A 4 px base; only these steps are used inside components. */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+  --s9: 6rem;
+  --gut: clamp(1.25rem, 4.5vw, 4.5rem); /* page gutter */
+  --gap: 1.5rem; /* column gap of the 12-column grid */
+  --max: 91rem; /* page measure, gutters included */
+  --pad: clamp(4rem, 7.6vw, 7.5rem); /* band padding, home */
+  --pad-ref: clamp(3rem, 5.4vw, 5rem); /* band padding, reference pages */
+  --nav: 4.5rem; /* header height, on one line */
+  --top-h: var(--nav); /* the height it has: Header.tsx, when it is two lines */
+
+  /* LINES. Three weights, nothing else. */
+  --hair: 1px; /* between rows (sand-d) */
+  --rule: 2px; /* structure: starts a list, outlines a control (ink) */
+  --bar: 4px; /* emphasis: the current item, a highlighted line (red) */
+
+  /* TYPE. One family. Sizes are fluid between a 390 px phone and the 1456 px measure. */
+  --sans:
+    "Schibsted Grotesk", "Schibsted Fallback", system-ui, -apple-system,
+    "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono:
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-num: clamp(
+    7.5rem,
+    14.4vw,
+    13rem
+  ); /* the numeral        850  lh .727  -.05em  */
+  --fs-h1: clamp(
+    2.1rem,
+    10.9vw,
+    4.75rem
+  ); /* home claim, phone  750  lh .94   -.04em  */
+  --fs-page: clamp(
+    2.5rem,
+    5.4vw,
+    4.75rem
+  ); /* page title         750  lh .96   -.04em  */
+  --fs-h2: clamp(
+    1.75rem,
+    3.7vw,
+    3.375rem
+  ); /* section heading    750  lh 1.02  -.035em */
+  --fs-h3: clamp(
+    1.5rem,
+    2.5vw,
+    2.25rem
+  ); /* tile heading       750  lh 1.06  -.03em  */
+  --fs-h4: clamp(
+    1.25rem,
+    1.6vw,
+    1.4375rem
+  ); /* row title          750  lh 1.15  -.02em  */
+  --fs-lead: clamp(
+    1.125rem,
+    1.4vw,
+    1.3125rem
+  ); /* the one sentence   450  lh 1.45           */
+  --fs-body: 1.125rem; /* running text       450  lh 1.5            */
+  --fs-ui: 1.0625rem; /* controls, labels   600  lh 1.2            */
+  --fs-min: 1rem; /* smallest size      500  lh 1.4            */
+
+  /* MOTION. Five durations, three curves. */
+  --t-press: 90ms;
+  --t-state: 160ms;
+  --t-move: 260ms;
+  --t-show: 420ms;
+  --t-draw: 640ms;
+  --e-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --e-inout: cubic-bezier(0.6, 0, 0.2, 1);
+  --e-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+
+  /* ICONS. Two arrows only: → stays on the site, ↗ leaves it. Drawn once, 2 px stroke, square ends. */
+  --i-go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6h9M6 1.5 10.5 6 6 10.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --i-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 10 10 2M3.5 2H10v6.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --i-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M11 6H2M6 1.5 1.5 6 6 10.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --i-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4 6 8 10 4' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --i-find: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8.5 2.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM13 13l5 5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+}
+/* Claim beside the portrait: its three set lines always fit seven columns,
+   and on a short screen they leave room for the whole count */
+@media (min-width: 40rem) {
+  :root {
+    --fs-h1: clamp(2.45rem, min(6.3vw, 10.4svh), 5.8rem);
+  }
+}
+@media (max-width: 61.99rem) {
+  :root {
+    --nav: 3.75rem;
+  }
+}
+/* 400% zoom of a narrow window: the claim keeps growing with the zoom */
+@media (max-width: 19.99rem) {
+  :root {
+    --fs-h1: 2.1rem;
+  }
+}
+/* MORE CONTRAST, when the reader asks for it: secondary text becomes ink, hairlines become lines that pass 3:1 */
+@media (prefers-contrast: more) {
+  :root {
+    --mute: var(--ink);
+    --dim: #fff;
+    --sand-d: var(--stone);
+  }
+}

@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const lame: WalkthroughDoc = {
   slug: "lame",
   name: "Lame",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Easy",
   retired: "May 2017",

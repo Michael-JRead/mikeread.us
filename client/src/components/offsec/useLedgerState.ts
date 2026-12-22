@@ -1,260 +1,115 @@
-// Ledger state: one reducer shared by the summary band and the ledger section,
-// synced to the query string (replaceState, defaults omitted) and to the hash
-// (#published-cves, #CVE-YYYY-N, #methodology, #arsenal).
+// The ledger's state, shared by the lattice in the masthead and the list, and
+// kept in the address: ?sev= ?vendor= ?sort= ?q=, and #CVE-YYYY-N for a row.
 
-import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { useMemo, useReducer } from "react";
 import { flushSync } from "react-dom";
-import { FINDINGS, PRODUCTS } from "virtual:cve-ledger";
-import { cveIdsOf, summarize, vendorCounts } from "@/data/cve";
+import { FINDINGS } from "virtual:cve-ledger";
 import {
-  BANDS,
-  PUBLISHED,
-  SORT_KEYS,
+  listReducer,
+  newList,
+  toggled,
+  type ListAction,
+  type ListState,
+} from "@/components/dossier/listState";
+import { useQueryString } from "@/components/dossier/useQueryString";
+import { BANDS, cveIdsOf, type Band } from "@/data/cve";
+import { arriveAt, useHash } from "@/lib/arrival";
+import {
+  BY_BAND,
+  BY_PRODUCT,
+  NO_FILTERS,
+  SORTS,
   filterRows,
   hasFilters,
-  rowKey,
   sortRows,
-  type Band,
+  type LedgerFilters,
   type SortKey,
 } from "./ledger";
 
-export { useNavHeight } from "@/components/dossier/shared";
-
-export interface LedgerState {
-  sev: Band[];
-  vendorKey: string | null;
-  q: string;
+interface LedgerState extends ListState, LedgerFilters {
   sort: SortKey;
-  open: Set<string>;
-  showAllRows: boolean;
-  railOpen: boolean;
-  /** CVE ID that a deep link just landed on (drives the one-off highlight). */
-  arrival: string | null;
 }
 
-export type LedgerAction =
+type LedgerAction =
+  | ListAction
   | { type: "toggleSev"; band: Band }
   | { type: "setVendor"; key: string | null }
-  | { type: "toggleVendor"; key: string }
-  | { type: "setQ"; q: string }
   | { type: "setSort"; sort: SortKey }
-  | { type: "toggleRow"; key: string }
-  | { type: "setRowOpen"; key: string; open: boolean }
-  | { type: "showAll" }
-  | { type: "toggleRail" }
   | { type: "clearFilters" }
-  | { type: "arriveAtLedger" }
-  | { type: "arriveAtCve"; id: string; key: string }
-  | { type: "clearArrival" };
+  | { type: "arrive"; row: string };
 
-const DEFAULTS: LedgerState = {
-  sev: [],
-  vendorKey: null,
-  q: "",
-  sort: "severity",
-  open: new Set(),
-  showAllRows: false,
-  railOpen: false,
-  arrival: null,
-};
-
-// Static data: derived once per module load.
-export const SUMMARY = summarize(FINDINGS, PRODUCTS);
-export const RAIL = vendorCounts(FINDINGS, PRODUCTS);
-const PUBLISHED_IDS = new Set(PUBLISHED.flatMap(cveIdsOf));
+const DEFAULT_SORT: SortKey = "severity";
 
 function reducer(state: LedgerState, action: LedgerAction): LedgerState {
   switch (action.type) {
-    case "toggleSev": {
-      const sev = state.sev.includes(action.band)
-        ? state.sev.filter(b => b !== action.band)
-        : BANDS.filter(b => b === action.band || state.sev.includes(b));
-      return { ...state, sev };
-    }
+    case "toggleSev":
+      return { ...state, sev: toggled(BANDS, state.sev, action.band) };
     case "setVendor":
       return { ...state, vendorKey: action.key };
-    case "toggleVendor":
-      return {
-        ...state,
-        vendorKey: state.vendorKey === action.key ? null : action.key,
-      };
-    case "setQ":
-      return { ...state, q: action.q };
     case "setSort":
       return { ...state, sort: action.sort };
-    case "toggleRow": {
-      const open = new Set(state.open);
-      if (open.has(action.key)) open.delete(action.key);
-      else open.add(action.key);
-      return { ...state, open };
-    }
-    case "setRowOpen": {
-      if (state.open.has(action.key) === action.open) return state;
-      const open = new Set(state.open);
-      if (action.open) open.add(action.key);
-      else open.delete(action.key);
-      return { ...state, open };
-    }
-    case "showAll":
-      return { ...state, showAllRows: true };
-    case "toggleRail":
-      return { ...state, railOpen: !state.railOpen };
     case "clearFilters":
-      // Also restores the default sort, so the URL returns to /offensive-security.
-      return { ...state, sev: [], vendorKey: null, q: "", sort: "severity" };
-    case "arriveAtLedger":
+      return { ...state, ...NO_FILTERS };
+    case "arrive":
       return {
         ...state,
-        sev: [],
-        vendorKey: null,
-        q: "",
-        sort: "severity",
-        arrival: null,
-      };
-    case "arriveAtCve": {
-      const open = new Set(state.open);
-      open.add(action.key);
-      return {
-        ...state,
-        sev: [],
-        vendorKey: null,
-        q: "",
+        ...NO_FILTERS,
         showAllRows: true,
-        open,
-        arrival: action.id,
+        open: new Set(state.open).add(action.row),
+        arrival: action.row,
       };
-    }
-    case "clearArrival":
-      return state.arrival === null ? state : { ...state, arrival: null };
+    default:
+      return listReducer(state, action);
   }
 }
 
-/**
- * Initial state from the query string; unknown keys and values are ignored.
- * routes.tsx lists the keys read here.
- */
+/** The state an address asks for. What it does not know, it ignores. */
 function fromQuery(): LedgerState {
-  if (typeof window === "undefined") return DEFAULTS;
-  const p = new URLSearchParams(window.location.search);
-  const sevParam = (p.get("sev") ?? "").toLowerCase().split(",");
-  const sev = BANDS.filter(
-    b => SUMMARY.perBand[b].ids > 0 && sevParam.includes(b.toLowerCase())
-  );
-  const vendorParam = p.get("vendor");
-  const vendorKey = RAIL.some(c => c.vendor.key === vendorParam)
-    ? vendorParam
-    : null;
-  const sortParam = p.get("sort");
-  const sort =
-    SORT_KEYS.find(k => k !== "severity" && k === sortParam) ?? "severity";
-  const q = (p.get("q") ?? "").slice(0, 200);
-  return { ...DEFAULTS, open: new Set(), sev, vendorKey, sort, q };
+  const state = { ...newList(), ...NO_FILTERS, sort: DEFAULT_SORT };
+  if (typeof window === "undefined") return state;
+  const params = new URLSearchParams(location.search);
+  const bands = params.get("sev")?.toLowerCase().split(",") ?? [];
+  const product = params.get("vendor")?.toLowerCase();
+  const sort = params.get("sort");
+  return {
+    ...state,
+    sev: BY_BAND.map(b => b.key).filter(b => bands.includes(b.toLowerCase())),
+    vendorKey:
+      BY_PRODUCT.find(({ vendor }) => vendor.key === product)?.vendor.key ??
+      null,
+    q: params.get("q")?.slice(0, 200) ?? "",
+    sort: SORTS.find(([key]) => key === sort)?.[0] ?? DEFAULT_SORT,
+  };
 }
-
-function urlFor(
-  s: Pick<LedgerState, "sev" | "vendorKey" | "sort" | "q">
-): string {
-  const p = new URLSearchParams();
-  if (s.sev.length) p.set("sev", s.sev.map(b => b.toLowerCase()).join(","));
-  if (s.vendorKey) p.set("vendor", s.vendorKey);
-  if (s.sort !== "severity") p.set("sort", s.sort);
-  if (s.q.trim()) p.set("q", s.q.trim());
-  const qs = p.toString().replace(/%2C/g, ",");
-  return `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
-}
-
-const instant = "instant" as ScrollBehavior;
 
 export function useLedgerState() {
   const [state, dispatch] = useReducer(reducer, undefined, fromQuery);
-
   const { sev, vendorKey, q, sort } = state;
   const rows = useMemo(
-    () => sortRows(filterRows(PUBLISHED, { sev, vendorKey, q }), sort, RAIL),
+    () => sortRows(filterRows({ sev, vendorKey, q }), sort),
     [sev, vendorKey, q, sort]
   );
   const filtered = hasFilters(state);
 
-  // --- query string -------------------------------------------------------
-  const writtenQ = useRef(state.q);
-  useEffect(() => {
-    const write = () => {
-      const next = urlFor({ sev, vendorKey, sort, q });
-      const cur = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      if (next !== cur)
-        window.history.replaceState(window.history.state, "", next);
-    };
-    if (q !== writtenQ.current) {
-      const t = window.setTimeout(() => {
-        writtenQ.current = q;
-        write();
-      }, 250);
-      return () => window.clearTimeout(t);
-    }
-    write();
-  }, [sev, vendorKey, sort, q]);
+  useQueryString(
+    {
+      sev: sev.join(",").toLowerCase(),
+      vendor: vendorKey ?? "",
+      sort: sort === DEFAULT_SORT ? "" : sort,
+      q: q.trim(),
+    },
+    filtered
+  );
 
-  // --- arrivals -----------------------------------------------------------
-  /** Reset to the default ledger and scroll its section under the navbar. */
-  const arriveAtLedger = useCallback(() => {
-    flushSync(() => dispatch({ type: "arriveAtLedger" }));
-    document
-      .getElementById("published-cves")
-      ?.scrollIntoView({ block: "start", behavior: instant });
-  }, []);
+  // #CVE-YYYY-N clears every filter and opens the row that carries the ID.
+  useHash(id => {
+    const row = FINDINGS.find(d => cveIdsOf(d).includes(id));
+    if (!row) return;
+    flushSync(() => dispatch({ type: "arrive", row: row.ref }));
+    arriveAt(document.getElementById(id)!);
+  });
 
-  /** Clear filters, open the row carrying `id`, scroll its ID line into view and focus its link. */
-  const arriveAtCve = useCallback((id: string) => {
-    const d = PUBLISHED.find(r => cveIdsOf(r).includes(id));
-    if (!d) return false;
-    flushSync(() => dispatch({ type: "arriveAtCve", id, key: rowKey(d) }));
-    requestAnimationFrame(() => {
-      const line = document.getElementById(id);
-      if (!line) return;
-      line.scrollIntoView({ block: "start", behavior: instant });
-      line
-        .querySelector<HTMLAnchorElement>("a[href]")
-        ?.focus({ preventScroll: true });
-    });
-    return true;
-  }, []);
-
-  useEffect(() => {
-    const handle = () => {
-      let id = window.location.hash.slice(1);
-      try {
-        id = decodeURIComponent(id);
-      } catch {
-        /* keep the raw hash */
-      }
-      if (id === "published-cves") return arriveAtLedger();
-      if (/^CVE-\d{4}-\d+$/.test(id) && PUBLISHED_IDS.has(id)) {
-        arriveAtCve(id);
-        return;
-      }
-      if (id === "methodology" || id === "arsenal") {
-        document
-          .getElementById(id)
-          ?.scrollIntoView({ block: "start", behavior: instant });
-        return;
-      }
-    };
-    const raf = requestAnimationFrame(() => handle());
-    window.addEventListener("hashchange", handle);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("hashchange", handle);
-    };
-  }, [arriveAtLedger, arriveAtCve]);
-
-  return { state, dispatch, rows, filtered, arriveAtLedger };
+  return { state, dispatch, rows, filtered };
 }
 
 export type LedgerApi = ReturnType<typeof useLedgerState>;
-
-/** Move focus to the ledger heading (used when the control that had focus unmounts). */
-export function focusLedgerHeading() {
-  requestAnimationFrame(() =>
-    document.getElementById("ledger-heading")?.focus()
-  );
-}

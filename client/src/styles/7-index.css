@@ -1,0 +1,965 @@
+/* ---------- 7 INSIDE PAGES: masthead, the filterable index (ledger and Hack The Box), their sections ---------- */
+/* MASTHEAD. Every inside page opens with one block in the colour of the home block that leads to it:
+   ink for the ledger and Hack The Box (the count and the lattice, exactly as on home), white for credentials,
+   sand for case studies, paper for reading pages. */
+.mast > .wrap {
+  padding-block: var(--pad-ref);
+  row-gap: var(--s5);
+  align-items: start;
+}
+@media (min-width: 40rem) {
+  .mast > .wrap {
+    row-gap: var(--s6);
+  }
+}
+.mast > .wrap > * {
+  grid-column: 1/-1;
+}
+.mast .lead {
+  margin-top: var(--s5);
+}
+.mast .count + .lead {
+  margin-top: var(--s6);
+}
+.mast-back {
+  margin-bottom: var(--s5);
+}
+.mast-back .link {
+  max-width: 100%;
+}
+.mast-back .link {
+  padding-block: var(--s2);
+}
+@media (min-width: 62rem) {
+  .mast--split > .wrap > .mast-say {
+    grid-column: 1/7;
+  }
+  .mast--split > .wrap > .mast-pic {
+    grid-column: 8/13;
+    padding-top: var(--s2);
+  }
+  .mast--split .count {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: var(--s5);
+  }
+  .mast--split .count span {
+    margin: 0;
+  }
+  /* Five columns: clear of the names that hang left of the lattice */
+  .mast--split .lead {
+    max-width: min(
+      30rem,
+      calc((100% - 5 * var(--gap)) / 6 * 5 + 4 * var(--gap))
+    );
+  }
+}
+.sec-h {
+  display: grid;
+  gap: var(--s4) var(--gap);
+  margin-bottom: var(--s7);
+}
+.sec-h .lead {
+  max-width: 34rem;
+}
+@media (min-width: 62rem) {
+  .sec-h {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .sec-h > h2 {
+    grid-column: 1/7;
+  }
+  .sec-h > .lead {
+    grid-column: 8/13;
+    align-self: end;
+  }
+}
+
+/* INDEX. Tool bar, status line, rows, condensed tail, empty state. One component for both pages. */
+.idx {
+  padding-block: var(--s7) var(--pad-ref);
+}
+/* What sticks under the header: on a phone the search box alone (.idx-q), so the rows keep the screen; from 40rem the search
+   row (.idx-find); from 80rem the whole bar (.idx-tool). useStickyBar.ts marks whichever it is .stuck and measures it into --tool-h. */
+.idx-tool,
+.idx-find {
+  display: contents;
+}
+/* With html{scroll-padding-top:top-h + .5rem}: the bar lands exactly under the
+   header */
+.idx-sentinel {
+  scroll-margin-top: -0.5rem;
+}
+.idx-sev {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.idx-q {
+  position: sticky;
+  top: var(--top-h);
+  z-index: 10;
+  margin-inline: calc(var(--gut) * -1);
+  padding: var(--s2) var(--gut);
+  background: var(--paper);
+}
+.idx-picks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s2);
+}
+.idx-picks .pick:only-child {
+  grid-column: 1/-1;
+}
+.idx-q.stuck,
+.idx-find.stuck {
+  box-shadow: 0 var(--rule) 0 var(--ink);
+}
+@media (min-width: 40rem) {
+  .idx-find {
+    position: sticky;
+    top: var(--top-h);
+    z-index: 10;
+    display: flex;
+    gap: var(--s3);
+    margin-inline: calc(var(--gut) * -1);
+    padding: var(--s3) var(--gut);
+    background: var(--paper);
+  }
+  .idx-q {
+    position: static;
+    flex: 1 1 14rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .idx-picks {
+    display: contents;
+  }
+  .idx-find .pick {
+    flex: 0 1 15.5rem;
+    min-width: 9rem;
+  }
+  .idx-find .pick:has([data-filter-select]) {
+    flex-basis: 13.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  /* one row: severity, search, product, sort */
+  .idx-tool {
+    position: sticky;
+    top: var(--top-h);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    margin-inline: calc(var(--gut) * -1);
+    padding: var(--s3) var(--gut);
+    background: var(--paper);
+  }
+  .idx-tool.stuck {
+    box-shadow: 0 var(--rule) 0 var(--ink);
+  }
+  .idx-sev {
+    flex: none;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .idx-find {
+    position: static;
+    flex: 1;
+    gap: var(--s4);
+    margin: 0;
+    padding: 0;
+    background: none;
+    min-width: 0;
+  }
+}
+/* A phone on its side keeps its screen for the rows */
+@media (max-height: 37.5rem) {
+  .idx-tool,
+  .idx-find,
+  .idx-q {
+    position: static;
+  }
+}
+
+.idx-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s5);
+  padding-top: var(--s4);
+}
+.idx-status p {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.idx-ctx {
+  font-weight: 450 !important;
+  color: var(--mute);
+}
+.idx-ctx b {
+  font-weight: 750;
+  color: var(--ink);
+}
+.idx-status .link {
+  margin-left: auto;
+  padding-block: var(--s2);
+}
+
+.idx-rows {
+  list-style: none;
+  margin-top: var(--s4);
+  border-top: var(--rule) solid var(--ink);
+}
+.idx-row {
+  border-bottom: var(--hair) solid var(--sand-d);
+  scroll-margin-top: var(--tool-h, 5rem);
+}
+/* Nothing focused lands under the sticky bar */
+.idx-row :is(a, button),
+.idx :is(.idx-status, .idx-tail, .idx-foot, .idx-empty) :is(a, button) {
+  scroll-margin-top: var(--tool-h, 5rem);
+}
+.idx-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s2) var(--s4);
+  padding-block: var(--s4);
+}
+.idx-in > * {
+  grid-column: 1/-1;
+}
+@media (hover: hover) {
+  .idx-row:hover {
+    background: var(--white);
+  }
+}
+.idx-row.is-open {
+  background: var(--white);
+}
+
+.idx-ids {
+  display: grid;
+  gap: var(--s3);
+}
+.idx-id {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  scroll-margin-top: calc(var(--tool-h, 5rem) + var(--s3));
+}
+.idx-score {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  font: 750 1.3125rem/1 var(--sans);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+  background: var(--r1);
+  color: var(--ink);
+}
+[data-band="Critical"] > .idx-score {
+  background: var(--r4);
+  color: #fff;
+}
+[data-band="High"] > .idx-score {
+  background: var(--r3);
+}
+[data-band="Medium"] > .idx-score {
+  background: var(--r2);
+}
+.idx-score--word {
+  font-size: 1rem;
+  letter-spacing: 0;
+  background: none !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 0 0 var(--rule) var(--ink);
+}
+.idx-idt {
+  display: grid;
+  line-height: 1.5rem;
+}
+.idx-idt a {
+  display: inline-block;
+  min-height: 1.5rem;
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .idx-idt a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule);
+    text-underline-offset: 0.22em;
+  }
+}
+.idx-idt a:visited {
+  color: var(--stone-d);
+}
+.idx-idt small,
+.idx-prod small {
+  font-size: var(--fs-min);
+  font-weight: 500;
+  color: var(--mute);
+}
+.idx-ttl {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  max-width: 40rem;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.idx-sum {
+  font-size: var(--fs-body);
+  font-weight: 450;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+.idx-ttl code,
+.idx-detail code {
+  font: 500 0.88em var(--mono);
+  background: var(--sand);
+  padding: 0.08em 0.3em;
+}
+.idx-prod {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  align-items: baseline;
+  line-height: 1.3;
+}
+.idx-prod b {
+  font-size: var(--fs-ui);
+  font-weight: 650;
+}
+.idx-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.idx-name a {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .idx-name a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule);
+    text-underline-offset: 0.18em;
+  }
+}
+/* the expander labels itself ("2 records", "Chain"): no column header needed. On a phone it closes the row, on the product's line,
+   so the IDs and the name keep the full width above it */
+.idx-in > .idx-prod {
+  grid-column: 1;
+  align-self: center;
+}
+.idx-more {
+  grid-column: 2;
+  align-self: center;
+  margin-block: -0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: 600 var(--fs-min) / 1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--stone-d);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.idx-more::after {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  -webkit-mask: var(--i-down) center/contain no-repeat;
+  mask: var(--i-down) center/contain no-repeat;
+}
+.idx-more[aria-expanded="true"] {
+  color: var(--ink);
+  font-weight: 750;
+}
+.idx-more[aria-expanded="true"]::after {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  .idx-more:hover {
+    color: var(--ink);
+  }
+}
+.has-more .idx-ttl {
+  cursor: pointer;
+}
+/* where the expander would crowd the product (320 px, or a large default font) it takes its own line */
+@media (max-width: 24rem) {
+  .idx-in > .idx-prod {
+    grid-column: 1/-1;
+  }
+  .idx-in > .idx-more {
+    grid-column: 1/-1;
+    justify-self: start;
+    margin-block: -0.25rem;
+  }
+}
+
+/* The panel is hidden="until-found": the element itself carries no box (no padding, no display), so a closed row is exactly
+   its own height and a browser without until-found hides it with its own [hidden] rule. The inner <div> is the box. */
+.idx-detail > div {
+  padding-bottom: var(--s5);
+}
+.idx-detail h3 {
+  font-size: var(--fs-ui);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--s2);
+}
+.idx-recs {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+}
+.idx-recs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+}
+.idx-fine {
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  border-top: var(--hair) solid var(--sand-d);
+  font-size: var(--fs-min);
+  line-height: 1.5;
+  color: var(--mute);
+  max-width: 44rem;
+}
+.chain {
+  list-style: none;
+  counter-reset: c;
+  display: grid;
+  gap: var(--s2);
+  max-width: 44rem;
+}
+.chain li {
+  counter-increment: c;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.chain li::before {
+  content: counter(c);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.idx-detail .tags {
+  margin-top: var(--s4);
+}
+.idx-detail .btn {
+  margin-top: var(--s5);
+}
+
+@media (min-width: 62rem) {
+  .idx-in {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: start;
+    padding-block: 1.125rem;
+  }
+  .idx-in > .idx-ids,
+  .idx-in > .idx-name {
+    grid-column: 1/4;
+  }
+  /* Letters set wider by the reader: the ID uses the column gap, then wraps.
+     The least width keeps the line under it from starting with its dot. */
+  .idx-idt {
+    min-width: 9.25rem;
+  }
+  .idx-idt a {
+    justify-self: start;
+    margin-right: calc(var(--gap) * -1);
+    white-space: normal;
+  }
+  .idx-in > .idx-ttl {
+    grid-column: 4/10;
+    padding-top: 0.2rem;
+  }
+  .idx-in > .idx-prod {
+    grid-column: 10/12;
+    align-self: start;
+    display: grid;
+    gap: 0;
+    padding-top: 0.25rem;
+  }
+  .idx-in > .idx-more {
+    grid-column: 12;
+    justify-self: end;
+    align-self: start;
+    margin-block: 0;
+  }
+  .idx-name {
+    min-height: 3.25rem;
+    flex-wrap: wrap;
+  }
+  .idx-in > .idx-sum {
+    padding-top: 0.75rem;
+  }
+  .idx-name + .idx-ttl + .idx-prod {
+    padding-top: 0.75rem;
+  }
+  .idx-more {
+    min-height: 3.25rem;
+  }
+  .idx-detail {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  .idx-detail:not([hidden]) {
+    display: grid;
+  }
+  .idx-detail > div {
+    grid-column: 4/12;
+  }
+}
+@media (min-width: 62rem) and (max-width: 79.99rem) {
+  .idx-in > .idx-ttl {
+    grid-column: 4/9;
+  }
+  .idx-in > .idx-prod {
+    grid-column: 9/11;
+  }
+  .idx-in > .idx-more {
+    grid-column: 11/13;
+  }
+}
+
+/* product heading when the list is sorted by product */
+.idx-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s4);
+  padding: var(--s7) 0 var(--s3);
+  border-bottom: var(--rule) solid var(--ink);
+}
+.idx-group.first {
+  padding-top: var(--s5);
+}
+.idx-group h3 {
+  font-size: var(--fs-h4);
+}
+.idx-group span {
+  color: var(--mute);
+}
+.idx-group .n {
+  margin-left: auto;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* condensed tail: above the row limit the rest is a grid of IDs (their anchors still work) and one button */
+.idx-tail {
+  margin-top: var(--s6);
+}
+.idx-tail-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  padding-bottom: var(--s4);
+  border-bottom: var(--rule) solid var(--ink);
+}
+.idx-tail-h p {
+  font-weight: 650;
+}
+.idx-tail-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s3) var(--gap);
+  padding-top: var(--s4);
+}
+.idx-tail-g .idx-score {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.125rem;
+}
+.idx-tail-g .idx-name a {
+  font-size: var(--fs-ui);
+}
+.idx-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s4);
+  padding-block: var(--s8);
+  border-top: var(--rule) solid var(--ink);
+  margin-top: var(--s4);
+}
+.idx-empty p {
+  font-size: var(--fs-h3);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.idx-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s5);
+  padding-top: var(--s4);
+}
+.idx-foot p {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* toggletip: a short explanation opened by its own word */
+.tip {
+  display: inline-block;
+}
+.tip button {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.tip [role="tooltip"] {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--s1));
+  z-index: 5;
+  width: min(19rem, calc(100vw - 2 * var(--gut)));
+  padding: var(--s3) var(--s4);
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-min);
+  font-weight: 450;
+  line-height: 1.4;
+  visibility: hidden;
+}
+/* A bridge over the gap, so the pointer can travel onto the text */
+.tip [role="tooltip"]::before {
+  content: "";
+  position: absolute;
+  inset: -0.4rem 0 100%;
+}
+.tip.open [role="tooltip"],
+.tip button:focus-visible + [role="tooltip"] {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .tip:hover [role="tooltip"] {
+    visibility: visible;
+  }
+}
+/* Escape dismisses it however it was shown */
+.tip.shut [role="tooltip"] {
+  visibility: hidden !important;
+}
+
+/* TABS (method). Two big tabs, selected is ink; a panel of ruled steps. */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--rule);
+}
+.tab {
+  display: grid;
+  gap: var(--s1);
+  align-content: center;
+  min-height: 5.5rem;
+  padding: var(--s4) var(--s5);
+  text-align: left;
+  background: var(--sand);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.tab b {
+  font-size: var(--fs-h4);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.tab span {
+  font-size: var(--fs-min);
+  font-weight: 500;
+}
+.tab[aria-selected="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+@media (hover: hover) {
+  .tab:not([aria-selected="true"]):hover {
+    background: var(--sand-d);
+  }
+}
+.panel {
+  padding-top: var(--s6);
+}
+/* The track's name: a heading for screen readers; printed and shown when the
+   tabs are not (no script, paper) */
+.panel-h {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.panel > p {
+  font-weight: 650;
+}
+.steps-l {
+  list-style: none;
+  counter-reset: s;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--s6) var(--gap);
+  margin-top: var(--s5);
+}
+.steps-l li {
+  counter-increment: s;
+  padding-top: var(--s4);
+  border-top: var(--rule) solid var(--ink);
+}
+.steps-l li:last-child {
+  border-top: var(--bar) solid var(--red);
+  padding-top: calc(var(--s4) - 2px);
+}
+.steps-l li::before {
+  content: counter(s);
+  display: block;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--s2);
+}
+.steps-l h4 {
+  font-size: var(--fs-h4);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.steps-l p {
+  margin-top: var(--s2);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+
+/* CARDS (arsenal, see-also). The same block as a home tile; a card may hold text and its own links. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+@media (max-width: 39.99rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.card {
+  --tile-pad: clamp(1.5rem, 2.4vw, 2.25rem);
+  position: relative;
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--tile-pad);
+  background: var(--white);
+  overflow: hidden;
+}
+.card.on-dark {
+  background: var(--ink);
+}
+.card.on-sand {
+  background: var(--sand);
+}
+.card h3 {
+  margin-top: var(--s2);
+}
+.card h3 a {
+  text-decoration: none;
+}
+/* The whole card opens its heading's link */
+.card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.card > p {
+  margin-top: var(--s4);
+  max-width: 36rem;
+  overflow-wrap: anywhere;
+}
+.card .link {
+  position: relative;
+  margin-top: var(--s3);
+  align-self: flex-start;
+}
+.card .arr {
+  position: absolute;
+  top: calc(var(--tile-pad) - 0.1rem);
+  right: calc(var(--tile-pad) - 0.15rem);
+  width: 1.75rem;
+  height: 1.75rem;
+  pointer-events: none;
+}
+/* Without :has() the link keeps its own ring */
+@supports selector(:has(a)) {
+  .card:focus-within:has(h3 a:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .card h3 a:focus-visible {
+    outline: 0;
+  }
+}
+a.card {
+  text-decoration: none;
+}
+/* The ring of a dark card stands outside it, on the paper */
+a.card:focus-visible {
+  outline-color: var(--ink);
+}
+.card .tile-pic {
+  padding-top: var(--s6);
+}
+.card .steps {
+  margin: auto calc(var(--tile-pad) * -1) calc(var(--tile-pad) * -1);
+}
+.card .file {
+  margin-right: calc(var(--tile-pad) * -1);
+  padding-bottom: 0;
+}
+.card .file b {
+  margin-left: calc(var(--tile-pad) * -1);
+  padding-left: calc(var(--tile-pad) + var(--s4));
+}
+@media (hover: hover) {
+  a.card:hover .arr,
+  .card:has(h3 a:hover) .arr {
+    translate: 0.3rem 0;
+  }
+  .card:has(h3 a[target]:hover) .arr {
+    translate: 0.22rem -0.22rem;
+  }
+  a.card:hover .steps b:nth-child(3) {
+    translate: 0 -0.5rem;
+  }
+}
+@media (min-width: 62rem) {
+  .card--7 {
+    grid-column: 1/8;
+  }
+  .card--5 {
+    grid-column: 8/13;
+  }
+}
+.kit {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--s5) var(--gap);
+  margin-top: var(--s5);
+}
+.kit > li {
+  padding-top: var(--s3);
+  border-top: var(--rule) solid var(--stone);
+}
+.kit h4 {
+  font-size: var(--fs-ui);
+  letter-spacing: 0;
+  margin-bottom: var(--s2);
+}
+.kit ul {
+  list-style: none;
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+/* FIGURES (Hack The Box profile): ruled columns, label over value */
+.figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--s5) var(--gap);
+}
+.figs div {
+  padding-top: var(--s3);
+  border-top: var(--rule) solid var(--ink);
+}
+.figs dt {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.figs dd {
+  margin-top: var(--s1);
+  font-size: var(--fs-h3);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.figs-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s5);
+  margin-top: var(--s5);
+}
+/* CATEGORIES: every category; the bar is solved out of total, and both numbers are printed beside the name */
+.cats {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s5) var(--gap);
+}
+.cats p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 600;
+}
+.cats p span {
+  font-weight: 750;
+  font-variant-numeric: lining-nums;
+}
+.cats i {
+  display: block;
+  height: 0.5rem;
+  margin-top: var(--s2);
+  background: var(--sand);
+}
+.cats i b {
+  display: block;
+  height: 100%;
+  background: var(--red);
+}

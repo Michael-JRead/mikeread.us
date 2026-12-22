@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const flight: WalkthroughDoc = {
   slug: "flight",
   name: "Flight",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Hard",
   retired: "May 2023",

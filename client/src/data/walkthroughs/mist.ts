@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const mist: WalkthroughDoc = {
   slug: "mist",
   name: "Mist",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Insane",
   retired: "Oct 2024",

@@ -6,23 +6,17 @@
     <!-- The build replaces the next line with each page's own title, description,
          canonical URL, share tags and security policy: scripts/postbuild-pages.mjs. -->
     <title>Michael Read</title>
-    <meta name="theme-color" content="#0b1020" />
+    <meta name="theme-color" content="#f2ede4" />
+    <meta name="color-scheme" content="only light" />
     <link
       rel="preload"
-      href="/fonts/geist-latin.woff2"
+      href="/fonts/schibsted-grotesk.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <link
-      rel="preload"
-      href="/fonts/geist-mono-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link
@@ -34,7 +28,7 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="app_root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

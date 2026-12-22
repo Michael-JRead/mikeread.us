@@ -1,0 +1,545 @@
+/* ---------- 9 ARTICLE: write-ups and posts ---------- */
+/* Paper masthead, white reading sheet. Contents on the left, the text on the page axis' left neighbour: a 46rem measure. */
+.art-mast h1 {
+  font-size: clamp(3rem, 9vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  margin-left: -0.04em;
+  overflow-wrap: anywhere;
+}
+.art-mast h1.art-h1--post {
+  font-size: var(--fs-page);
+  font-weight: 750;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  max-width: 18em;
+}
+.art-mast .lead {
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+}
+.art-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--s4) var(--gap);
+  max-width: 44rem;
+  margin-top: var(--s3);
+}
+.art-facts div {
+  padding-top: var(--s3);
+  border-top: var(--rule) solid var(--ink);
+}
+.art-facts dt {
+  font-size: var(--fs-min);
+  font-weight: 500;
+  color: var(--mute);
+}
+.art-facts dd {
+  margin-top: var(--s1);
+  font-size: var(--fs-h4);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.art {
+  padding-block: var(--s8) var(--pad-ref);
+}
+.art > .wrap {
+  display: grid;
+  gap: var(--s6);
+}
+/* A post has no contents list; its text stands in the same column as a
+   write-up's */
+@media (min-width: 62rem) {
+  .art > .wrap {
+    grid-template-columns: 15rem minmax(0, 46rem);
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+  }
+  .art--post .prose {
+    grid-column: 2;
+  }
+}
+
+/* contents: a list that follows the reader. A red square marks the section in view. A collapsible block on phones. */
+.toc {
+  font-size: var(--fs-min);
+  line-height: 1.35;
+}
+.toc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding-block: var(--s2);
+  font-size: var(--fs-ui);
+  font-weight: 750;
+  border-top: var(--rule) solid var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+.toc summary::after {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  -webkit-mask: var(--i-down) center/contain no-repeat;
+  mask: var(--i-down) center/contain no-repeat;
+}
+.toc[open] summary::after {
+  rotate: 180deg;
+}
+.toc ol {
+  list-style: none;
+  padding-bottom: var(--s4);
+}
+.toc a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  padding: 0.4rem 0 0.4rem var(--s4);
+  text-decoration: none;
+  color: var(--mute);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.toc a[aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.toc a[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--red);
+}
+@media (hover: hover) {
+  .toc a:hover {
+    color: var(--ink);
+  }
+}
+/* Inside the list's own scroll box, so the ring is never clipped */
+.toc :is(a, summary):focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 62rem) {
+  .toc {
+    position: sticky;
+    top: calc(var(--top-h) + var(--s5));
+    align-self: start;
+    max-height: calc(100vh - var(--top-h) - var(--s7));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  /* The list is here whatever the <details> says, so it does not wait for the script. */
+  .toc::details-content {
+    content-visibility: visible;
+  }
+  .toc summary {
+    cursor: default;
+    pointer-events: none;
+  }
+  .toc summary::after {
+    content: none;
+  }
+}
+
+/* prose */
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.62;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (min-width: 40rem) {
+  .prose {
+    font-size: 1.1875rem;
+  }
+}
+.prose > * + *,
+.prose section > * + * {
+  margin-top: 1.15em;
+}
+.prose section + section,
+.prose > * + h2 {
+  margin-top: clamp(3.5rem, 6vw, 5rem);
+}
+.prose h2 {
+  padding-top: var(--s4);
+  border-top: var(--rule) solid var(--ink);
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  line-height: 1.05;
+  scroll-margin-top: var(--s4);
+}
+.prose section {
+  scroll-margin-top: var(--s4);
+}
+/* A word stays with the arrow after it, unless the two are wider than a small phone. */
+@media (max-width: 21.99rem) {
+  :is(.prose, .toc) .nb {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+.prose h2 .num {
+  display: block;
+  margin-bottom: var(--s2);
+  font-size: var(--fs-ui);
+  font-weight: 750;
+  letter-spacing: 0;
+  color: var(--red);
+}
+.prose h3 {
+  margin-top: 2em;
+  font-size: var(--fs-h4);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.prose h4,
+.prose h3.h4 {
+  margin-top: 1.8em;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .prose a:hover {
+    text-decoration-thickness: var(--rule);
+  }
+}
+.prose a:visited {
+  text-decoration-color: var(--stone);
+}
+.prose strong {
+  font-weight: 700;
+}
+.prose em {
+  font-style: italic;
+}
+.prose :not(pre) > code {
+  font: 500 0.86em var(--mono);
+  background: var(--sand);
+  padding: 0.1em 0.32em;
+  overflow-wrap: anywhere;
+}
+.prose ul,
+.prose ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45em;
+}
+.prose ul > li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.62em;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--ink);
+}
+.prose ol {
+  counter-reset: o;
+}
+.prose ol > li {
+  counter-increment: o;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+}
+.prose ol > li::before {
+  content: counter(o);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.prose li :is(ol, ul),
+.prose li p + p {
+  margin-top: 0.45em;
+}
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+.prose .tags {
+  display: flex;
+  gap: var(--s2);
+}
+.prose .tags li {
+  padding: 0.2rem 0.6rem;
+}
+.prose .tags li::before {
+  content: none;
+}
+.art-epi {
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  font-weight: 500;
+}
+.art-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s6);
+  margin-top: var(--s8) !important;
+  padding-top: var(--s4);
+  border-top: var(--rule) solid var(--ink);
+}
+/* what a Markdown post can also produce (MarkdownArticle.tsx with GFM): quotation, rule, struck text, task list, footnotes */
+.prose blockquote {
+  margin-inline: 0;
+  padding: var(--s1) 0 var(--s1) var(--s5);
+  box-shadow: inset var(--bar) 0 0 var(--ink);
+  font-weight: 500;
+}
+.prose blockquote > * + * {
+  margin-top: 0.8em;
+}
+.prose hr {
+  height: var(--rule);
+  margin-block: clamp(2.5rem, 5vw, 4rem);
+  border: 0;
+  background: var(--ink);
+}
+.prose del {
+  text-decoration-thickness: var(--rule);
+  color: var(--mute);
+}
+.prose sup {
+  font-size: 1rem;
+  line-height: 0;
+  font-weight: 750;
+}
+.prose sup a {
+  padding: 0.3em 0.2em;
+  text-decoration: none;
+  color: var(--red-deep);
+}
+.prose ul > .task-list-item {
+  padding-left: 2rem;
+}
+.prose ul > .task-list-item::before {
+  content: none;
+}
+.prose .task-list-item input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  left: 0;
+  top: 0.26em;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 var(--rule) var(--ink);
+  background: var(--white);
+  opacity: 1;
+}
+/* In a numbered list the number stands at the left, so the box goes into the text. */
+.prose ol > .task-list-item input {
+  position: relative;
+  left: auto;
+  margin-right: 0.5rem;
+}
+.prose .task-list-item input:checked {
+  background: var(--ink);
+}
+.prose section[data-footnotes] {
+  padding-top: var(--s4);
+  border-top: var(--rule) solid var(--ink);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+.prose section[data-footnotes] li:target {
+  background: var(--r1);
+}
+.prose a[data-footnote-backref] {
+  display: inline-block;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 750;
+}
+.art-mast .tags {
+  margin-top: var(--s2);
+}
+
+/* code: an ink block with a caption bar. Prompts are marked and left out of what Copy copies. Long lines scroll inside the block. */
+.art-code {
+  margin-inline: calc(var(--gut) * -1);
+  color: var(--paper);
+}
+.art-code figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 2.75rem;
+  padding-left: var(--gut);
+  border-bottom: var(--hair) solid var(--stone-d);
+  font: 500 0.875rem/1 var(--mono);
+  color: var(--dim);
+}
+/* A long file name gives way to the button. */
+.art-code figcaption span {
+  overflow-wrap: anywhere;
+}
+.art-copy {
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  padding: 0 var(--s4);
+  background: none;
+  border: 0;
+  border-left: var(--hair) solid var(--stone-d);
+  font: 600 0.9375rem/1 var(--sans);
+  color: #fff;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .art-copy:hover {
+    background: #fff;
+    color: var(--ink);
+  }
+}
+.art-copy.done {
+  background: var(--paper);
+  color: var(--ink);
+}
+.art-code pre {
+  margin: 0;
+  padding: var(--s4) 0;
+  overflow-x: auto;
+  font: 450 0.9375rem/1.65 var(--mono);
+  tab-size: 2;
+}
+.art-code pre:focus-visible {
+  outline-offset: -3px;
+}
+.art-code code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+.art-code .l {
+  display: block;
+  padding-inline: var(--gut);
+  white-space: pre;
+}
+.art-code .c {
+  color: #a89f92;
+}
+.art-code .hl {
+  background: #3a2420;
+  box-shadow: inset var(--bar) 0 0 var(--signal);
+}
+.art-code .ps {
+  color: var(--signal);
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 40rem) {
+  .art-code {
+    margin-inline: 0;
+  }
+  .art-code figcaption {
+    padding-left: var(--s5);
+  }
+  .art-code .l {
+    padding-inline: var(--s5);
+  }
+}
+@media (min-width: 80rem) {
+  .art-code {
+    margin-right: -6rem;
+  }
+}
+
+.prose :is(li, blockquote) .art-code {
+  margin: 0.8em 0;
+}
+
+/* callouts: one shape, four weights */
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s1);
+  padding: var(--s4) var(--s5);
+  background: var(--paper);
+  box-shadow: inset var(--bar) 0 0 var(--ink);
+}
+.note-k {
+  font-size: var(--fs-min);
+  font-weight: 750;
+}
+.note-t {
+  font-weight: 750;
+}
+.note p {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+.note[data-v="tip"] {
+  box-shadow: inset var(--bar) 0 0 var(--stone);
+}
+.note[data-v="warn"] {
+  background: var(--sand);
+  box-shadow: inset var(--bar) 0 0 var(--red-deep);
+}
+.note[data-v="warn"] .note-k {
+  color: var(--red-deep);
+}
+.note[data-v="key"] {
+  background: var(--r1);
+  box-shadow: inset var(--bar) 0 0 var(--red);
+}
+
+/* tables scroll in their own box */
+.tbl {
+  overflow-x: auto;
+  border-top: var(--rule) solid var(--ink);
+}
+.tbl table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+}
+.tbl th,
+.tbl td {
+  padding: var(--s3) var(--s4) var(--s3) 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--hair) solid var(--sand-d);
+}
+.tbl th {
+  font-weight: 750;
+  white-space: nowrap;
+  border-bottom: var(--rule) solid var(--ink);
+}
+.pn-next {
+  text-align: left;
+}
+.cards:has(.pn-next:only-child) .pn-next {
+  grid-column: 8/13;
+}
+@media (max-width: 61.99rem) {
+  .cards:has(.pn-next:only-child) .pn-next {
+    grid-column: 1/-1;
+  }
+}

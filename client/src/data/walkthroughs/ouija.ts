@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const ouija: WalkthroughDoc = {
   slug: "ouija",
   name: "Ouija",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Insane",
   retired: "May 2024",
@@ -168,7 +167,7 @@ export const ouija: WalkthroughDoc = {
             "  return identity;",
             "}",
           ],
-          highlight: [6, 8],
+          highlight: [5, 7],
         },
         { kind: "p", text: "`init.sh` fills in the other half of the picture — it POSTs a bootstrap identity to the API so the service comes up in a known state. That request contains a *valid* `(identity, ihash)` pair for an identity of `bot1:bot`, which is exactly the kind of oracle we need." },
         {
@@ -277,7 +276,7 @@ export const ouija: WalkthroughDoc = {
             "...",
             "<user>:x:1000:1000::/home/<user>:/bin/bash",
           ],
-          highlight: [7, 9],
+          highlight: [6, 8],
         },
         {
           kind: "code",
@@ -292,7 +291,7 @@ export const ouija: WalkthroughDoc = {
             "$ head -1 id_rsa",
             "-----BEGIN OPENSSH PRIVATE KEY-----",
           ],
-          highlight: [7, 8],
+          highlight: [7],
         },
         { kind: "callout", variant: "key", title: "Loot", text: "The foothold user's OpenSSH private key from `/home/<user>/.ssh/id_rsa`. The API service account cannot become root on its own, but reading another user's key is more than enough to cross into an interactive session." },
       ],

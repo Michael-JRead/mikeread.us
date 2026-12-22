@@ -6,7 +6,8 @@ import App from "./App";
 import { renderedTitle } from "./lib/titles";
 import { pageFor } from "./routes";
 
-export { ORIGIN, PAGES, REDIRECTS, addressOf } from "./lib/head";
+export { ORIGIN, PAGES, REDIRECTS } from "./lib/head";
+export { addressOf } from "./lib/nav";
 export { POSTS } from "./content/blog";
 export { EXPERIENCES, SITE_META } from "./data/siteContent";
 
@@ -18,6 +19,6 @@ export async function render(
   path: string
 ): Promise<{ html: string; title: string }> {
   await pageFor(path).ready;
-  const html = renderToString(<App ssrPath={path} />);
+  const html = renderToString(<App path={path} />);
   return { html, title: renderedTitle };
 }

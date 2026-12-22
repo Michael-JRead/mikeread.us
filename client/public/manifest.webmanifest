@@ -4,8 +4,8 @@
   "description": "Michael Read, Senior Security Engineer.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070c18",
-  "theme_color": "#070c18",
+  "background_color": "#f2ede4",
+  "theme_color": "#f2ede4",
   "icons": [
     {
       "src": "/icon-192.png",

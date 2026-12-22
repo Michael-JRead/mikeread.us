@@ -13,38 +13,33 @@ declare module "virtual:cve-ledger" {
   export const PRODUCTS: VendorInfo[];
 }
 
+/**
+ * The ledger as a picture, for the home page and the ledger's masthead, and the
+ * CVE from @/data/featured with its score.
+ */
+declare module "virtual:record" {
+  import type { ExampleCve } from "@/data/featured";
+  import type { LatticeModel } from "@/data/lattice";
+  export const RECORD: LatticeModel;
+  export const EXAMPLE: ExampleCve;
+}
+
 /** The last synced Hack The Box figures, for /hackthebox. */
 declare module "virtual:htb-snapshot" {
   import type { HtbSnapshot } from "@/lib/htb";
   export const SNAPSHOT: HtbSnapshot;
 }
 
-/** Single numbers and words. Cheap enough for any page. */
+/** Single numbers. Cheap enough for any page. */
 declare module "virtual:site-facts" {
-  import type { Band } from "@/data/cve";
   export const cveIdCount: number;
   export const productCount: number;
-  export const cveIdsPerBand: Record<Band, number>;
   export const certificationCount: number;
   export const writeUpCount: number;
-  /** Hack The Box rank from the last synced snapshot. */
-  export const htbRank: string;
 }
 
 /** Products in the CVE ledger, most CVE IDs first. */
 declare module "virtual:site-facts/products" {
   import type { ProductFact } from "@/data/facts";
   export const products: ProductFact[];
-}
-
-/** One compact record per CVE ID, in data order. */
-declare module "virtual:site-facts/cves" {
-  import type { CveFact } from "@/data/facts";
-  export const cves: CveFact[];
-}
-
-/** The hand-picked CVEs from @/data/featured, resolved to their records. */
-declare module "virtual:site-facts/featured" {
-  import type { CveFact } from "@/data/facts";
-  export const featured: CveFact[];
 }

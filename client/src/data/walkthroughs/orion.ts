@@ -3,11 +3,10 @@ import type { WalkthroughDoc } from "./types";
 export const orion: WalkthroughDoc = {
   slug: "orion",
   name: "Orion",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Easy",
   retired: "Jul 2026",
-  ip: "10.10.11.x",
+  ip: "10.129.106.206",
   tags: [
     "CraftCMS",
     "CVE-2025-32432",
@@ -129,7 +128,7 @@ export const orion: WalkthroughDoc = {
             "$ id",
             "uid=33(www-data) gid=33(www-data) groups=33(www-data)",
           ],
-          highlight: [12],
+          highlight: [13],
         },
         { kind: "p", text: "The shell lands as `www-data` on the CraftCMS host. It is a raw, dumb pipe out of the box — the first thing to do is upgrade it before touching anything else." },
         {
@@ -166,7 +165,7 @@ export const orion: WalkthroughDoc = {
             "CRAFT_DB_PASSWORD=SuperSecureCraft123Pass!",
             "CRAFT_DB_DATABASE=orion",
           ],
-          highlight: [9, 10, 11],
+          highlight: [8, 9, 10],
         },
         { kind: "callout", variant: "key", title: "Recovered", text: "MySQL credentials `root : SuperSecureCraft123Pass!` against database `orion` on `127.0.0.1`. The `root` here is the *database* superuser only — it does not grant OS root, but it does grant read/write to every Craft table." },
       ],

@@ -6,7 +6,7 @@ This document is the maintenance guide for future updates so you can quickly cha
 
 ## Stack and layout
 
-- Frontend: React + Vite + Tailwind CSS
+- Frontend: React + Vite, plain CSS
 - Package manager: `pnpm` via Corepack
 - Source app root: `client/`
 - Static Pages output: `dist/public`
@@ -15,12 +15,12 @@ Important paths:
 
 - App HTML template: `client/index.html`
 - Main content data: `client/src/data/siteContent.ts`
-- CVE ledger: `client/src/data/offsec.ts` (`client/src/data/featured.ts` lists the
-  ones the home page may feature)
+- CVE ledger: `client/src/data/offsec.ts` (`client/src/data/featured.ts` names the
+  one the home page explains)
 - Routes: `client/src/routes.tsx`
 - Page titles: `client/src/lib/titles.ts`; descriptions, structured data and the
   list of prerendered pages: `client/src/lib/head.ts`
-- Global styles: `client/src/index.css`
+- Styles: `client/src/styles/`, ten files in the order of `index.css` there
 - Required public assets: `client/public/assets/`
 - Pages workflow: `.github/workflows/deploy-pages.yml`
 
@@ -67,8 +67,13 @@ Numbers such as the CVE count are never typed: pages import them from
 `scripts/vite-site-data.ts` works out from the data files. On the home page, put
 each one inside an element with a `data-fact` attribute so the build can check it.
 
-To add a page: a component in `client/src/pages/` with one `<h1>` that calls
-`useDocumentTitle`, then an entry in `routes.tsx` and one in `lib/head.ts`.
+To add a page: a component in `client/src/pages/` that wraps its sections in
+`<Page>`, has one `<h1>` and calls `useDocumentTitle`, then an entry in `routes.tsx`
+and one in `lib/head.ts`.
+
+Every link to another page is a plain `<a href>` that ends in a slash, and loads that
+page's own HTML. In Chromium the two pages fade into each other
+(`client/src/lib/transition.ts` and the end of `styles/10-modes.css`).
 
 The Hack The Box figures come from `client/public/assets/htb-stats.json`. A workflow
 updates that file daily and deploys the site, so the build prints them into the
@@ -114,16 +119,12 @@ Edit:
 
 This file controls:
 
-- Name, role, summary
+- Name, role and the availability line
 - Social links
-- Experience, education, certifications, projects
+- The header's items
+- Experience, education, certifications
 
 The documents on `/case-studies` are in `client/src/data/caseStudies.ts`.
-
-When the job changes, add it at the top of `EXPERIENCES`: the site's title line, page
-titles and structured data follow. Three things are written by hand: the "Previously"
-part of the home description in `client/src/lib/head.ts`, the description in
-`client/public/manifest.webmanifest`, and the share image.
 
 ### Add a CVE
 
@@ -135,7 +136,6 @@ Add a row to `DISCLOSURES` in `client/src/data/offsec.ts`:
   short: "What goes wrong and what it allows",
   vendor: "Apache Kafka",
   cwe: "CWE-400",
-  type: "Uncontrolled resource consumption",
   severity: "Moderate",
   ref: "CVE-YYYY-NNNNN",
   cveScores: { "CVE-YYYY-NNNNN": { score: 6.5, version: "3.1" } },
@@ -149,64 +149,92 @@ Add a row to `DISCLOSURES` in `client/src/data/offsec.ts`:
 - `ref`, `cveScores` and `links` must use the same ID. The build checks it.
 - `short` is the text the ledger shows; without it, `title` is shown.
 - `vendor` must match exactly one entry of `VENDORS` in the same file. For a new
-  product, add an entry there. A logo in `client/src/components/VendorLogos.tsx` is
-  optional: without one the product gets a monogram, which `mono` sets.
+  product, add an entry there. Keep its `name` to about 18 characters: a product with
+  enough CVE IDs gets a row in the picture, where the name has room for no more.
 - `cveScores` holds the score in the CVE record itself. If the record has only a word
   rating, leave `cveScores` out and put the word in `severity`; if CISA added the
   score, add `source: "cisa"` and the project's own word as `vendorRating`.
 
-Every count and list of products on the site, and in its descriptions, updates
-itself.
+Every count, list of products and picture made of squares on the site updates itself,
+and so do the page descriptions. That goes for everything below too.
 
-### Section-level UI
+### Add a Hack The Box write-up
 
-Edit components under:
+Only for a retired machine. Three edits in `client/src/data/walkthroughs/`:
 
-- `client/src/components/`
+1. `my-machine.ts`: the write-up, a `WalkthroughDoc` (see `types.ts`). The file is
+   named after its address, `/hackthebox/walkthroughs/my-machine/`.
+2. `loaders.ts`: one line that imports it.
+3. `summaries.ts`: its entry for the list, at its place by retirement date, newest
+   first. `name`, `os` and `difficulty` must be the same as in the write-up. The build
+   checks it.
 
-High-impact files:
+A section's `id` is its #address, so keep it once the write-up is published.
 
-- `HeroSection.tsx`
-- `ExperienceSection.tsx`
-- `PortfolioSection.tsx`
-- `CertificationsSection.tsx`
-- `ContactSection.tsx`
+### Add a job, a certification or a degree
 
-### Global colors and theme
+All three are lists in `client/src/data/siteContent.ts`.
 
-Edit:
+- **Job:** at the top of `EXPERIENCES`, with only its title, employer, years and place.
+  The first entry is the current job: page titles, the home page and the structured
+  data follow it. A long employer name can have a `short` one for the career line.
+  Written by hand, so check them too: "Previously ..." in `client/src/lib/head.ts`, the
+  sentence under the headline in `client/src/components/home/Hero.tsx`, the description
+  in `client/public/manifest.webmanifest`, and the share image.
+- **Certification:** in `CERTIFICATIONS`, beside the others from the same issuer. The
+  home page shows four of them, named at the top of
+  `client/src/components/home/Career.tsx`.
+- **Degree:** in `EDUCATION`. While its `period` says "Expected", it is on
+  `/credentials` but not in the descriptions and structured data.
 
-- `client/src/index.css`
+### Add a blog post
 
-Current design direction:
+Copy `client/src/content/blog/drafts/_template.md` to `client/src/content/blog/`, named
+after its address (`my-first-post.md`), and write. The template says what works in it.
+The list, sitemap and RSS feed follow, and the first post brings the Blog link into the
+header. Files in `drafts/` are not published, but this repository is public.
 
-- Dark premium background
-- Red-accent theme
-- Glass-card style
+### The parts of a page
+
+- `client/src/components/Page.tsx`: what every page has around its own sections (skip
+  link, header, closing band, footer)
+- `client/src/components/home/`: the home page, one file per section
+- `client/src/components/Lattice.tsx`: the picture with one square per CVE ID or
+  write-up
+
+### Colors, type and spacing
+
+All of them are custom properties at the top of `client/src/styles/1-tokens.css`, each
+with its one job in a comment.
 
 ## Required assets
 
 Build will fail if these are missing (checked at the start of `build:pages`), all
 in `client/public/assets/`:
 
-- `profile-photo.webp`, `portrait-480.webp`, `portrait-720.webp`
-- `og-preview-v5.jpg`
+- `portrait-520`, `portrait-760` and `portrait-1000`, each as `.avif` and `.webp`
+- `profile-photo.webp`, which the structured data points to
+- `og-card-v6.png`
 - `htb-stats.json`
 
 Validation script:
 
 - `scripts/validate-required-assets.mjs`
 
-To replace the portrait, make a 1000 px wide `profile-photo.webp` from the new
-picture (2:3), then the two sizes the page loads from it:
+To replace the portrait, cut the person out of a 1000 x 1500 px picture, save it as
+`cutout.png` with a transparent ground, and make three sizes of it:
 
 ```bash
-cd client/public/assets
-for w in 480 720; do convert profile-photo.webp -resize ${w}x -quality 84 portrait-$w.webp; done
+for w in 520 760 1000; do
+  convert cutout.png -resize ${w}x -quality 80 client/public/assets/portrait-$w.webp
+done
 ```
 
-Fonts are self-hosted in `client/public/fonts/` (Geist and Geist Mono, SIL Open
-Font License in `OFL.txt`).
+Make the same three sizes as `.avif` with an AVIF encoder such as `avifenc`; not every
+ImageMagick can write that format.
+
+Fonts are self-hosted in `client/public/fonts/` (Schibsted Grotesk, and Geist Mono for
+code blocks; SIL Open Font License in `OFL.txt`).
 
 ## Link preview (text-message popup) guide
 
@@ -214,7 +242,7 @@ Font License in `OFL.txt`).
 
 Current social preview image:
 
-- `client/public/assets/og-preview-v5.jpg`
+- `client/public/assets/og-card-v6.png`
 
 Metadata source:
 
@@ -227,7 +255,7 @@ Metadata source:
 
 Link previews are cached by messaging/social platforms. If old previews persist:
 
-1. Change image filename version (example: `og-preview-v6.jpg`).
+1. Change image filename version (example: `og-card-v7.png`).
 2. Update `SHARE_IMAGE` in `scripts/postbuild-pages.mjs` and the list in
    `scripts/validate-required-assets.mjs`.
 3. Rebuild and redeploy.
@@ -235,19 +263,10 @@ Link previews are cached by messaging/social platforms. If old previews persist:
 
 ## OG image design standards
 
-For professional mobile text previews:
-
 - Size: `1200x630`
-- Keep text minimal (headline + role only)
-- Keep face centered with safe top headroom
-- High contrast typography
-- Avoid dense paragraphs or too many badges
-
-Current approved style:
-
-- Executive portrait on right
-- Clean text block on left
-- Minimal copy
+- The home page's headline, name and title on the left, the portrait on the right, all
+  large enough to read on a phone
+- No counts: a number in a picture cannot update itself
 
 ## Deployment model (GitHub Pages)
 

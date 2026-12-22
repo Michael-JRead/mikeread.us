@@ -3,11 +3,10 @@ import type { WalkthroughDoc } from "./types";
 export const sauna: WalkthroughDoc = {
   slug: "sauna",
   name: "Sauna",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Easy",
   retired: "Jul 2020",
-  ip: "10.10.10.x",
+  ip: "10.10.10.175",
   tags: [
     "Active Directory",
     "AS-REP Roasting",

@@ -7,6 +7,8 @@ import { loadWalkthrough } from "@/data/walkthroughs/loaders";
 
 export type RouteParams = Record<string, string>;
 export interface PageProps {
+  /** The address, as normalizePath() writes it. */
+  path: string;
   params: RouteParams;
 }
 
@@ -38,6 +40,7 @@ export const ROUTES: RouteDef[] = [
     load: () => import("./pages/WalkthroughPage"),
     preload: ({ slug }) => loadWalkthrough(slug),
   },
+  { path: "/credentials", load: () => import("./pages/Credentials") },
   { path: "/case-studies", load: () => import("./pages/CaseStudies") },
   { path: "/blog", load: () => import("./pages/Blog") },
   { path: "/blog/:slug", load: () => import("./pages/BlogPost") },
@@ -84,20 +87,7 @@ export interface LoadedPage {
 
 const pages = new Map<string, LoadedPage>();
 
-/**
- * For a link followed inside the app whose page did not load, most often because
- * a newer deploy has replaced its script. Every page also exists as HTML, so ask
- * the server for it instead: the address bar already has the URL. This cannot
- * loop, because the page that comes back is a first page, and main.tsx leaves a
- * first page as it is when its script fails.
- */
-function loadFromServer(path: string): Promise<never> {
-  pages.delete(path); // If the visitor has gone elsewhere, try again next time.
-  if (normalizePath(location.pathname) === path) location.reload();
-  return new Promise(() => {});
-}
-
-/** Starts loading the page for a path, or returns the one already loading or loaded. */
+/** Starts loading the page for a path. Asked again, it returns the same one. */
 export function pageFor(pathname: string): LoadedPage {
   const path = normalizePath(pathname);
   const known = pages.get(path);
@@ -113,18 +103,13 @@ export function pageFor(pathname: string): LoadedPage {
       break;
     }
   }
-  const ready = Promise.all([route.load(), route.preload?.(params)]).then(
-    ([module]) => (page.Page = module.default)
-  );
-  const isFirst = pages.size === 0;
   const page: LoadedPage = {
     path,
     params,
     query: route.query ?? [],
-    ready:
-      isFirst || import.meta.env.SSR
-        ? ready
-        : ready.catch(() => loadFromServer(path)),
+    ready: Promise.all([route.load(), route.preload?.(params)]).then(
+      ([module]) => (page.Page = module.default)
+    ),
   };
   pages.set(path, page);
   return page;

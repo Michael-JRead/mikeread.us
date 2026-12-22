@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const legacy: WalkthroughDoc = {
   slug: "legacy",
   name: "Legacy",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Easy",
   retired: "2017",
@@ -150,7 +149,7 @@ export const legacy: WalkthroughDoc = {
             "meterpreter > getuid",
             "Server username: NT AUTHORITY\\SYSTEM",
           ],
-          highlight: [11],
+          highlight: [10],
         },
         { kind: "callout", variant: "warn", title: "Use ms17_010_psexec, not ms17_010_eternalblue", text: "The `ms17_010_eternalblue` module targets the Windows 7 / 2008 kernel and can **BSOD or fail** against XP. The `ms17_010_psexec` variant is the one that works cleanly on XP/2003. And set an explicit **x86** payload (`windows/meterpreter/reverse_tcp`) — the target is 32-bit, and a mismatched x64 payload will never execute." },
       ],

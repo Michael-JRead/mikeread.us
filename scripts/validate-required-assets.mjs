@@ -5,9 +5,11 @@ const root = process.cwd();
 
 const requiredAssets = [
   "profile-photo.webp",
-  "portrait-480.webp",
-  "portrait-720.webp",
-  "og-preview-v5.jpg",
+  ...[520, 760, 1000].flatMap(w => [
+    `portrait-${w}.avif`,
+    `portrait-${w}.webp`,
+  ]),
+  "og-card-v6.png",
   "htb-stats.json",
 ].map(name => path.join(root, "client", "public", "assets", name));
 

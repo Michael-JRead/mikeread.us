@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const bastion: WalkthroughDoc = {
   slug: "bastion",
   name: "Bastion",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Easy",
   retired: "Sep 2019",
@@ -68,7 +67,7 @@ export const bastion: WalkthroughDoc = {
             "47001/tcp open  winrm",
             "49664-49670/tcp open msrpc",
           ],
-          highlight: [1, 4],
+          highlight: [2, 5],
         },
         { kind: "p", text: "The SMB banner fingerprints the host as **Windows Server 2016 Standard 14393**, computer name `BASTION`, in the `WORKGROUP` workgroup. The two things that matter most sit at the top and middle of the list: **OpenSSH for Windows** on `22`, and **SMB** on `445`. SSH on a Windows box is unusual enough to be a design decision — bank it, we will use it twice." },
         { kind: "callout", variant: "tip", title: "Scan the full range", text: "WinRM (`5985`/`47001`) and the dynamic RPC ports only surface under a full `-p-` sweep. They aren't part of the intended path here, but a partial scan can hide them — always follow a top-ports scan with an all-ports pass so you don't miss a service that matters on the next box." },

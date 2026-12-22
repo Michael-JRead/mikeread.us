@@ -1,72 +1,54 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
-import { Component, ReactNode } from "react";
-
-interface Props {
-  children: ReactNode;
-  /** A new value (the page path) clears an earlier error. */
-  resetKey: string;
-}
+import { Component, type ReactNode } from "react";
 
 interface State {
-  hasError: boolean;
   error: Error | null;
 }
 
-class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
+/** Shown in place of a page that threw while rendering, or never loaded. */
+export default class ErrorBoundary extends Component<
+  { children: ReactNode },
+  State
+> {
+  state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
-  }
-
-  componentDidUpdate(prev: Props) {
-    if (this.state.hasError && prev.resetKey !== this.props.resetKey)
-      this.setState({ hasError: false, error: null });
+    return { error };
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div className="page-gradient flex items-center justify-center min-h-screen p-8 text-slate-100">
-          <div className="flex flex-col items-center w-full max-w-2xl p-8 text-center">
-            <AlertTriangle
-              size={48}
-              className="text-red-400 mb-6 flex-shrink-0"
-            />
-
-            <h2 className="text-2xl font-bold text-white mb-3">
-              Something went wrong.
-            </h2>
-            <p className="text-slate-300 mb-6 max-w-md">
-              An unexpected error interrupted this page. Reloading usually
-              clears it — if it keeps happening, please let me know.
-            </p>
-
-            {import.meta.env.DEV && this.state.error?.stack && (
-              <div className="p-4 w-full rounded bg-slate-900/70 border border-red-500/30 overflow-auto mb-6 text-left">
-                <pre className="text-xs text-slate-400 whitespace-break-spaces">
-                  {this.state.error.stack}
-                </pre>
-              </div>
-            )}
-
-            <button
-              onClick={() => window.location.reload()}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-500 transition-colors cursor-pointer"
-            >
-              <RotateCcw size={16} />
-              Reload Page
-            </button>
+    const { error } = this.state;
+    if (!error) return this.props.children;
+    return (
+      <main id="main-content" tabIndex={-1}>
+        <section className="lost on-dark" aria-labelledby="page-h">
+          <div className="wrap grid">
+            <div className="lost-say">
+              <h1 id="page-h">Something went wrong.</h1>
+              <p className="lost-path">
+                An unexpected error interrupted this page. Reloading usually
+                clears it — if it keeps happening, please let me know.
+              </p>
+              {import.meta.env.DEV && (
+                <pre className="lost-path">{error.stack}</pre>
+              )}
+              <p className="lost-path">
+                <button
+                  type="button"
+                  className="btn btn--white btn--plain"
+                  onClick={() => window.location.reload()}
+                >
+                  Reload Page
+                </button>
+              </p>
+            </div>
+            <ul className="lost-links">
+              <li>
+                <a href="/">Home</a>
+              </li>
+            </ul>
           </div>
-        </div>
-      );
-    }
-
-    return this.props.children;
+        </section>
+      </main>
+    );
   }
 }
-
-export default ErrorBoundary;

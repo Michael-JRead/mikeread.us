@@ -1,0 +1,193 @@
+/* ---------- 2 BASE ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+/* past 1920 px type, space and measure grow together (125% at 2560 px). Percentage based, so the reader's own font size still applies. */
+html {
+  font-size: clamp(100%, calc(100% + (100vw - 120rem) * 0.00625), 125%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--top-h) + 0.5rem);
+  background: var(--ink);
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 450 var(--fs-body) / 1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none;
+  font-kerning: normal;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+dl,
+dd,
+ol,
+ul {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+.on-dark ::selection,
+.on-red ::selection {
+  background: #fff;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 750;
+  text-wrap: balance;
+  word-spacing: 0.04em;
+}
+h1 {
+  font-size: var(--fs-page);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+h4 {
+  font-size: var(--fs-h4);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+  max-width: 30rem;
+  text-wrap: pretty;
+}
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.nb {
+  white-space: nowrap;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* the arrow inside running text. The data writes "→" and the typeface has no such glyph, so it is drawn over the character:
+   the character stays in the text (copy, reader view and search engines get "a → b"), pushed out of its own box. */
+.to {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0 0 -0.02em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 150%;
+  background: currentColor;
+  -webkit-mask: var(--i-go) center/contain no-repeat;
+  mask: var(--i-go) center/contain no-repeat;
+}
+/* a title that leaves the site: ↗ tied to its last word */
+.ext {
+  white-space: nowrap;
+}
+.ext::after {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.4em;
+  background: currentColor;
+  -webkit-mask: var(--i-out) center/contain no-repeat;
+  mask: var(--i-out) center/contain no-repeat;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gut);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+/* Every child spans the row on a phone; one column has no 11-gap floor, so
+   nothing overflows at 280 px or with a large default font */
+@media (max-width: 39.99rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.band {
+  padding-block: var(--pad);
+}
+.band--ref {
+  padding-block: var(--pad-ref);
+}
+/* Continues the block above it */
+.band--join {
+  padding-top: 0;
+}
+.band--thin {
+  padding-block: var(--s7);
+}
+.on-dark {
+  background: var(--ink);
+  color: #fff;
+}
+.on-red {
+  background: var(--red);
+  color: #fff;
+}
+.on-white {
+  background: var(--white);
+}
+.on-sand {
+  background: var(--sand);
+}

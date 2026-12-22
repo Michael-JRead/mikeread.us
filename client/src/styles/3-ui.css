@@ -1,0 +1,400 @@
+/* ---------- 3 UI: everything that can be pressed ---------- */
+/* focus: one ring everywhere. Ink on light grounds, white on ink and red. Present at once, never animated. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.on-dark :focus-visible,
+.on-red :focus-visible,
+.on-dark:focus-visible {
+  outline-color: #fff;
+}
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -6rem;
+  z-index: 50;
+  padding: var(--s3) var(--s4);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+.skip:focus {
+  top: var(--s4);
+}
+
+/* BUTTON. Square, flat. Red is kept for the one call to action; --white is that button on red; --ink is every other action; --line is the header's resting state. */
+.btn {
+  --i: var(--i-go);
+  --nudge: 0.2em 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.25rem;
+  padding: var(--s3) var(--s5);
+  background: var(--red);
+  color: #fff;
+  font: 700 var(--fs-ui) / 1.2 var(--sans);
+  text-decoration: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.btn[target="_blank"] {
+  --i: var(--i-out);
+  --nudge: 0.14em -0.14em;
+}
+.btn::after {
+  content: "";
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  background: currentColor;
+  -webkit-mask: var(--i) center/contain no-repeat;
+  mask: var(--i) center/contain no-repeat;
+}
+.btn--plain::after {
+  content: none;
+}
+.btn--white {
+  background: #fff;
+  color: var(--ink);
+}
+.btn--ink {
+  background: var(--ink);
+  color: #fff;
+}
+.btn--line {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 var(--rule) var(--ink);
+}
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--red-deep);
+  }
+  .btn--white:hover,
+  .btn--line:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn--ink:hover {
+    background: var(--red);
+  }
+  .btn:hover::after {
+    translate: var(--nudge);
+  }
+}
+.btn:active {
+  background: var(--red-deep);
+  translate: 0 1px;
+}
+.btn--white:active,
+.btn--line:active {
+  background: var(--ink);
+  color: #fff;
+}
+.btn--ink:active {
+  background: var(--red);
+}
+.btn:focus-visible {
+  outline-offset: 4px;
+}
+
+/* TEXT LINK. Bold, 2 px underline, one arrow that never wraps away from its last word (wrap that word in <span>). */
+.link {
+  --i: var(--i-go);
+  --nudge: 0.2em 0;
+  display: inline-block;
+  padding-block: 0.65rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule);
+  text-underline-offset: 0.3em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.link[target="_blank"] {
+  --i: var(--i-out);
+  --nudge: 0.14em -0.14em;
+}
+.link span {
+  white-space: nowrap;
+}
+.link span::after {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 0.5em;
+  background: currentColor;
+  -webkit-mask: var(--i) center/contain no-repeat;
+  mask: var(--i) center/contain no-repeat;
+}
+.link--back::before {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.5em;
+  background: currentColor;
+  -webkit-mask: var(--i-back) center/contain no-repeat;
+  mask: var(--i-back) center/contain no-repeat;
+}
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-thickness: var(--bar);
+  }
+  .link:hover span::after {
+    translate: var(--nudge);
+  }
+  .link--back:hover::before {
+    translate: -0.2em 0;
+  }
+}
+.link:active {
+  color: var(--red-deep);
+}
+.on-dark .link:active {
+  color: inherit;
+  text-decoration-thickness: var(--bar);
+}
+/* links inside running text and rows: plain underline; a visited public record keeps its ink and loses its underline colour */
+.plain {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+@media (hover: hover) {
+  .plain:hover {
+    text-decoration-thickness: var(--rule);
+  }
+}
+.plain:visited {
+  text-decoration-color: var(--stone);
+}
+
+/* CHIP. A toggle (aria-pressed). Outline at rest, filled when on. The count inside it is the number of things it shows. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  padding: 0.4rem var(--s4);
+  background: transparent;
+  color: inherit;
+  font: 600 var(--fs-ui) / 1.2 var(--sans);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 var(--rule) var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip .n {
+  font-weight: 450;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+@media (hover: hover) {
+  .chip:hover {
+    box-shadow: inset 0 0 0 var(--bar) var(--ink);
+  }
+}
+.chip:active {
+  translate: 0 1px;
+}
+
+/* FIELD and PICK. The search box and the two selects share one box: 52 px, white, 2 px ink. */
+.field,
+.pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 3.25rem;
+  background: var(--white);
+  box-shadow: inset 0 0 0 var(--rule) var(--ink);
+}
+.field::before {
+  content: "";
+  position: absolute;
+  left: var(--s4);
+  width: 1.15rem;
+  height: 1.15rem;
+  background: var(--ink);
+  -webkit-mask: var(--i-find) center/contain no-repeat;
+  mask: var(--i-find) center/contain no-repeat;
+  pointer-events: none;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0 var(--s4) 0 3rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field input::placeholder {
+  color: var(--mute);
+  opacity: 1;
+}
+.field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin-left: var(--s2);
+  background: var(--ink);
+  cursor: pointer;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.pick::after {
+  content: "";
+  position: absolute;
+  right: var(--s4);
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--ink);
+  -webkit-mask: var(--i-down) center/contain no-repeat;
+  mask: var(--i-down) center/contain no-repeat;
+  pointer-events: none;
+}
+/* Overflow: WebKit lets the inner text spill and pan the page otherwise */
+.pick select {
+  flex: 1;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0 2.75rem 0 var(--s4);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+@media (max-width: 39.99rem) {
+  .pick select {
+    padding-right: 2.25rem;
+  }
+  .pick::after {
+    right: var(--s3);
+  }
+}
+.field:focus-within,
+.pick:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.field input:focus-visible,
+.pick select:focus-visible {
+  outline: 0;
+}
+.pick.is-set {
+  background: var(--ink);
+}
+.pick.is-set select {
+  color: #fff;
+}
+.pick.is-set::after {
+  background: #fff;
+}
+.pick.is-set option {
+  color: var(--ink);
+  background: #fff;
+}
+
+/* LEVEL. The difficulty word on a write-up, in the same four steps as a score square. */
+.lvl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.25rem;
+  min-height: 2rem;
+  padding: 0 var(--s3);
+  font: 700 var(--fs-min) / 1 var(--sans);
+  background: var(--r1);
+  color: var(--ink);
+}
+.lvl[data-band="Insane"] {
+  background: var(--r4);
+  color: #fff;
+}
+.lvl[data-band="Hard"] {
+  background: var(--r3);
+}
+.lvl[data-band="Medium"] {
+  background: var(--r2);
+}
+
+/* TAGS. Plain words in a row, separated by a hairline box. Not pressable. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  list-style: none;
+}
+.tags li {
+  padding: 0.2rem 0.6rem;
+  font-size: var(--fs-min);
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: inset 0 0 0 var(--hair) var(--sand-d);
+  background: var(--white);
+}
+
+/* PROFILE MARKS. LinkedIn, GitHub, Hack The Box: beside the hero's button and in every footer. Flat marks in the text colour, 44 px targets. */
+.soc {
+  display: flex;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.soc a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: inherit;
+}
+.soc svg {
+  width: 1.625rem;
+  height: 1.625rem;
+  fill: currentColor;
+  transition: scale var(--t-state) var(--e-out);
+}
+@media (hover: hover) {
+  .soc a:hover {
+    color: var(--red-deep);
+  }
+  .on-dark .soc a:hover {
+    color: var(--signal);
+  }
+  .soc a:hover svg {
+    scale: 1.12;
+  }
+}
+.soc a:active svg {
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .soc svg {
+    transition: none;
+  }
+}

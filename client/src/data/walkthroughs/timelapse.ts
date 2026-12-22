@@ -3,11 +3,10 @@ import type { WalkthroughDoc } from "./types";
 export const timelapse: WalkthroughDoc = {
   slug: "timelapse",
   name: "Timelapse",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Easy",
   retired: "Aug 2022",
-  ip: "10.10.11.x",
+  ip: "10.10.11.152",
   tags: [
     "Active Directory",
     "SMB null session",
@@ -132,7 +131,7 @@ export const timelapse: WalkthroughDoc = {
             "  LAPS_OperationsGuide.docx",
             "  LAPS_TechnicalSpecification.docx",
           ],
-          highlight: [8],
+          highlight: [7],
         },
         { kind: "p", text: "Two folders, two stories. `Dev` holds a single password-protected archive, `winrm_backup.zip` — the name practically screams *WinRM authentication material*, which lines up perfectly with the SSL-only listener from recon. `HelpDesk` holds the **LAPS installer and its full documentation set**. We grab the archive and file away the LAPS folder as the privesc hint it plainly is." },
         {

@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const skyfall: WalkthroughDoc = {
   slug: "skyfall",
   name: "Skyfall",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Insane",
   retired: "Aug 2024",
@@ -165,7 +164,7 @@ export const skyfall: WalkthroughDoc = {
             "  }",
             "}",
           ],
-          highlight: [7, 8],
+          highlight: [6, 7],
         },
         { kind: "callout", variant: "warn", title: "The whole exploit is the HTTP verb", text: "`GET` is blocked, `POST` leaks — that's it. Do it in Burp Repeater (change method) or `curl -X POST`. Note `MINIO_BROWSER=off`: there is **no web console**, so we can't just log into a UI. We'll drive the store with the `mc` CLI (or the `minio` Python SDK) using these keys. The related privilege-escalation bug CVE-2023-28434 is tagged for this box, but the credential disclosure via 28432 is the operative step." },
         { kind: "callout", variant: "key", title: "Recovered", text: "MinIO admin credentials — access key `5GrE1B2YGGyZzNHZaIww`, secret key `GkpjkmiVmpFuL2d3oRx0`. Internal nodes `minio-node1:9000` / `minio-node2:9000`." },
@@ -325,7 +324,7 @@ export const skyfall: WalkthroughDoc = {
             "    },",
             "})",
           ],
-          highlight: [3],
+          highlight: [2],
         },
         {
           kind: "code",

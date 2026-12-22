@@ -6,8 +6,8 @@
 // rendered by <RichText> (see components/walkthrough/RichText.tsx):
 //   `code`  •  **bold**  •  *italic*  •  [text](https://url or /internal or #anchor)
 //
-// Everything renders through <Walkthrough> using the site's own design tokens,
-// so the pages are real React and match the offensive-security dossier exactly.
+// A code block's `highlight` lists the lines to light up, counted from 0. The build
+// fails if one is past the end of the block.
 
 export type Block =
   | { kind: "p"; text: string }
@@ -30,13 +30,12 @@ export interface WalkSection {
 export interface WalkthroughDoc {
   slug: string; // URL slug: /hackthebox/walkthroughs/<slug>
   name: string; // display name, e.g. "White Rabbit"
-  platform: string; // "Hack The Box"
   os: "Linux" | "Windows" | "Other";
   difficulty: "Easy" | "Medium" | "Hard" | "Insane";
   retired: string; // human date the box retired, e.g. "Dec 2025"
   ip?: string; // e.g. "10.10.11.x"
-  tags: string[]; // technique chips
-  lede: string; // hero sub-paragraph (inline markdown supported)
-  summary: string; // one-liner for the dossier card
+  tags: string[]; // techniques
+  lede: string; // first paragraph (inline markdown supported)
+  summary: string; // the sentence under the name
   sections: WalkSection[];
 }

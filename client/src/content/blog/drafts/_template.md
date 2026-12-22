@@ -37,11 +37,16 @@ Headings with `##` and `###`, **bold**, *italics*, [links](https://www.mikeread.
 byte[] buf = new byte[declaredLength]; // the bug in one line
 ```
 
-> Quotes render with a red rule on the left.
+> Quotes render with a bar on the left.
 
 | Column | Another |
 | ------ | ------- |
 | Tables | work too |
+
+- [x] Task lists
+- [ ] and footnotes[^1] work as they do on GitHub.
+
+[^1]: A note at the end of the post, with a link back.
 
 Images go in `client/public/assets/blog/` and are referenced like this:
 `![Describe the image](/assets/blog/my-diagram.png)`.

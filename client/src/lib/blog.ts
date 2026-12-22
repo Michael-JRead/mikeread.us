@@ -103,9 +103,9 @@ export function sortPosts(posts: BlogPost[]): BlogPost[] {
   return [...posts].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 }
 
-/** "2026-10-29" → "October 29, 2026", independent of the viewer's time zone. */
+/** "2026-10-29" → "29 October 2026", independent of the viewer's time zone. */
 export function formatPostDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
     year: "numeric",
     month: "long",
     day: "numeric",

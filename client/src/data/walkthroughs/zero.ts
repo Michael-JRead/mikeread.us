@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const zero: WalkthroughDoc = {
   slug: "zero",
   name: "Zero",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Insane",
   retired: "Aug 2025",

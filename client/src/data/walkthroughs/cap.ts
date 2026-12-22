@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const cap: WalkthroughDoc = {
   slug: "cap",
   name: "Cap",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Easy",
   retired: "Oct 2021",

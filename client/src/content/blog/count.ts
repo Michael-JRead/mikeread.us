@@ -1,4 +1,4 @@
-// Whether any post is published, without loading post text: the navbar uses
+// Whether any post is published, without loading post text: the header uses
 // this to show the Blog link only once there is something to read. Only the
 // glob's keys are read; the loaders are never called.
 const files = import.meta.glob("./*.md", { query: "?raw", import: "default" });

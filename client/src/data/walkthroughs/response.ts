@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const response: WalkthroughDoc = {
   slug: "response",
   name: "Response",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Insane",
   retired: "Feb 2023",

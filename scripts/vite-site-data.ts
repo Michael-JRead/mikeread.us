@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
-import { ledgerData, siteFacts } from "../client/src/data/facts";
+import { ledgerData, record, siteFacts } from "../client/src/data/facts";
 import { htbSnapshot } from "../client/src/lib/htb";
 
 const HTB_STATS = path.resolve(
@@ -24,30 +24,29 @@ const MODULES: Record<string, () => Exports> = {
     const { findings, products } = ledgerData();
     return { FINDINGS: findings, PRODUCTS: products };
   },
+  "virtual:record": () => {
+    const { lattice, example } = record();
+    return { RECORD: lattice, EXAMPLE: example };
+  },
   "virtual:htb-snapshot": () => ({ SNAPSHOT: htbSnapshot(htbStats()) }),
   "virtual:site-facts": () => {
-    const { products: _p, cves: _c, featured: _f, ...counts } = facts();
+    const { products: _p, cveIds: _c, ...counts } = siteFacts();
     return counts;
   },
-  "virtual:site-facts/products": () => ({ products: facts().products }),
-  "virtual:site-facts/cves": () => ({ cves: facts().cves }),
-  "virtual:site-facts/featured": () => ({ featured: facts().featured }),
+  "virtual:site-facts/products": () => ({ products: siteFacts().products }),
 };
 
 function htbStats() {
   return JSON.parse(fs.readFileSync(HTB_STATS, "utf8"));
 }
 
-function facts() {
-  return siteFacts(htbStats());
-}
-
 export function siteData(): Plugin {
   return {
     name: "site-data",
     buildStart() {
-      // A bad row, featured ID or snapshot fails the build even if no page uses it.
-      facts();
+      // A bad row, example or snapshot fails the build even if no page uses it.
+      record();
+      htbSnapshot(htbStats());
     },
     resolveId: id => (Object.hasOwn(MODULES, id) ? `\0${id}` : null),
     load(id) {

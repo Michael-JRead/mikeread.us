@@ -3,11 +3,10 @@ import type { WalkthroughDoc } from "./types";
 export const sorcery: WalkthroughDoc = {
   slug: "sorcery",
   name: "Sorcery",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Insane",
   retired: "Apr 2026",
-  ip: "10.10.11.73",
+  ip: "10.129.55.184",
   tags: [
     "Cypher Injection",
     "Stored XSS",

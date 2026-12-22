@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const active: WalkthroughDoc = {
   slug: "active",
   name: "Active",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Easy",
   retired: "Dec 2018",
@@ -104,7 +103,7 @@ export const active: WalkthroughDoc = {
             "        SYSVOL          Disk      Logon server share",
             "        Users           Disk",
           ],
-          highlight: [8],
+          highlight: [7],
         },
         { kind: "p", text: "Alongside the standard shares sits a non-standard one: **Replication**. Confirming access levels with `smbmap` (or CrackMapExec) shows it is the only share we can touch anonymously — and it is `READ ONLY`, which is all we need." },
         {

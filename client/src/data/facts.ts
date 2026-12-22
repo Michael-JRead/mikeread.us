@@ -3,21 +3,16 @@
 // (see client/src/virtual.d.ts) and take only the types from here.
 
 import {
-  BANDS,
-  bandOfId,
   cveIdsOf,
   cveScoreOf,
   matchesVendor,
   publishedFindings,
-  summarize,
   vendorCounts,
-  type Band,
-  type CvssScore,
   type PublishedFinding,
   type VendorInfo,
 } from "./cve";
-import { htbSnapshot, type HtbStats } from "../lib/htb";
-import { FEATURED_CVE_IDS } from "./featured";
+import { EXAMPLE_CVE, type ExampleCve } from "./featured";
+import { cveLattice, type LatticeModel } from "./lattice";
 import { DISCLOSURES, VENDORS } from "./offsec";
 import { CERTIFICATIONS } from "./siteContent";
 import { WALKTHROUGH_SUMMARIES } from "./walkthroughs/summaries";
@@ -28,30 +23,13 @@ export interface ProductFact {
   name: string;
 }
 
-export interface CveFact {
-  id: string;
-  vendorKey: string;
-  vendorName: string;
-  band: Band;
-  /** Absent when the record carries only a word rating. */
-  score?: number;
-  scoreVersion?: CvssScore["version"];
-  /** Who published the score in the CVE record: the issuing CNA, or CISA. */
-  scoreSource?: "cna" | "cisa";
-  cwe?: string;
-  title: string;
-}
-
 export interface SiteFacts {
   cveIdCount: number;
   productCount: number;
-  cveIdsPerBand: Record<Band, number>;
   certificationCount: number;
   writeUpCount: number;
-  htbRank: string;
   products: ProductFact[];
-  cves: CveFact[];
-  featured: CveFact[];
+  cveIds: string[];
 }
 
 /** Rows and products the ledger page renders. */
@@ -112,60 +90,35 @@ function ledgerProblems(findings: PublishedFinding[]): string[] {
   return problems;
 }
 
-function cveFacts(
-  findings: PublishedFinding[],
-  products: VendorInfo[]
-): CveFact[] {
-  return findings.flatMap(d => {
-    // ledgerData() has checked that every row has exactly one product.
-    const vendor = products.find(v => matchesVendor(v, d.vendor))!;
-    return cveIdsOf(d).map(id => {
-      const s = cveScoreOf(d, id);
-      return {
-        id,
-        vendorKey: vendor.key,
-        vendorName: vendor.name,
-        band: bandOfId(d, id),
-        score: s?.score,
-        scoreVersion: s?.version,
-        scoreSource: s && (s.source ?? "cna"),
-        cwe: d.cwe,
-        title: d.title,
-      };
-    });
-  });
+/** The ledger as a picture, and the one CVE the home page explains. */
+export function record(): { lattice: LatticeModel; example: ExampleCve } {
+  const { findings, products } = ledgerData();
+  const row = findings.find(d => cveIdsOf(d).includes(EXAMPLE_CVE));
+  const score = row && cveScoreOf(row, EXAMPLE_CVE)?.score;
+  // The home page's sentence and drawing are about this product.
+  if (!score || row.vendor !== "Apache Pulsar")
+    throw new Error(
+      `client/src/data/featured.ts names ${EXAMPLE_CVE}, which is not a scored Apache Pulsar CVE in client/src/data/offsec.ts. Fix the ID, or write and draw the example again (client/src/components/home/Example.tsx).`
+    );
+  return {
+    lattice: cveLattice(findings, vendorCounts(findings, products)),
+    example: { id: EXAMPLE_CVE, score },
+  };
 }
 
-/** `htbStats` is the parsed client/public/assets/htb-stats.json. */
-export function siteFacts(htbStats: HtbStats): SiteFacts {
+export function siteFacts(): SiteFacts {
   const { findings, products } = ledgerData();
-  const { cveIdCount, productsWithCve, perBand } = summarize(
-    findings,
-    products
-  );
-  const cves = cveFacts(findings, products);
+  const cveIds = findings.flatMap(cveIdsOf);
+  const counts = vendorCounts(findings, products);
   return {
-    cveIdCount,
-    productCount: productsWithCve,
-    cveIdsPerBand: Object.fromEntries(
-      BANDS.map(b => [b, perBand[b].ids])
-    ) as Record<Band, number>,
-    certificationCount: CERTIFICATIONS.filter(c => c.status === "Active")
-      .length,
+    cveIdCount: cveIds.length,
+    productCount: counts.length,
+    certificationCount: CERTIFICATIONS.length,
     writeUpCount: WALKTHROUGH_SUMMARIES.length,
-    htbRank: htbSnapshot(htbStats).profile.rank,
-    products: vendorCounts(findings, products).map(({ vendor }) => ({
+    products: counts.map(({ vendor }) => ({
       key: vendor.key,
       name: vendor.name,
     })),
-    cves,
-    featured: FEATURED_CVE_IDS.map(id => {
-      const cve = cves.find(c => c.id === id);
-      if (!cve)
-        throw new Error(
-          `client/src/data/featured.ts lists ${id}, which is not a published CVE in client/src/data/offsec.ts. Fix the ID or remove it.`
-        );
-      return cve;
-    }),
+    cveIds,
   };
 }

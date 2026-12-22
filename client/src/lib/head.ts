@@ -1,7 +1,12 @@
 // Everything the build writes into each page's <head>, and the list of pages it
 // prerenders. Build-time only: imported by entry-server.tsx, never by a page.
 
-import { cveIdCount, productCount, writeUpCount } from "virtual:site-facts";
+import {
+  certificationCount,
+  cveIdCount,
+  productCount,
+  writeUpCount,
+} from "virtual:site-facts";
 import { products } from "virtual:site-facts/products";
 import { POSTS } from "@/content/blog";
 import {
@@ -9,17 +14,15 @@ import {
   EDUCATION,
   EXPERIENCES,
   SITE_META,
+  type EducationItem,
 } from "@/data/siteContent";
 import { WALKTHROUGH_SUMMARIES } from "@/data/walkthroughs/summaries";
+import { groupBy } from "./groupBy";
+import { withoutMarkdown } from "./markdown";
+import { addressOf } from "./nav";
 import { TITLES, postTitle, walkthroughTitle } from "./titles";
 
 export const ORIGIN = SITE_META.canonicalUrl.replace(/\/$/, "");
-
-/**
- * A page's address as GitHub Pages serves it: every page is a folder, and the
- * address without the last slash only redirects to the one with it.
- */
-export const addressOf = (path: string) => (path === "/" ? path : `${path}/`);
 
 export interface PageHead {
   path: string;
@@ -49,13 +52,6 @@ function clip(text: string): string {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:→+—-]+$/, "")}…`;
 }
 
-/** Drops the inline markdown that write-up summaries carry. */
-const withoutMarkdown = (text: string) =>
-  text
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*([^*]+)\*/g, "$1");
-
 /** Products named in descriptions. The build fails if one is not in the ledger. */
 const NAMED = [
   { key: "tomcat", as: "Apache Tomcat" },
@@ -69,7 +65,29 @@ const NAMED = [
     );
   return as;
 });
-const namedProducts = `${NAMED.slice(0, -1).join(", ")} and ${NAMED.at(-1)}`;
+/** "a, b and c": British English has no comma before the "and". */
+const LIST = new Intl.ListFormat("en-GB");
+const namedProducts = LIST.format(NAMED);
+
+// A degree still in progress has an expected date; it is not held yet.
+const AWARDS = EDUCATION.filter(e => !/expected/i.test(e.period));
+const isCertificate = (e: EducationItem) => /certificate/i.test(e.degree);
+
+/** "two University of Maryland degrees", "a SANS Technology Institute degree" */
+function awardsBySchool(awards: EducationItem[], noun: string): string[] {
+  const count = ["no", "a", "two", "three", "four"];
+  return [...groupBy(awards, e => e.institution)].map(
+    ([school, { length }]) =>
+      `${count[length] ?? length} ${school} ${noun}${length === 1 ? "" : "s"}`
+  );
+}
+const heldAwards = [
+  ...awardsBySchool(
+    AWARDS.filter(e => !isCertificate(e)),
+    "degree"
+  ),
+  ...awardsBySchool(AWARDS.filter(isCertificate), "graduate certificate"),
+];
 
 // ---------------------------------------------------------------------------
 // Structured data: the person the site is about. Public credentials only.
@@ -82,9 +100,6 @@ const school = (name: string) => ({
 
 function profile() {
   const current = EXPERIENCES[0];
-  // A degree still in progress has an expected date; it is not held yet.
-  const awards = EDUCATION.filter(e => !/expected/i.test(e.period));
-  const certifications = CERTIFICATIONS.filter(c => c.status === "Active");
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -98,20 +113,18 @@ function profile() {
       image: `${ORIGIN}/assets/profile-photo.webp`,
       jobTitle: SITE_META.role,
       worksFor: organization(current.company),
-      alumniOf: [...new Set(awards.map(e => e.institution))].map(school),
+      alumniOf: [...new Set(AWARDS.map(e => e.institution))].map(school),
       hasCredential: [
-        ...certifications.map(c => ({
+        ...CERTIFICATIONS.map(c => ({
           "@type": "EducationalOccupationalCredential",
           name: c.name,
           credentialCategory: "certification",
           recognizedBy: organization(c.issuer),
         })),
-        ...awards.map(e => ({
+        ...AWARDS.map(e => ({
           "@type": "EducationalOccupationalCredential",
           name: e.degree,
-          credentialCategory: /certificate/i.test(e.degree)
-            ? "certificate"
-            : "degree",
+          credentialCategory: isCertificate(e) ? "certificate" : "degree",
           recognizedBy: school(e.institution),
         })),
       ],
@@ -161,6 +174,17 @@ export const PAGES: PageHead[] = [
     description: withoutMarkdown(w.summary),
     priority: "0.7",
   })),
+  {
+    path: "/credentials",
+    modules: ["src/pages/Credentials.tsx"],
+    title: TITLES.credentials,
+    description: `${LIST.format([
+      `${certificationCount} certifications`,
+      "an active Secret clearance",
+      ...heldAwards,
+    ])}.`,
+    priority: "0.7",
+  },
   {
     path: "/case-studies",
     modules: ["src/pages/CaseStudies.tsx"],

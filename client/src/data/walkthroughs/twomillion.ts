@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const twomillion: WalkthroughDoc = {
   slug: "twomillion",
   name: "TwoMillion",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Easy",
   retired: "Jun 2023",
@@ -238,7 +237,7 @@ export const twomillion: WalkthroughDoc = {
             "  }",
             "}",
           ],
-          highlight: [8, 9, 10],
+          highlight: [8, 9],
         },
         {
           kind: "p",
@@ -295,7 +294,7 @@ export const twomillion: WalkthroughDoc = {
             "$ curl -s http://2million.htb/api/v1/admin/auth --cookie 'PHPSESSID=<sess>' | jq",
             '{ "message": true }',
           ],
-          highlight: [5, 7],
+          highlight: [4, 6],
         },
         {
           kind: "callout",
@@ -350,7 +349,7 @@ export const twomillion: WalkthroughDoc = {
             "www-data@2million:~/html$ id",
             "uid=33(www-data) gid=33(www-data) groups=33(www-data)",
           ],
-          highlight: [9, 10],
+          highlight: [9],
         },
         {
           kind: "callout",

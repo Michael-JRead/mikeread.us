@@ -1,7 +1,7 @@
-// Lightweight walkthrough metadata for the dossier cards + routing. This file is
-// deliberately free of the heavy `sections` content so the offensive-security page
-// never pulls a full write-up into its bundle. The full WalkthroughDoc for each box
-// is loaded lazily per-route (see ./loaders).
+// Lightweight walkthrough metadata for the list on /hackthebox and for routing. This
+// file is deliberately free of the heavy `sections` content so that page never pulls a
+// full write-up into its bundle. The full WalkthroughDoc for each box is loaded lazily
+// per-route (see ./loaders).
 //
 // Keep these headers in sync with each box's WalkthroughDoc header. HTB policy:
 // only RETIRED, compliance-verified machines appear here.
@@ -9,25 +9,22 @@
 export interface WalkthroughSummary {
   slug: string;
   name: string;
-  platform: string;
   os: "Linux" | "Windows" | "Other";
   difficulty: "Easy" | "Medium" | "Hard" | "Insane";
   retired: string;
   tags: string[];
-  /** Single-sentence attack chain — used as the postbuild meta description
-   *  for the per-walkthrough page. Kept alongside `bullets` so search-engine
-   *  descriptions stay well-formed. */
+  /** Single-sentence attack chain: the row's text, and the write-up's description
+   *  for search engines. */
   summary: string;
-  /** Scannable bullet takeaways — rendered on the walkthrough card. */
+  /** The attack chain in steps, shown when the row is open. */
   bullets: string[];
 }
 
-// Order shown on the dossier: most-recently-retired first.
+// Most recently retired first.
 export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "orion",
     name: "Orion",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Easy",
     retired: "Jul 2026",
@@ -43,7 +40,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "nexus",
     name: "Nexus",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Easy",
     retired: "Jul 2026",
@@ -59,7 +55,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "odyssey",
     name: "Odyssey",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Insane",
     retired: "2026",
@@ -76,7 +71,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "sorcery",
     name: "Sorcery",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "Apr 2026",
@@ -92,7 +86,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "whiterabbit",
     name: "White Rabbit",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "Dec 2025",
@@ -108,7 +101,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "thefrizz",
     name: "TheFrizz",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Medium",
     retired: "Aug 2025",
@@ -124,7 +116,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "zero",
     name: "Zero",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "Aug 2025",
@@ -140,7 +131,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "escapetwo",
     name: "EscapeTwo",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "May 2025",
@@ -156,7 +146,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "ghost",
     name: "Ghost",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Insane",
     retired: "Apr 2025",
@@ -172,7 +161,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "certified",
     name: "Certified",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Medium",
     retired: "Mar 2025",
@@ -188,7 +176,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "cicada",
     name: "Cicada",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "Feb 2025",
@@ -204,7 +191,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "magicgardens",
     name: "MagicGardens",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "Feb 2025",
@@ -220,7 +206,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "sea",
     name: "Sea",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Easy",
     retired: "Dec 2024",
@@ -236,7 +221,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "mist",
     name: "Mist",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Insane",
     retired: "Oct 2024",
@@ -252,7 +236,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "skyfall",
     name: "Skyfall",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "Aug 2024",
@@ -268,7 +251,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "ouija",
     name: "Ouija",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "May 2024",
@@ -284,7 +266,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "twomillion",
     name: "TwoMillion",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Easy",
     retired: "Jun 2023",
@@ -301,7 +282,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "flight",
     name: "Flight",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Hard",
     retired: "May 2023",
@@ -317,7 +297,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "response",
     name: "Response",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "Feb 2023",
@@ -333,7 +312,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "scanned",
     name: "Scanned",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "Sep 2022",
@@ -349,7 +327,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "timelapse",
     name: "Timelapse",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "Aug 2022",
@@ -365,7 +342,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "cap",
     name: "Cap",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Easy",
     retired: "Oct 2021",
@@ -381,7 +357,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "sauna",
     name: "Sauna",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "Jul 2020",
@@ -397,7 +372,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "forest",
     name: "Forest",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "Mar 2020",
@@ -413,7 +387,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "bastion",
     name: "Bastion",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "Sep 2019",
@@ -429,7 +402,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "rope",
     name: "Rope",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Insane",
     retired: "2019",
@@ -445,7 +417,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "active",
     name: "Active",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "Dec 2018",
@@ -461,7 +432,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "nibbles",
     name: "Nibbles",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Easy",
     retired: "Aug 2018",
@@ -477,7 +447,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "legacy",
     name: "Legacy",
-    platform: "Hack The Box",
     os: "Windows",
     difficulty: "Easy",
     retired: "2017",
@@ -493,7 +462,6 @@ export const WALKTHROUGH_SUMMARIES: WalkthroughSummary[] = [
   {
     slug: "lame",
     name: "Lame",
-    platform: "Hack The Box",
     os: "Linux",
     difficulty: "Easy",
     retired: "May 2017",

@@ -1,0 +1,247 @@
+/* ---------- 5 PICTURES: the numeral, the lattice, the drawing language ---------- */
+/* One rule under all of them: a red square is one thing he found. The logo mark, a lattice block, the actor in the
+   drawing, the current job and the current section marker are the same square. Red appears once per picture.
+   Rectangles only. No circles, diagonals, rounded corners, shadows or gradients. */
+
+/* COUNT. A figure and its unit on one baseline: <h2 class="count"><strong>68</strong> <span>published CVE IDs</span></h2>
+   The numeral's box is trimmed to the digits (line-height = digit height), so alignment is exact. */
+:root {
+  --num: clamp(4rem, 20.5vw, 7.5rem);
+}
+@media (min-width: 40rem) {
+  :root {
+    --num: var(--fs-num);
+  }
+}
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 0.38em;
+  row-gap: var(--s4);
+  font-size: var(--fs-h2);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.count strong {
+  font-size: var(--num);
+  font-weight: 850;
+  line-height: 0.727;
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
+  color: var(--red);
+  font-variant-numeric: lining-nums;
+}
+.count span {
+  font-size: min(1em, calc(var(--num) * 0.3));
+  margin-bottom: -0.15em;
+}
+.count[data-digits="3"] strong {
+  font-size: calc(var(--num) * 0.8);
+}
+
+/* LATTICE. One equal square per thing counted, in rows that carry a name.
+   <figure class="lat" style="--cols:13"> <div class="lat-in">
+     <div class="lat-row"><p|button class="lat-k">Name</p> <ul class="lat-run"><li class="b"></li>…</ul></div>
+     <div class="lat-row lat-row--rest"><p class="lat-k">19 more products</p> <div class="lat-tail"><ul class="lat-cl" aria-label="Product">…</ul>…</div></div>
+   One spacing rule replaces a legend: squares that touch (one gap) are the same product; squares set apart are different products.
+   One colour rule: red = counted and shown, outline = filtered out (.off, inner pages only). No tint ever means anything. */
+.lat {
+  --g: 4px;
+  container-type: inline-size;
+  margin: 0;
+}
+.lat-in {
+  --b: calc((100cqi - (var(--cols) - 1) * var(--g) - 0.5px) / var(--cols));
+  --gc: calc(var(--g) + var(--b) * 0.28);
+  display: grid;
+  row-gap: var(--gc);
+}
+@supports not (width: 1cqi) {
+  .lat-in {
+    --b: 1.25rem;
+  }
+}
+.lat-row {
+  position: relative;
+}
+.lat-run,
+.lat-cl,
+.lat-tail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g);
+  list-style: none;
+}
+.lat-tail {
+  gap: var(--gc);
+}
+.lat .b {
+  display: block;
+  flex: none;
+  width: var(--b);
+  height: var(--b);
+  background: var(--red);
+}
+.lat .b.off {
+  background: none;
+  box-shadow: inset 0 0 0 var(--rule) var(--stone);
+}
+.lat-k {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 0.45rem;
+  font: 650 1.125rem/1.2 var(--sans);
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+button.lat-k {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  margin: 0 0 0 -0.6rem;
+  padding: 0 0.6rem;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+button.lat-k .n {
+  font-weight: 450;
+  color: var(--dim);
+}
+button.lat-k[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+button.lat-k[aria-pressed="true"] .n {
+  color: inherit;
+}
+@media (hover: hover) {
+  button.lat-k:hover {
+    box-shadow: inset 0 0 0 var(--rule) #fff;
+  }
+}
+@media (min-width: 40rem) {
+  .lat {
+    --g: 6px;
+  }
+}
+@media (min-width: 62rem) {
+  /* names hang to the left of their rows, so the squares themselves start on the column line */
+  .lat-row--rest {
+    margin-top: calc(var(--b) * 0.4);
+  }
+  .lat-k {
+    position: absolute;
+    right: calc(100% + var(--s4));
+    top: 0;
+    height: var(--b);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  button.lat-k {
+    right: calc(100% + var(--s4) - 0.6rem);
+    min-height: 0;
+    height: max(var(--b), 1.5rem);
+    top: calc((var(--b) - max(var(--b), 1.5rem)) / 2);
+    margin: 0;
+  }
+}
+
+/* DRAWING (inline SVG, class "d"). An 8-unit grid: every x, y, width and height is a multiple of 8.
+   A block is a thing. A 24 square is whoever is acting. An 8-thick bar is a route.
+   Two strokes only: the 8 route, and a 2 px dashed 8/8 outline that means "should be here and is not".
+   Type: the sans at 700, 20 for labels. A label sits inside its block 24 from the left edge, or under the thing it names. */
+.d {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.d text {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  fill: var(--ink);
+}
+.d .on-ink {
+  fill: #fff;
+}
+.d .t-end {
+  text-anchor: end;
+}
+.d .t-mid {
+  text-anchor: middle;
+}
+.f-white {
+  fill: var(--white);
+}
+.f-ink {
+  fill: var(--ink);
+}
+.f-red {
+  fill: var(--red);
+}
+.f-stone {
+  fill: var(--stone);
+}
+.f-stone-d {
+  fill: var(--stone-d);
+}
+.d .absent {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+  stroke-dashoffset: 4;
+}
+
+/* STEPS and FILE: the two tile pictures, built from boxes so their words keep their size at every width. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+}
+.steps b {
+  display: block;
+  height: 4.5rem;
+  padding: var(--s4) var(--s2) 0 clamp(0.625rem, calc(0.3rem + 1.6vw), 1.5rem);
+  font: 700 1.125rem/1.2 var(--sans);
+  letter-spacing: -0.02em;
+  background: var(--stone-d);
+  color: #fff;
+}
+.steps b:nth-child(2) {
+  height: 8.25rem;
+}
+.steps b:nth-child(3) {
+  height: 12.5rem;
+  margin-bottom: -0.5rem;
+  background: var(--red);
+}
+.file {
+  display: grid;
+  row-gap: var(--s4);
+  padding-bottom: var(--s4);
+}
+.file i {
+  display: block;
+  height: 1.5rem;
+  width: var(--w);
+  background: var(--sand-d);
+}
+.file b {
+  display: block;
+  padding: 0.7rem var(--s4);
+  font: 700 1.125rem/1.3 var(--sans);
+  letter-spacing: -0.01em;
+  background: var(--red);
+  color: #fff;
+  white-space: nowrap;
+}

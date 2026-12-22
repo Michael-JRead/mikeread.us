@@ -1,0 +1,542 @@
+/* ---------- 10 MOTION and MODES ----------
+   MOTION RULES
+   1 Words never move. A picture moves once, then stands still. Nothing loops, nothing follows the pointer or the scroll.
+   2 Only transform, translate, opacity, clip-path, colour and outline are animated: nothing that changes layout.
+   3 Every movement sits inside prefers-reduced-motion:no-preference. With reduced motion every state is simply there.
+   4 Nothing waits for a script to be revealed: a hidden start state exists only after Example.tsx has asked for it (.seq),
+      and only on screen, so print and no-script always get the finished picture.
+   There is exactly one scroll-triggered movement on the site: the route in the example drawing. Its pause is the story. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition:
+      background-color var(--t-state) var(--e-out),
+      color var(--t-state) var(--e-out),
+      box-shadow var(--t-state) var(--e-out),
+      translate var(--t-press) var(--e-out);
+  }
+  .btn::after,
+  .link span::after,
+  .link--back::before,
+  .tile .arr {
+    transition: translate var(--t-move) var(--e-out);
+  }
+  .link {
+    transition: text-decoration-thickness var(--t-state) var(--e-out);
+  }
+  .chip,
+  button.lat-k {
+    transition:
+      background-color var(--t-state) var(--e-out),
+      color var(--t-state) var(--e-out),
+      box-shadow var(--t-state) var(--e-out);
+  }
+  .nav a::after {
+    transition: transform var(--t-move) var(--e-out);
+  }
+  .top::after {
+    transition: transform var(--t-state) var(--e-in);
+  }
+  .top.stuck::after {
+    transition: transform var(--t-show) var(--e-inout);
+  }
+  .top-cta {
+    transition:
+      background-color var(--t-move) var(--e-out),
+      color var(--t-move) var(--e-out),
+      box-shadow var(--t-move) var(--e-out);
+  }
+  /* phone menu: bars to cross; the panel comes down in 420 ms and leaves at once */
+  .menu summary i {
+    transition:
+      translate var(--t-move) var(--e-inout),
+      rotate var(--t-move) var(--e-inout);
+  }
+  .menu[open] .menu-panel {
+    animation: menu-in var(--t-show) var(--e-inout);
+  }
+  .menu[open]::before {
+    animation: fade-in var(--t-move) linear;
+  }
+  @keyframes menu-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  /* tiles: the claim is underlined line by line, the arrow leans, the picture answers once */
+  .tile h3 span {
+    transition: background-size var(--t-show) var(--e-inout);
+  }
+  .tile .steps b,
+  .tile .file b {
+    transition:
+      translate var(--t-move) var(--e-out),
+      clip-path var(--t-move) var(--e-out);
+  }
+  .tile:active {
+    scale: 0.995;
+  }
+  /* index rows: the white bar and the arrival wash */
+  .idx-row {
+    transition: background-color var(--t-state) var(--e-out);
+  }
+  .idx-row.arrive {
+    animation: arrive 1.8s var(--e-out);
+  }
+  @keyframes arrive {
+    from {
+      background-color: var(--r1);
+    }
+  }
+  .lat .b {
+    transition: background-color var(--t-state) var(--e-out);
+  }
+  /* page to page: the header stays, the old page leaves in 160 ms, the new one arrives in 260 ms. No slide.
+    The block that was pressed (named "head" by lib/transition.ts for one navigation) grows into the masthead of the page it opens.
+    Chromium only: the feature query is one that other engines fail, because the rule crashed WebKitGTK. Without it pages change at once. */
+  @supports (interpolate-size: allow-keywords) {
+    @view-transition {
+      navigation: auto;
+    }
+    .top {
+      view-transition-name: site-header;
+    }
+    .mast {
+      view-transition-name: head;
+    }
+    ::view-transition-group(site-header) {
+      animation: none;
+      z-index: 2;
+    }
+    ::view-transition-old(site-header) {
+      display: none;
+    }
+    ::view-transition-new(site-header) {
+      animation: none;
+    }
+    ::view-transition-old(root) {
+      animation: vt-out var(--t-state) var(--e-in) both;
+    }
+    ::view-transition-new(root) {
+      animation: vt-in var(--t-move) var(--e-out) var(--t-press) both;
+    }
+    ::view-transition-group(head) {
+      animation-duration: var(--t-show);
+      animation-timing-function: var(--e-inout);
+      overflow: clip;
+      z-index: 1;
+    }
+    ::view-transition-old(head),
+    ::view-transition-new(head) {
+      width: 100%;
+      height: 100%;
+      object-fit: none;
+      object-position: 0 0;
+    }
+    ::view-transition-old(head) {
+      animation: vt-out var(--t-press) linear both;
+    }
+    ::view-transition-new(head) {
+      animation: vt-in var(--t-move) var(--e-out) var(--t-move) both;
+    }
+    @keyframes vt-out {
+      to {
+        opacity: 0;
+      }
+    }
+    @keyframes vt-in {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+}
+/* the route: drawn once, when 40% of the drawing is first on screen */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The transitions belong to .in: the start state is there at once */
+  .seq .run {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+  }
+  .seq.in .run {
+    transition: transform var(--dur, var(--t-draw)) var(--e-inout)
+      var(--at, 0ms);
+  }
+  .seq:not(.in) .run {
+    transform: scaleX(0);
+  }
+  .seq:not(.in) .run--y {
+    transform: scaleY(0);
+  }
+  .seq.in .land {
+    transition: opacity var(--t-state) linear var(--at, 0ms);
+  }
+  .seq:not(.in) .land {
+    opacity: 0;
+  }
+}
+/* No wash: the row a link landed on is outlined until focus leaves it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .idx-row.arrive {
+    outline: var(--rule) solid var(--ink);
+    outline-offset: -2px;
+  }
+}
+
+/* VERY LARGE DEFAULT TYPE. Media queries in rem follow the reader's default font size, so a 390 px phone set to 32 px
+   is a 12rem screen. Below 16rem everything that was kept on one line may break, and paired things stack. */
+@media (max-width: 15.99rem) {
+  .top > .wrap {
+    white-space: normal;
+  }
+  .logo {
+    min-width: 0;
+    line-height: 1.05;
+  }
+  .menu-panel a:not(.btn) {
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  .nb,
+  .link span,
+  .chip,
+  .idx-idt a,
+  .ref-meta,
+  .art-facts dd {
+    white-space: normal;
+  }
+  .idx-idt a,
+  .ref-grp > h2,
+  .ref-cells b,
+  .count span,
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+  .ref-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ref-meta {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .art-code figcaption {
+    flex-wrap: wrap;
+  }
+  .art-copy {
+    border-left: 0;
+  }
+}
+
+/* NO SCRIPT. The default CSS is the scripted page; this block is the page without it. Every row's panel stands open,
+   and the controls that would do nothing are taken away. (The phone menu is a <details> and needs nothing.) */
+@media (scripting: none) {
+  .idx-tool,
+  .idx-more,
+  .idx-status,
+  .art-copy {
+    display: none !important;
+  }
+  .idx-detail[hidden] {
+    display: block !important;
+    content-visibility: visible;
+  }
+  @media (min-width: 62rem) {
+    .idx-detail[hidden] {
+      display: grid !important;
+    }
+  }
+  button.lat-k {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  /* The names stay as words; the buttons leave the tab order */
+  button.lat-k > * {
+    visibility: visible;
+  }
+  .tabs {
+    display: none;
+  }
+  .panel[hidden] {
+    display: block !important;
+  }
+  .panel + .panel {
+    margin-top: var(--s7);
+  }
+  .panel-h {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 var(--s3);
+    clip-path: none;
+    white-space: normal;
+    font-size: var(--fs-h3);
+  }
+}
+
+/* FORCED COLOURS (Windows high contrast). Fills go, so blocks get an edge; mask icons take a system colour;
+   pictures keep their own ground because their colours are their meaning. */
+@media (forced-colors: active) {
+  .btn,
+  .chip,
+  .field,
+  .pick,
+  .tile,
+  .cred li,
+  .cred-base,
+  .lvl,
+  .idx-score,
+  .tags li,
+  .art-code,
+  .note {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+  .btn::after,
+  .link span::after,
+  .link--back::before,
+  .to,
+  .field::before,
+  .pick::after,
+  .idx-more::after {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
+  button.btn::after,
+  .idx-more::after,
+  .pick::after,
+  .field::before {
+    background: ButtonText;
+  }
+  .logo::before,
+  .foot p::before,
+  .menu summary i,
+  .top::after,
+  .nav a::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .chip[aria-pressed="true"],
+  button.lat-k[aria-pressed="true"],
+  .tab[aria-selected="true"] {
+    border: 3px solid Highlight;
+  }
+  .hero-pt {
+    border: 2px solid CanvasText;
+  }
+  .rec .count::before {
+    border-top: 2px solid CanvasText;
+  }
+  .count strong {
+    color: CanvasText;
+  }
+  .d,
+  .lat,
+  .steps,
+  .file {
+    forced-color-adjust: none;
+  }
+  .d {
+    background: #f2ede4;
+  }
+  .lat {
+    background: #17130f;
+    color: #fff;
+    padding: 1rem;
+  }
+  .lat-k {
+    position: static !important;
+    height: auto !important;
+    margin: 0 0 0.45rem !important;
+  }
+  .road li::before,
+  .road li::after {
+    background: CanvasText;
+  }
+  .road li:last-child::before,
+  .road li:last-child::after {
+    background: Highlight;
+  }
+  .end,
+  .mast {
+    border-block: 2px solid CanvasText;
+  }
+  .idx-row.is-open,
+  .toc a[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .tab,
+  .card,
+  .ref-cells li,
+  .cred-flag,
+  .tip [role="tooltip"],
+  .figs div {
+    border: 2px solid CanvasText;
+  }
+  .cats i {
+    border: 1px solid CanvasText;
+  }
+  .cats i b {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .nav a[aria-current]::after {
+    background: Highlight;
+  }
+  .ext::after {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
+  .prose .task-list-item input:checked {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .art-code .hl {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+/* PRINT. Paper, ink and the red that carries meaning. Chrome and controls go; every panel opens; nothing is left half-drawn. */
+@media print {
+  html {
+    background: #fff;
+  }
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+  .top {
+    position: static;
+  }
+  /* .btn: a button is nothing on paper, and prints as pale grey text when
+     backgrounds are off */
+  .top::after,
+  .menu,
+  .top-cta,
+  .skip,
+  .idx-tool,
+  .idx-more,
+  .idx-status,
+  .idx-foot,
+  .art-copy,
+  .end,
+  .foot nav,
+  .soc,
+  .tabs,
+  .btn {
+    display: none !important;
+  }
+  /* Drawn arrows are backgrounds: keep them when "background graphics" is off */
+  .to,
+  .ext::after,
+  .link span::after,
+  .link--back::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .mast-pic,
+  .rec-pic {
+    max-width: 22rem;
+  }
+  /* The masthead and its lattice fit the first sheet */
+  .mast > .wrap {
+    padding-block: var(--s5);
+  }
+  .art-code code {
+    width: auto;
+  }
+  /* Long code lines wrap; paper does not scroll */
+  .art-code .l {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .panel-h {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 var(--s3);
+    clip-path: none;
+    white-space: normal;
+    font-size: var(--fs-h3);
+  }
+  .panel + .panel {
+    margin-top: var(--s7);
+  }
+  .hero > .wrap {
+    min-height: 0;
+  }
+  .hero-pt,
+  .rec,
+  .rec .count::before,
+  .lat .b,
+  .d,
+  .steps b,
+  .file i,
+  .file b,
+  .tile,
+  .cred li,
+  .cred-base,
+  .road li::before,
+  .road li::after,
+  .mast,
+  .idx-score,
+  .lvl,
+  .art-code,
+  .note,
+  .on-dark,
+  .on-red {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+  .run,
+  .land {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .idx-detail[hidden] {
+    display: grid !important;
+    content-visibility: visible;
+  }
+  .panel[hidden] {
+    display: block !important;
+  }
+  .idx-row,
+  .tile,
+  .cred,
+  .road li,
+  .art-code,
+  .note,
+  .ref-row {
+    break-inside: avoid;
+  }
+  .toc {
+    display: none;
+  }
+  a[href^="http"].plain::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+}

@@ -1,0 +1,247 @@
+/* ---------- 8 REFERENCE PAGES: case studies, credentials, blog, 404 ---------- */
+/* One layout: a group name on the left under a 2 px rule, its rows on the page axis (column 8) on the right. */
+.ref-grp {
+  display: grid;
+  gap: var(--s4) var(--gap);
+  padding-top: var(--s5);
+  border-top: var(--rule) solid var(--ink);
+}
+.ref-grp + .ref-grp,
+#certifications + .ref-grp {
+  margin-top: var(--s8);
+}
+.ref-grp > h2 {
+  font-size: var(--fs-h3);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+.ref-rows {
+  list-style: none;
+}
+.ref-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s1) var(--s5);
+  padding-block: var(--s4);
+  border-bottom: var(--hair) solid var(--sand-d);
+}
+.ref-row:first-child {
+  padding-top: var(--s1);
+}
+.ref-row h3,
+.ref-row h2 {
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/* Mute: 6.5:1, so a linked title is plainly a link */
+.ref-row h3 a,
+.ref-row h2 a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--mute);
+  text-underline-offset: 0.24em;
+}
+@media (hover: hover) {
+  .ref-row a:hover {
+    text-decoration-thickness: var(--rule);
+    text-decoration-color: currentColor;
+  }
+}
+.ref-row a:visited {
+  color: var(--stone-d);
+}
+.ref-row p {
+  grid-column: 1;
+  color: var(--mute);
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+  max-width: 34rem;
+  text-wrap: pretty;
+}
+.ref-meta {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--fs-min);
+  font-weight: 500;
+  color: var(--mute);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.ref-row--link {
+  border-bottom: 0;
+  padding-top: var(--s5);
+}
+@media (max-width: 39.99rem) {
+  .ref-row p {
+    grid-column: 1/-1;
+  }
+}
+.ref-cells {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--rule);
+}
+/* Top-aligned: every acronym in a row stands on one line */
+.ref-cells li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-height: 5.5rem;
+  padding: 1.35rem var(--s5) var(--s4);
+  background: var(--sand);
+}
+.ref-cells li:has(b:only-child) {
+  justify-content: center;
+  padding-block: var(--s4);
+}
+.ref-cells b {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.ref-cells span {
+  font-size: var(--fs-min);
+  line-height: 1.3;
+}
+@media (min-width: 62rem) {
+  .ref-grp {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .ref-grp > h2 {
+    grid-column: 1/8;
+    position: sticky;
+    top: calc(var(--top-h) + var(--s5));
+    align-self: start;
+  }
+  .ref-grp > :is(.ref-rows, .ref-cells) {
+    grid-column: 8/13;
+  }
+}
+.ref-posts {
+  border-top: var(--rule) solid var(--ink);
+}
+.ref-posts .ref-row {
+  padding-block: var(--s5);
+  overflow-wrap: anywhere;
+}
+.ref-posts .ref-row h2 {
+  font-size: var(--fs-h4);
+}
+.ref-posts .tags {
+  grid-column: 1;
+  margin-top: var(--s2);
+}
+/* On a phone a post's title takes the whole width and its date comes last. */
+@media (max-width: 39.99rem) {
+  .ref-posts .ref-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ref-posts .ref-meta {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: var(--s1);
+    white-space: normal;
+  }
+}
+.ref-feed {
+  margin-top: var(--s4);
+}
+.ref-none {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  padding-block: var(--s7) var(--s9);
+  border-top: var(--rule) solid var(--ink);
+}
+.ref-none p {
+  font-size: var(--fs-h3);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+/* credentials masthead: the home block grown to page size. The ink base carries the clearance. */
+.cred-flag {
+  display: flex;
+  align-items: center;
+  min-height: 5.5rem;
+  padding: var(--s4) var(--s5);
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.mast.on-white > .wrap {
+  padding-bottom: var(--s8);
+}
+
+/* 404: an ink screen, the figure in paper white (nothing was found, so nothing is red), four ways on. */
+.lost > .wrap {
+  min-height: calc(100vh - var(--nav) - 6.75rem);
+  min-height: calc(100svh - var(--nav) - 6.75rem);
+  padding-block: var(--pad);
+  row-gap: var(--s8);
+  align-content: center;
+  align-items: end;
+}
+.lost > .wrap > * {
+  grid-column: 1/-1;
+}
+.lost .count strong {
+  color: var(--paper);
+}
+.lost-path {
+  margin-top: var(--s5);
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.lost-links {
+  list-style: none;
+  border-top: var(--rule) solid var(--stone);
+}
+.lost-links a {
+  --i: var(--i-go);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+  font-size: var(--fs-h4);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  border-bottom: var(--hair) solid var(--stone-d);
+}
+.lost-links a::after {
+  content: "";
+  width: 0.9rem;
+  height: 0.9rem;
+  background: currentColor;
+  -webkit-mask: var(--i) center/contain no-repeat;
+  mask: var(--i) center/contain no-repeat;
+}
+@media (hover: hover) {
+  .lost-links a:hover {
+    color: var(--paper);
+    border-bottom-color: #fff;
+  }
+  .lost-links a:hover::after {
+    translate: 0.3rem 0;
+  }
+}
+@media (min-width: 62rem) {
+  .lost > .wrap > .lost-say {
+    grid-column: 1/8;
+  }
+  .lost > .wrap > .lost-links {
+    grid-column: 8/13;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lost-links a::after {
+    transition: translate var(--t-move) var(--e-out);
+  }
+}

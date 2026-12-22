@@ -1,37 +1,21 @@
 import { Suspense, use } from "react";
-import { Router, useLocation } from "wouter";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useArrival } from "@/lib/arrival";
-import { normalizePath, pageFor } from "@/routes";
+import { pageFor, type LoadedPage } from "@/routes";
 
-function CurrentPage({ path }: { path: string }) {
-  const page = pageFor(path);
+function CurrentPage({ page }: { page: LoadedPage }) {
   const Page = page.Page ?? use(page.ready);
-  useArrival(path);
-  return <Page key={path} params={page.params} />;
+  useArrival();
+  return <Page path={page.path} params={page.params} />;
 }
 
-function Routed() {
-  const [location] = useLocation();
-  const path = normalizePath(location);
+/** One page of the site. A link to another one loads that page's own HTML. */
+export default function App({ path }: { path: string }) {
   return (
-    <ErrorBoundary resetKey={path}>
-      <Suspense
-        fallback={
-          <div className="page-gradient min-h-screen" aria-hidden="true" />
-        }
-      >
-        <CurrentPage path={path} />
+    <ErrorBoundary>
+      <Suspense fallback={<main style={{ minHeight: "100svh" }} />}>
+        <CurrentPage page={pageFor(path)} />
       </Suspense>
     </ErrorBoundary>
-  );
-}
-
-/** `ssrPath` is the page to render when there is no browser location. */
-export default function App({ ssrPath }: { ssrPath?: string }) {
-  return (
-    <Router ssrPath={ssrPath}>
-      <Routed />
-    </Router>
   );
 }

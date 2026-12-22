@@ -3,11 +3,10 @@ import type { WalkthroughDoc } from "./types";
 export const forest: WalkthroughDoc = {
   slug: "forest",
   name: "Forest",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Easy",
   retired: "Mar 2020",
-  ip: "10.10.10.x",
+  ip: "10.10.10.161",
   tags: [
     "Active Directory",
     "AS-REP Roasting",

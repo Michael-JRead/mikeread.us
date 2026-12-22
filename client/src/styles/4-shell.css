@@ -1,0 +1,322 @@
+/* ---------- 4 SHELL: header, phone menu, closing band, footer ---------- */
+/* HEADER. Always there, never hides. On home its button is an outline until the hero's own button has left the screen
+   (.hot, set by Header.tsx), so one red button is in view at a time; on every other page it is red from the start.
+   Once the page has moved (.stuck) a 2 px rule closes its lower edge. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--paper);
+}
+/* Out of view once the page has moved */
+.top-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 8px;
+  pointer-events: none;
+}
+.top::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--rule);
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.top.stuck::after {
+  transform: none;
+}
+.top > .wrap {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.2vw, 2rem);
+  height: var(--nav);
+  white-space: nowrap;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  margin-right: auto;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  word-spacing: 0.06em;
+  text-decoration: none;
+}
+.logo::before {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--red);
+}
+.nav {
+  display: flex;
+  gap: clamp(1.25rem, 2.2vw, 2rem);
+}
+.nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.45rem;
+  height: var(--rule);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.nav a[aria-current]::after {
+  transform: none;
+  background: var(--red);
+}
+@media (hover: hover) {
+  .nav a:hover::after {
+    transform: none;
+  }
+}
+.nav a:active {
+  color: var(--red-deep);
+}
+.top-cta {
+  min-height: 2.75rem;
+  padding: var(--s2) 1.15rem;
+  font-size: 1rem;
+}
+.top.hot .top-cta {
+  background: var(--red);
+  color: #fff;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .top.hot .top-cta:hover {
+    background: var(--red-deep);
+  }
+}
+
+/* PHONE MENU. A <details>: it opens before any script has loaded and without one. Two bars become a cross;
+   an ink panel comes down from under the header; the page behind dims. Header.tsx adds Escape, tap-outside and inert. */
+.menu {
+  display: none;
+}
+.menu summary {
+  position: relative;
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.55rem;
+  list-style: none;
+  cursor: pointer;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu summary i {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  top: calc(50% - 1.5px);
+  height: 3px;
+  background: currentColor;
+}
+.menu summary i:first-child {
+  translate: 0 -0.3rem;
+}
+.menu summary i:last-child {
+  translate: 0 0.3rem;
+}
+.menu[open] summary i:first-child {
+  translate: 0;
+  rotate: 45deg;
+}
+.menu[open] summary i:last-child {
+  translate: 0;
+  rotate: -45deg;
+}
+.menu[open]::before {
+  content: "";
+  position: fixed;
+  inset: var(--nav) 0 0;
+  background: rgb(23 19 15/0.55);
+}
+.menu-panel {
+  position: fixed;
+  inset: var(--nav) 0 auto;
+  max-height: calc(100vh - var(--nav));
+  max-height: calc(100dvh - var(--nav));
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s2) var(--gut) var(--s5);
+  white-space: normal;
+}
+.menu-panel a:not(.btn) {
+  display: flex;
+  align-items: center;
+  min-height: 4.25rem;
+  font-size: 2rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  border-bottom: var(--rule) solid var(--stone-d);
+}
+.menu-panel a[aria-current] {
+  box-shadow: inset var(--bar) 0 0 var(--red);
+  padding-left: var(--s4);
+}
+.menu-panel a:not(.btn):active {
+  color: var(--signal);
+}
+.menu-panel .btn {
+  margin-top: var(--s5);
+}
+@media (max-width: 61.99rem) {
+  .nav,
+  .top-cta {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+  .top > .wrap {
+    gap: var(--s2);
+  }
+}
+/* five items (once Blog is in the header) need more room: the full header starts at 70rem */
+@media (max-width: 69.99rem) {
+  .top--5 .nav,
+  .top--5 .top-cta {
+    display: none;
+  }
+  .top--5 .menu {
+    display: block;
+  }
+  .top--5 > .wrap {
+    gap: var(--s2);
+  }
+}
+/* if the reader's own text spacing or a wide fallback face makes the row too long, the button moves to a second line; nothing leaves the screen */
+@media (min-width: 62rem) {
+  .top > .wrap {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    height: auto;
+    min-height: var(--nav);
+  }
+}
+
+/* CLOSING BAND. The whole block is the colour of the button. Two words and the button: the words are the picture.
+   The same band ends every page except 404. */
+.end {
+  overflow: hidden;
+}
+.end > .wrap {
+  padding-block: var(--pad);
+  row-gap: var(--s6);
+  align-items: end;
+}
+/* Two words that fit one line at every width; they may wrap only when the
+   reader's settings widen them */
+.end h2 {
+  grid-column: 1/-1;
+  font-size: clamp(3.5rem, 19vw, 6rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  word-spacing: 0.06em;
+  margin-left: -0.05em;
+  min-width: 0;
+}
+@media (max-width: 19.99rem) {
+  .end h2 {
+    font-size: 4.2rem;
+  }
+}
+.end-act {
+  grid-column: 1/-1;
+}
+.end-act p {
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin-bottom: var(--s5);
+}
+.end .btn {
+  width: 100%;
+}
+@media (min-width: 40rem) {
+  .end .btn {
+    width: auto;
+  }
+}
+@media (min-width: 62rem) {
+  .end h2 {
+    grid-column: 1/8;
+    font-size: clamp(6rem, 11.6vw, 10.6rem);
+  }
+  .end-act {
+    grid-column: 8/13;
+    padding-bottom: 0.35rem;
+  }
+}
+
+/* FOOTER */
+.foot > .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s6);
+  padding-block: var(--s6);
+}
+.foot p {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--fs-min);
+  font-weight: 500;
+}
+.foot p::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--red);
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s5);
+}
+.foot .soc {
+  margin-right: -0.5625rem;
+}
+.foot-rss {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--fs-min);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+@media (hover: hover) {
+  .foot-rss:hover {
+    text-decoration-thickness: var(--rule);
+  }
+}

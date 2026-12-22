@@ -1,0 +1,554 @@
+/* ---------- 6 HOME: six sections, one axis ----------
+   The page has one vertical axis: the line where column 8 starts. The portrait's left edge, the first lattice square,
+   the example's heading, the second tile and the closing button all stand on it. */
+
+/* 1 HERO. Three flat blocks that interlock: paper (the claim), sand (the portrait), ink (the count).
+   The count is not a second mention: it is the heading of the section below. On a desktop screen at least 40rem tall
+   its ink block steps up into the hero (--step); on a phone the hero stops short by --peek so the count closes the first screen. */
+.home {
+  --step: 0px;
+  --say-pad: var(--s7);
+  --peek: calc(var(--num) * 0.727 + 2.75rem);
+}
+@media (min-width: 62rem) and (min-height: 40rem) {
+  .home {
+    --num: clamp(7.5rem, 30svh - 4.5rem, var(--fs-num));
+    --step-pad: clamp(3.5rem, 8svh, 5.25rem);
+    --say-pad: clamp(2rem, 5svh, 3rem);
+    --step: calc(var(--num) * 0.727 + var(--step-pad));
+  }
+}
+
+.hero > .wrap {
+  grid-template-rows: auto 1fr;
+  min-height: calc(100vh - var(--nav) - var(--peek));
+  min-height: calc(100svh - var(--nav) - var(--peek));
+}
+.hero-say,
+.hero-pt {
+  grid-column: 1/-1;
+}
+.hero-say {
+  padding-block: var(--s4) var(--s2);
+}
+/* The first letter, not its side bearing, sits on the margin */
+.hero-claim {
+  font-size: var(--fs-h1);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  margin-left: -0.04em;
+}
+/* Three set lines: no orphan at any width */
+.hero-claim span {
+  display: block;
+}
+/* In em: the same two lines beside the portrait at every size */
+.hero .lead {
+  margin-top: var(--s4);
+  max-width: 25em;
+  text-wrap: balance;
+}
+.hero-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  margin-top: var(--s4);
+}
+/* The first mark, not its target, stands on the margin */
+.hero-act .soc {
+  margin-left: -0.5625rem;
+}
+.hero-act .btn {
+  width: 100%;
+}
+/* portrait, phone: a full-bleed block exactly as wide as the photograph, so the two shoulder cuts are the screen's own edges.
+   It takes whatever height the first screen has left, never less than the whole face. */
+.hero-pt {
+  position: relative;
+  justify-self: end;
+  width: min(calc(100% + 2 * var(--gut)), 30rem);
+  margin: 0 calc(var(--gut) * -1) 0 0;
+  min-height: 16.5rem;
+  max-height: calc(min(100vw, 30rem) * 1.39);
+  background: var(--sand-d);
+  overflow: hidden;
+}
+/* Colour and font: the alt text, if the picture fails */
+.hero-pt img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  margin-top: -11%;
+  color: var(--ink);
+  font: 700 1.0625rem/1.2 var(--sans);
+}
+
+@media (min-width: 40rem) {
+  /* portrait beside the claim: the block is exactly as wide as the photograph (5 columns), so the shoulder cuts are the block's own edges */
+  .hero > .wrap {
+    grid-template-rows: none;
+    min-height: min(
+      calc(100vh - var(--nav)),
+      calc(
+        ((min(100vw, var(--max)) - 2 * var(--gut)) * 0.41667 - 0.875rem) * 1.5 +
+          var(--s7)
+      )
+    );
+    min-height: min(
+      calc(100svh - var(--nav)),
+      calc(
+        ((min(100vw, var(--max)) - 2 * var(--gut)) * 0.41667 - 0.875rem) * 1.5 +
+          var(--s7)
+      )
+    );
+  }
+  .hero-say {
+    grid-column: 1/8;
+    align-self: center;
+    padding-block: var(--say-pad);
+    margin-bottom: var(--step);
+  }
+  .hero-claim {
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+  .hero .lead {
+    margin-top: var(--s5);
+  }
+  .hero-act {
+    margin-top: var(--s6);
+  }
+  .hero-act .btn {
+    width: auto;
+  }
+  .hero-pt {
+    grid-column: 8/13;
+    justify-self: stretch;
+    width: auto;
+    margin: 0;
+    min-height: 0;
+    max-height: none;
+    container-type: size;
+  }
+  .hero-pt img {
+    top: auto;
+    bottom: 0;
+    height: 100%;
+    max-height: 150cqw;
+    margin: 0;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+}
+
+/* 2 RECORD. The count, one sentence, one link, the lattice. */
+/* /#offensive-security lands on the count, which stands above its own section */
+.rec {
+  position: relative;
+  scroll-margin-top: var(--step);
+}
+.rec > .wrap {
+  padding-bottom: var(--pad);
+}
+.rec .count {
+  grid-column: 1/-1;
+  padding-top: var(--s5);
+}
+.rec-say {
+  grid-column: 1/-1;
+  margin-top: var(--s6);
+}
+.rec-say .lead {
+  max-width: 25rem;
+}
+.rec-say .link {
+  margin-top: var(--s3);
+}
+.rec-pic {
+  position: relative;
+  grid-column: 1/-1;
+  margin-top: var(--s6);
+}
+/* Pointer only: the picture leads where "See every CVE" leads */
+.rec-pic > a {
+  position: absolute;
+  inset: 0;
+}
+@media (min-width: 40rem) {
+  .rec .count {
+    padding-top: var(--s7);
+  }
+  .rec-pic {
+    max-width: 34rem;
+  }
+}
+@media (min-width: 62rem) {
+  .rec .count {
+    grid-column: 1/8;
+    padding-top: var(--pad);
+  }
+  .rec-say {
+    grid-column: 1/6;
+    margin-top: var(--s8);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .rec-pic {
+    grid-column: 8/13;
+    margin-top: var(--s8);
+    max-width: none;
+  }
+}
+@media (min-width: 62rem) and (min-height: 40rem) {
+  /* Min-height: it grows downwards if the reader's text spacing wraps the
+     words */
+  .rec .count {
+    position: relative;
+    z-index: 1;
+    min-height: var(--step);
+    margin-top: calc(var(--step) * -1);
+    padding: 0 0 calc(var(--step-pad) * 0.52);
+  }
+  /* The step: from the screen's left edge to the portrait */
+  .rec .count::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(var(--gap) * -1) 0 -100vw;
+    background: var(--ink);
+  }
+}
+
+/* 3 EXAMPLE. One CVE as a picture: heading, one sentence, one link. */
+.ex > .wrap {
+  row-gap: var(--s7);
+  align-items: center;
+}
+.ex-say,
+.ex-pic {
+  grid-column: 1/-1;
+}
+.ex-say h2 {
+  max-width: 10em;
+}
+.ex-say .lead {
+  margin-top: var(--s5);
+  max-width: 28rem;
+  text-wrap: balance;
+}
+.ex-say .link {
+  margin-top: var(--s3);
+}
+.cve--tall {
+  display: none;
+  max-width: 23rem;
+}
+@media (max-width: 39.99rem) {
+  .cve--wide {
+    display: none;
+  }
+  .cve--tall {
+    display: block;
+  }
+}
+@media (min-width: 62rem) {
+  .ex-pic {
+    grid-column: 1/8;
+    grid-row: 1;
+  }
+  .ex-say {
+    grid-column: 8/13;
+    grid-row: 1;
+  }
+}
+@media (min-width: 62rem) and (max-width: 79.99rem) {
+  .cve--wide {
+    display: none;
+  }
+  .cve--tall {
+    display: block;
+    margin-inline: auto;
+  }
+}
+
+/* 4 TILES. Two posters, each one link, split on the page axis. Each has a label, a claim, an arrow and a picture standing on its bottom edge. */
+.tiles {
+  padding-top: 0;
+}
+.tiles > .wrap {
+  row-gap: var(--gap);
+}
+.tile {
+  --tile-pad: clamp(1.5rem, 2.4vw, 2.25rem);
+  position: relative;
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  min-height: 22rem;
+  padding: var(--tile-pad) var(--tile-pad) 0;
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tile-k {
+  font-size: var(--fs-ui);
+  font-weight: 650;
+  line-height: 1.3;
+  padding-right: var(--s7);
+}
+.tile h3 {
+  margin-top: var(--s2);
+  max-width: 11.5em;
+}
+.tile h3 span {
+  background: linear-gradient(currentColor, currentColor) 0 100%/0 0.08em
+    no-repeat;
+  padding-bottom: 0.04em;
+}
+.tile .arr {
+  position: absolute;
+  top: calc(var(--tile-pad) - 0.1rem);
+  right: calc(var(--tile-pad) - 0.15rem);
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.tile-pic {
+  margin-top: auto;
+  padding-top: var(--s7);
+}
+.tile .steps {
+  margin-inline: calc(var(--tile-pad) * -1);
+}
+.tile .file {
+  margin-right: calc(var(--tile-pad) * -1);
+}
+.tile .file b {
+  margin-left: calc(var(--tile-pad) * -1);
+  padding-left: calc(var(--tile-pad) + var(--s4));
+  clip-path: inset(0 0 0 var(--tile-pad));
+}
+@media (hover: hover) {
+  .tile:hover h3 span {
+    background-size: 100% 0.08em;
+  }
+  .tile:hover .arr {
+    translate: 0.3rem 0;
+  }
+  .tile[target]:hover .arr {
+    translate: 0.22rem -0.22rem;
+  }
+  .tile:hover .steps b:nth-child(3) {
+    translate: 0 -0.5rem;
+  }
+  .tile:hover .file b {
+    clip-path: inset(0);
+  }
+}
+.tile:focus-visible {
+  outline-offset: -6px;
+}
+@media (min-width: 48rem) {
+  .tile--a {
+    grid-column: 1/8;
+  }
+  .tile--b {
+    grid-column: 8/13;
+  }
+}
+@media (min-width: 62rem) {
+  .tile {
+    min-height: clamp(26rem, 34vw, 31rem);
+  }
+}
+
+/* 5 CAREER LINE and CREDENTIALS. One rule, a square where each job starts, red where it is still running.
+   It stands (top to bottom) by default and lies flat when every job gets room: up to five jobs from 62rem, six from 80rem.
+   Lying flat, years, titles and employers share three rows (subgrid), so employers line up whatever the titles do. */
+.road-band {
+  overflow-x: clip;
+}
+.road {
+  list-style: none;
+  margin-top: clamp(2.5rem, 4.4vw, 4rem);
+  display: grid;
+  --rg: var(--gap);
+}
+.road li {
+  position: relative;
+  padding: 0 0 var(--s6) var(--s6);
+}
+.road li:last-child {
+  padding-bottom: 0;
+}
+.road li::before {
+  content: "";
+  position: absolute;
+  left: 0.3125rem;
+  top: 0.45rem;
+  bottom: -0.45rem;
+  width: var(--rule);
+  background: var(--ink);
+}
+.road li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--ink);
+}
+.road li:last-child::before {
+  background: var(--red);
+  bottom: 0;
+}
+.road li:last-child::after {
+  background: var(--red);
+}
+.road-y {
+  display: block;
+  font-size: var(--fs-ui);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.road-r {
+  display: block;
+  margin: 0.35rem 0 0.3rem;
+  font-size: var(--fs-h4);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.road-c {
+  display: block;
+  font-size: var(--fs-ui);
+  line-height: 1.3;
+}
+@media (min-width: 62rem) {
+  .road:not(:has(li:nth-child(6))) {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    column-gap: var(--rg);
+  }
+  .road:not(:has(li:nth-child(6))) li {
+    padding: 2.25rem 0 0;
+    grid-row: 1 / span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .road:not(:has(li:nth-child(6))) li::before {
+    left: 0;
+    top: 0.3125rem;
+    bottom: auto;
+    width: calc(100% + var(--rg));
+    height: var(--rule);
+  }
+  .road:not(:has(li:nth-child(6))) li::after {
+    top: 0;
+  }
+  .road:not(:has(li:nth-child(6))) li:last-child::before {
+    width: 100vw;
+  }
+  .road:not(:has(li:nth-child(6))) .road-r {
+    margin: 0.5rem 0 0.4rem;
+  }
+}
+@media (min-width: 80rem) {
+  .road:not(:has(li:nth-child(7))) {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    column-gap: var(--rg);
+  }
+  .road:not(:has(li:nth-child(7))) li {
+    padding: 2.25rem 0 0;
+    grid-row: 1 / span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .road:not(:has(li:nth-child(7))) li::before {
+    left: 0;
+    top: 0.3125rem;
+    bottom: auto;
+    width: calc(100% + var(--rg));
+    height: var(--rule);
+  }
+  .road:not(:has(li:nth-child(7))) li::after {
+    top: 0;
+  }
+  .road:not(:has(li:nth-child(7))) li:last-child::before {
+    width: 100vw;
+  }
+  .road:not(:has(li:nth-child(7))) .road-r {
+    margin: 0.5rem 0 0.4rem;
+  }
+}
+/* credentials: four cells standing on one ink base. The base carries the clearance and the way to the full list. */
+.cred {
+  margin-top: clamp(3.5rem, 6vw, 5.5rem);
+}
+.cred ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--rule);
+}
+.cred li,
+.cred-base > span {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.cred li {
+  display: flex;
+  align-items: center;
+  min-height: 5rem;
+  padding: var(--s4) var(--s5);
+  background: var(--sand);
+}
+.cred-base {
+  margin-top: var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s5);
+}
+.cred-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
+}
+@media (max-width: 22.49rem) {
+  .cred ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cred-base .link {
+  font-size: var(--fs-body);
+}
+@media (min-width: 62rem) {
+  .cred ul {
+    grid-template-columns: 1fr 1fr 1fr 2.4fr;
+  }
+  .cred li {
+    min-height: 5.5rem;
+  }
+  .cred-base {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2) var(--s6);
+    min-height: 5.5rem;
+    padding: var(--s3) var(--s5);
+  }
+}

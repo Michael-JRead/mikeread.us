@@ -3,11 +3,10 @@ import type { WalkthroughDoc } from "./types";
 export const scanned: WalkthroughDoc = {
   slug: "scanned",
   name: "Scanned",
-  platform: "Hack The Box",
   os: "Linux",
   difficulty: "Insane",
   retired: "Sep 2022",
-  ip: "10.10.11.x",
+  ip: "10.10.11.141",
   tags: [
     "chroot escape",
     "ptrace / proc-fd",
@@ -263,7 +262,7 @@ export const scanned: WalkthroughDoc = {
             "$ strings malscanner.db | grep -i md5",
             "md5$kL2cLcK2yhbp3za4w3752m$9886e17b091eb5ccdc39e436128141cf ... clarence",
           ],
-          highlight: [7],
+          highlight: [8],
         },
         { kind: "p", text: "Opening the rebuilt file with `sqlite3` complains the *database disk image is malformed* — our byte-for-byte reconstruction is close but not perfectly aligned to SQLite's page structure. No matter: `strings` recovers the `auth_user` row directly, including the username **clarence** and a Django MD5 password hash." },
         { kind: "callout", variant: "warn", title: "strings beats a clean open", text: "Don't waste time trying to coax `.tables` out of the reconstructed DB — it will keep reporting the image as malformed. The row we need is plain text inside the file; `strings malscanner.db` extracts the hash and username without ever needing a valid SQLite header." },

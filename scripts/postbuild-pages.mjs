@@ -43,8 +43,8 @@ const xml = v =>
 // --- <head> -------------------------------------------------------------------
 
 const SHARE_IMAGE = {
-  url: `${ORIGIN}/assets/og-preview-v5.jpg`,
-  type: "image/jpeg",
+  url: `${ORIGIN}/assets/og-card-v6.png`,
+  type: "image/png",
   width: 1200,
   height: 630,
   alt: `${SITE_META.fullName}, ${SITE_META.role}`,
@@ -109,29 +109,29 @@ function headTags(page) {
 const template = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
 const TITLE =
   /[ \t]*<!--(?:(?!-->)[\s\S])*postbuild-pages[\s\S]*?-->\s*<title>[^<]*<\/title>/;
-const ROOT = '<div id="root"></div>';
+const ROOT = '<div id="app_root"></div>';
 if (!TITLE.test(template) || !template.includes(ROOT)) {
   console.error(
-    'client/index.html must keep its <title> (with the comment above it) and an empty <div id="root"></div>: the build fills them in.'
+    'client/index.html must keep its <title> (with the comment above it) and an empty <div id="app_root"></div>: the build fills them in.'
   );
   process.exit(1);
 }
 
-/** The script chunks a page needs beyond the main script. */
+/** The scripts a page needs beyond the main one. */
 function pageChunks({ path: page, modules }) {
-  const files = new Set();
+  const scripts = new Set();
   const visit = key => {
     const chunk = manifest[key];
     if (!chunk)
       throw new Error(
         `${page} lists the module ${key}, which has no chunk of its own. Correct "modules" for that page in client/src/lib/head.ts.`
       );
-    if (chunk.isEntry || files.has(chunk.file)) return;
-    files.add(chunk.file);
+    if (chunk.isEntry || scripts.has(chunk.file)) return;
+    scripts.add(chunk.file);
     chunk.imports?.forEach(visit);
   };
   modules.forEach(visit);
-  return [...files];
+  return [...scripts];
 }
 
 for (const page of PAGES) {
@@ -143,7 +143,7 @@ for (const page of PAGES) {
   const html = rendered.html.slice(hints.length);
   if (title !== page.title) {
     console.error(
-      `${page.path}: the page sets the title "${title}" but its <head> says "${page.title}". They must match: see client/src/lib/titles.ts${page.path.includes("/walkthroughs/") ? ", and keep the write-up's name, os and difficulty the same in its own file and in summaries.ts" : ""}.`
+      `${page.path}: the page sets the title "${title}" but its <head> says "${page.title}". They must match: see client/src/lib/titles.ts${page.path.includes("/walkthroughs/") ? "; the write-up has to be in loaders.ts, and its name, os and difficulty the same in its own file and in summaries.ts" : ""}.`
     );
     process.exit(1);
   }
@@ -160,7 +160,7 @@ for (const page of PAGES) {
     .replace(TITLE, () => tags.map(tag => `    ${tag}`).join("\n"))
     .replace(
       ROOT,
-      () => `<div id="root" data-path="${page.path}">${html}</div>`
+      () => `<div id="app_root" data-path="${page.path}">${html}</div>`
     );
   write(
     page.path === "/404" ? "404.html" : path.join(page.path, "index.html"),
@@ -178,7 +178,7 @@ for (const { from, to } of REDIRECTS) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="only light" />
     ${securityTags("default-src 'none'; base-uri 'none'; form-action 'none'").join("\n    ")}
     <title>This page has moved | ${xml(SITE_META.fullName)}</title>
     <link rel="canonical" href="${ORIGIN}${address}" />

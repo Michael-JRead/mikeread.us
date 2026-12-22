@@ -1,92 +1,61 @@
-import { Link } from "wouter";
-import { ArrowLeft } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import SkipLink from "@/components/SkipLink";
-import Footer from "@/components/Footer";
 import MarkdownArticle from "@/components/MarkdownArticle";
+import Page from "@/components/Page";
+import Tags from "@/components/Tags";
+import TextLink from "@/components/TextLink";
 import { getPost } from "@/content/blog";
 import { formatPostDate, type BlogPost as BlogPostData } from "@/lib/blog";
+import { plural } from "@/lib/plural";
 import { postTitle, useDocumentTitle } from "@/lib/titles";
 import type { PageProps } from "@/routes";
 import NotFound from "./NotFound";
 
-export default function BlogPost({ params }: PageProps) {
-  const post = getPost(params.slug);
-  return post ? <Post post={post} /> : <NotFound />;
-}
-
 function Post({ post }: { post: BlogPostData }) {
   useDocumentTitle(postTitle(post));
-
   return (
-    <div className="page-gradient min-h-screen flex flex-col">
-      <SkipLink />
-      <div className="site-grid" aria-hidden="true" />
-      <div className="site-grain" aria-hidden="true" />
-      <Navbar />
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="flex-1 focus:outline-none"
-      >
-        <article className="pt-16 pb-20 relative">
-          <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto">
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-slate-400 hover:text-red-300 transition-colors"
-              >
-                <ArrowLeft size={14} />
-                cd ~/blog
-              </Link>
-
-              <header className="mt-8">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-slate-500">
+    <Page current="/blog/">
+      <article>
+        <header className="mast art-mast">
+          <div className="wrap grid">
+            <p className="mast-back">
+              <TextLink back href="/blog/">
+                Blog
+              </TextLink>
+            </p>
+            <h1 className="art-h1--post">{post.title}</h1>
+            <p className="lead">{post.summary}</p>
+            <dl className="art-facts">
+              <div>
+                <dt>Published</dt>
+                <dd>
                   <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-                  <span aria-hidden="true">·</span>
-                  <span>{post.readingMinutes} min read</span>
-                </div>
-                <h1 className="mt-3 text-3xl md:text-5xl font-bold leading-tight tracking-tight text-white">
-                  {post.title}
-                </h1>
-                <div className="section-rule mt-5" />
-                <p className="mt-5 text-lg leading-relaxed text-gray-200">
-                  {post.summary}
-                </p>
-                {post.tags.length > 0 && (
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {post.tags.map(t => (
-                      <span
-                        key={t}
-                        className="rounded-full border border-slate-700 bg-slate-900/60 px-2.5 py-0.5 font-mono text-[11px] text-slate-400"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </header>
-
-              <div className="mt-12">
-                <MarkdownArticle markdown={post.body} />
+                </dd>
               </div>
-
-              <footer className="mt-16 border-t border-slate-800 pt-8">
-                <Link
-                  href="/blog"
-                  className="inline-flex items-center gap-2 font-mono text-sm text-red-300 hover:text-red-200 transition-colors"
-                >
-                  <ArrowLeft size={15} aria-hidden="true" />
+              <div>
+                <dt>Reading time</dt>
+                <dd>{plural(post.readingMinutes, "minute", "minutes")}</dd>
+              </div>
+            </dl>
+            <Tags tags={post.tags} />
+          </div>
+        </header>
+        <div className="art art--post on-white">
+          <div className="wrap">
+            <div className="prose">
+              <MarkdownArticle markdown={post.body} />
+              <p className="art-end">
+                <TextLink back href="/blog/">
                   All posts
-                </Link>
-              </footer>
+                </TextLink>
+              </p>
             </div>
           </div>
-        </article>
-      </main>
-
-      <Footer />
-    </div>
+        </div>
+      </article>
+    </Page>
   );
+}
+
+export default function BlogPost({ path, params }: PageProps) {
+  const post = getPost(params.slug);
+  return post ? <Post post={post} /> : <NotFound path={path} />;
 }

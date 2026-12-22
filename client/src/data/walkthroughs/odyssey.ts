@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const odyssey: WalkthroughDoc = {
   slug: "odyssey",
   name: "Odyssey",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Insane",
   retired: "2026",
@@ -156,7 +155,7 @@ export const odyssey: WalkthroughDoc = {
             "  \"type\": \"public-key\"",
             "}",
           ],
-          highlight: [7],
+          highlight: [6],
         },
         { kind: "p", text: "The signature is a real signature over the real challenge — no crypto is broken. The server verifies it against the credential ID we sent, decides everything checks out, and then reads `userHandle` to decide *who we are*. The result is a valid admin session bound to our attacker passkey." },
         { kind: "callout", variant: "warn", title: "Why this class of bug survives", text: "Every WebAuthn library exposes `userHandle` on the assertion response because relying parties genuinely need it during *usernameless* flows. But it must be treated as an untrusted claim — compared against what the server already knows for that credential ID, never used as the source of truth. When the two diverge, reject the assertion outright." },

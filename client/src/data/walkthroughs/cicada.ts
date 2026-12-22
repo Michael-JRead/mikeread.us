@@ -3,7 +3,6 @@ import type { WalkthroughDoc } from "./types";
 export const cicada: WalkthroughDoc = {
   slug: "cicada",
   name: "Cicada",
-  platform: "Hack The Box",
   os: "Windows",
   difficulty: "Easy",
   retired: "Feb 2025",

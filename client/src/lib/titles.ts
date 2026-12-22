@@ -10,6 +10,7 @@ export const TITLES = {
   home: `${NAME} | ${SITE_META.role}`,
   offensiveSecurity: `Offensive Security: Published CVEs | ${NAME}`,
   hackTheBox: `Hack The Box Write-ups | ${NAME}`,
+  credentials: `Credentials | ${NAME}`,
   caseStudies: `Case Studies | ${NAME}`,
   blog: `Blog | ${NAME}`,
   notFound: `Page not found | ${NAME}`,
@@ -26,7 +27,7 @@ export const postTitle = (post: { title: string }) => `${post.title} | ${NAME}`;
 /** The title asked for by the page last rendered on the server (build only). */
 export let renderedTitle = "";
 
-/** Sets the document title while navigating between pages. */
+/** Sets the document title, for a page that was not prerendered. */
 export function useDocumentTitle(title: string) {
   if (import.meta.env.SSR) renderedTitle = title;
   useEffect(() => {
