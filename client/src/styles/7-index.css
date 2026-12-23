@@ -21,6 +21,12 @@
 .mast .count + .lead {
   margin-top: var(--s6);
 }
+/* phone: where the sentence takes two lines they are two even ones */
+@media (max-width: 39.99rem) {
+  .mast .lead {
+    text-wrap: balance;
+  }
+}
 .mast-back {
   margin-bottom: var(--s5);
 }
@@ -96,6 +102,61 @@
   gap: var(--s2);
   margin-bottom: var(--s3);
 }
+/* A phone: the chips are one row of equal cells. Four severities read count over word, as under the home
+   page's bar; where four words do not fit four cells they are two rows of two */
+@media (max-width: 39.99rem) {
+  .idx-sev {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .idx-sev .chip {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+@media (min-width: 21.51rem) and (max-width: 39.99rem) {
+  .idx-sev {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .idx-sev .chip:nth-last-child(n + 4),
+  .idx-sev .chip:nth-last-child(n + 4) ~ .chip {
+    flex-direction: column;
+    gap: 0.1rem;
+    min-height: 3.75rem;
+    padding-block: var(--s2);
+  }
+  .idx-sev .chip:nth-last-child(n + 4) .n,
+  .idx-sev .chip:nth-last-child(n + 4) ~ .chip .n {
+    order: -1;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+  }
+}
+/* Narrow phones: four equal cells would crowd the longest word, so each cell is as wide as its word and the same air */
+@media (min-width: 21.51rem) and (max-width: 25.74rem) {
+  .idx-sev:has(.chip:nth-last-child(n + 4)) {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--s1);
+  }
+  .idx-sev .chip {
+    flex: 1 1 auto;
+  }
+}
+/* Two by two, or a reader's large type: the chips keep their side padding and wrap rather than run out of their boxes */
+@media (max-width: 21.5rem) {
+  .idx-sev {
+    display: flex;
+  }
+  .idx-sev .chip {
+    flex: 1 1 40%;
+    padding-inline: var(--s2);
+  }
+}
 .idx-q {
   position: sticky;
   top: var(--top-h);
@@ -111,6 +172,12 @@
 }
 .idx-picks .pick:only-child {
   grid-column: 1/-1;
+}
+/* Where two abreast would cut their words, the selects stand one under the other */
+@media (max-width: 21.5rem) {
+  .idx-picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .idx-q.stuck,
 .idx-find.stuck {
@@ -241,6 +308,14 @@
 }
 .idx-row.is-open {
   background: var(--white);
+}
+/* Below the wide layout an open row is a white band from edge to edge; its words keep the column */
+@media (max-width: 61.99rem) {
+  .idx-row.is-open {
+    box-shadow:
+      calc(var(--gut) * -1) 0 0 var(--white),
+      var(--gut) 0 0 var(--white);
+  }
 }
 
 .idx-ids {
@@ -411,8 +486,15 @@
 .has-more .idx-ttl {
   cursor: pointer;
 }
+/* narrow phones, the CVE list: the weakness class always stands under the product, so every row has one shape.
+   (A write-up's date fits beside its system at these widths.) */
+@media (min-width: 21.51rem) and (max-width: 24rem) {
+  #published-cves .idx-prod small {
+    flex-basis: 100%;
+  }
+}
 /* where the expander would crowd the product (320 px, or a large default font) it takes its own line */
-@media (max-width: 24rem) {
+@media (max-width: 21.5rem) {
   .idx-in > .idx-prod {
     grid-column: 1/-1;
   }
@@ -479,6 +561,11 @@
 }
 .idx-detail .btn {
   margin-top: var(--s5);
+}
+@media (max-width: 39.99rem) {
+  .idx-detail .btn {
+    display: flex;
+  }
 }
 
 @media (min-width: 62rem) {
@@ -774,6 +861,22 @@
   font-size: var(--fs-ui);
   line-height: 1.5;
 }
+/* A phone: the number stands beside the name it numbers, not alone on a line above it */
+@media (max-width: 39.99rem) {
+  .steps-l li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .steps-l li::before {
+    margin: 0;
+    font-size: var(--fs-h4);
+    line-height: 1.15;
+  }
+  .steps-l li > p {
+    grid-column: 1/-1;
+  }
+}
 
 /* CARDS (arsenal, see-also). The same block as a home tile; a card may hold text and its own links. */
 .cards {
@@ -823,6 +926,12 @@
   position: relative;
   margin-top: var(--s3);
   align-self: flex-start;
+}
+/* phone: where the link takes two lines the last word is not left alone on the second */
+@media (max-width: 39.99rem) {
+  .card .link {
+    text-wrap: pretty;
+  }
 }
 .card .arr {
   position: absolute;
@@ -927,6 +1036,15 @@ a.card:focus-visible {
   letter-spacing: -0.03em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums lining-nums;
+}
+/* Two figures abreast on a phone; a lone last one takes the whole line, so its rule runs edge to edge */
+@media (min-width: 22.5rem) and (max-width: 39.99rem) {
+  .figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .figs > div:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
 }
 .figs-note {
   display: flex;

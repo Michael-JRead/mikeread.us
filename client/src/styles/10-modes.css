@@ -160,6 +160,64 @@
     }
   }
 }
+/* TOUCH. The big surfaces answer a press themselves, at once, and let go slowly: what a mouse sees on pointing. Without this
+   the browser lays a grey sheet over the whole poster. Links in text keep the browser's own flash. */
+@media (hover: none) {
+  .btn,
+  .chip,
+  .tab,
+  .tile,
+  .card,
+  .card a,
+  .lat-k,
+  .soc a,
+  .co-in,
+  .co-fix,
+  .menu summary,
+  .menu-panel a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tile:active h3 span {
+    background-size: 100% 0.08em;
+  }
+  .tile:active .arr,
+  a.card:active .arr {
+    translate: 0.3rem 0;
+  }
+  .tile[target]:active .arr {
+    translate: 0.22rem -0.22rem;
+  }
+  .tile:active .steps b:nth-child(3),
+  a.card:active .steps b:nth-child(3) {
+    translate: 0 -0.5rem;
+  }
+  .tile:active .file b {
+    clip-path: inset(0);
+  }
+  .card:has(h3 a:active) .arr {
+    translate: 0.3rem 0;
+  }
+  .card:has(h3 a[target]:active) .arr {
+    translate: 0.22rem -0.22rem;
+  }
+  /* At once, but not under a finger that is only starting to scroll */
+  :is(.tile, .card):active :is(h3 span, .arr, b) {
+    transition:
+      background-size 0s 60ms,
+      translate 0s 60ms,
+      clip-path 0s 60ms;
+  }
+  .tab:not([aria-selected="true"]):active {
+    background: var(--sand-d);
+  }
+  .soc a:active,
+  .menu summary:active {
+    color: var(--red-deep);
+  }
+  .on-dark .soc a:active {
+    color: var(--signal);
+  }
+}
 /* No wash: the row a link landed on is outlined until focus leaves it */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -189,6 +247,7 @@
     overflow-wrap: anywhere;
   }
   .nb,
+  .ext,
   .link span,
   .chip,
   .idx-idt a,
@@ -198,12 +257,42 @@
   }
   .idx-idt a,
   .ref-grp > h2,
-  .ref-cells b,
+  .ref-cells li,
+  .art-facts dd,
+  .cred li,
   .count span,
   h1,
   h2,
   h3 {
     overflow-wrap: anywhere;
+  }
+  /* Too narrow for two blocks side by side: the portrait takes the width and the count stands under it */
+  .home {
+    --pt: 1;
+    --pt-r: 1;
+    --step: 0px;
+  }
+  .rec .count {
+    width: auto;
+    padding-top: var(--s5);
+  }
+  .rec .count::before {
+    content: none;
+  }
+  /* Long certification names and an address keep their words whole */
+  .cred li,
+  .cred-base,
+  .ref-cells li {
+    padding-inline: var(--s4);
+  }
+  .cred li {
+    font-size: min(1.375rem, 8.5vw);
+  }
+  .art-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art-facts dd {
+    font-size: min(var(--fs-h4), 10.5vw);
   }
   .ref-row {
     grid-template-columns: minmax(0, 1fr);
@@ -218,15 +307,12 @@
   .art-copy {
     border-left: 0;
   }
-  .sv-k {
-    flex-wrap: wrap;
-    column-gap: 0.75rem;
+  /* The step's number back over its name, which then has the whole line */
+  .steps-l li {
+    display: block;
   }
-  .sv-k li {
-    flex: none !important;
-    width: auto !important;
-    min-width: 0 !important;
-    padding: 0 !important;
+  .steps-l li::before {
+    margin-bottom: var(--s2);
   }
 }
 
@@ -500,6 +586,21 @@
   }
   .hero > .wrap {
     min-height: 0;
+  }
+  /* Narrow paper: the count stands clear of the portrait and in one piece with its bar, since a page may end between them */
+  @media (max-width: 39.99rem) {
+    .rec {
+      break-inside: avoid;
+    }
+    .rec .count {
+      width: auto;
+      min-height: 0;
+      margin-top: 0;
+      padding-top: var(--s5);
+    }
+    .rec .count::before {
+      content: none;
+    }
   }
   .sv {
     display: block !important;

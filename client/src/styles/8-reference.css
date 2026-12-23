@@ -109,6 +109,12 @@
   font-size: var(--fs-min);
   line-height: 1.3;
 }
+/* phone: a full name of two lines is two even ones */
+@media (max-width: 39.99rem) {
+  .ref-cells span {
+    text-wrap: balance;
+  }
+}
 @media (min-width: 62rem) {
   .ref-grp {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -147,6 +153,16 @@
     grid-row: auto;
     margin-top: var(--s1);
     white-space: normal;
+  }
+}
+/* A degree likewise: degree, school, date */
+@media (max-width: 39.99rem) {
+  #education .ref-row:not(.ref-row--link) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #education .ref-meta {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 .ref-feed {

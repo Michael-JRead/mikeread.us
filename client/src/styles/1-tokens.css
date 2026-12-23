@@ -70,7 +70,11 @@
   --s7: 3rem;
   --s8: 4rem;
   --s9: 6rem;
-  --gut: clamp(1.25rem, 4.5vw, 4.5rem); /* page gutter */
+  --gut: max(
+    clamp(1.25rem, 4.5vw, 4.5rem),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  ); /* page gutter; never less than the notch of a phone on its side */
   --gap: 1.5rem; /* column gap of the 12-column grid */
   --max: 91rem; /* page measure, gutters included */
   --pad: clamp(4rem, 7.6vw, 7.5rem); /* band padding, home */

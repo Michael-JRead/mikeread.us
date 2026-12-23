@@ -124,6 +124,15 @@
     color: var(--ink);
   }
 }
+/* Below the wide layout the list is opened by a thumb: every line is a full target */
+@media (max-width: 61.99rem) {
+  .toc a {
+    padding-block: 0.7rem;
+  }
+  .toc a[aria-current]::before {
+    top: 1.02rem;
+  }
+}
 /* Inside the list's own scroll box, so the ring is never clipped */
 .toc :is(a, summary):focus-visible {
   outline-offset: -3px;
@@ -401,6 +410,7 @@
   overflow-wrap: anywhere;
 }
 .art-copy {
+  flex: none;
   min-width: 4.5rem;
   min-height: 2.75rem;
   padding: 0 var(--s4);
@@ -408,6 +418,7 @@
   border: 0;
   border-left: var(--hair) solid var(--stone-d);
   font: 600 0.9375rem/1 var(--sans);
+  white-space: nowrap;
   color: #fff;
   cursor: pointer;
 }
@@ -420,6 +431,17 @@
 .art-copy.done {
   background: var(--paper);
   color: var(--ink);
+}
+/* The caption and its button at reading size on a phone */
+@media (max-width: 39.99rem) {
+  .art-code figcaption,
+  .art-copy {
+    font-size: 1rem;
+  }
+  /* As wide as "Copied", so a press does not move the caption */
+  .art-copy {
+    min-width: 5.5rem;
+  }
 }
 .art-code pre {
   margin: 0;
@@ -435,6 +457,12 @@
   display: block;
   width: max-content;
   min-width: 100%;
+}
+/* The browser gives <code> its own typeface, on an iPhone Courier: this hands the block's to it */
+@media (max-width: 61.99rem) {
+  .art-code code {
+    font: inherit;
+  }
 }
 .art-code .l {
   display: block;

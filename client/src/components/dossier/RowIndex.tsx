@@ -56,11 +56,23 @@ function ToolBar({
                 ref={box}
                 type="search"
                 autoComplete="off"
+                // Phones: product names are not words to correct.
+                autoCorrect="off"
+                autoCapitalize="none"
+                enterKeyHint="search"
                 spellCheck={false}
                 placeholder={wide ? search.hint : search.shortHint}
                 value={q}
                 onChange={event => onSearch(event.target.value)}
                 onKeyDown={event => {
+                  // The list has followed the typing: this puts the phone's
+                  // keyboard away so that it can be seen.
+                  if (
+                    event.key === "Enter" &&
+                    !event.nativeEvent.isComposing &&
+                    matchMedia("(hover: none)").matches
+                  )
+                    event.currentTarget.blur();
                   if (event.key !== "Escape" || !q) return;
                   event.preventDefault();
                   onSearch("");

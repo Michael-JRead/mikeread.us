@@ -6,7 +6,8 @@ import { SITE_META } from "@/data/siteContent";
 /** client/public/assets/portrait-{width}.{avif,webp}: cut out, on a transparent ground. */
 const portrait = (type: "avif" | "webp") =>
   [520, 760, 1000].map(w => `/assets/portrait-${w}.${type} ${w}w`).join(", ");
-const SIZES = "(min-width:40rem) min(37.5vw,37rem), min(100vw,30rem)";
+const SIZES =
+  "(min-width:40rem) min(37.5vw,37rem), (min-width:30rem) 50vw, (min-width:16rem) 56vw, 100vw";
 
 export default function Hero() {
   // The largest thing on the first screen, so the build moves this to the <head>.

@@ -131,6 +131,15 @@ button.lat-k[aria-pressed="true"] .n {
     --g: 6px;
   }
 }
+/* The last row's name is not a button: it keeps the height of one, so all the rows have one rhythm */
+@media (max-width: 61.99rem) {
+  .lat-row--rest > .lat-k {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-bottom: 0;
+  }
+}
 @media (min-width: 62rem) {
   /* names hang to the left of their rows, so the squares themselves start on the column line */
   .lat-row--rest {

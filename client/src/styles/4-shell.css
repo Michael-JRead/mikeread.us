@@ -50,6 +50,7 @@
 }
 .logo::before {
   content: "";
+  flex: none;
   width: 0.875rem;
   height: 0.875rem;
   background: var(--red);
@@ -148,7 +149,8 @@
 .menu[open]::before {
   content: "";
   position: fixed;
-  inset: var(--nav) 0 0;
+  /* Past the lower edge: Safari shows the page under its floating bar, below where "fixed" ends */
+  inset: var(--nav) 0 -12rem;
   background: rgb(23 19 15/0.55);
 }
 .menu-panel {
@@ -157,6 +159,7 @@
   max-height: calc(100vh - var(--nav));
   max-height: calc(100dvh - var(--nav));
   overflow: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   padding: var(--s2) var(--gut) var(--s5);
@@ -182,6 +185,27 @@
 .menu-panel .btn {
   margin-top: var(--s5);
 }
+/* A phone on its side: the four rows and the button fit under the header without scrolling */
+@media (max-height: 30rem) {
+  .menu-panel {
+    padding-bottom: var(--s4);
+  }
+  .menu-panel a:not(.btn) {
+    min-height: 3rem;
+    font-size: 1.5rem;
+  }
+  .menu-panel .btn {
+    margin-top: var(--s4);
+  }
+}
+/* Safari on a phone sends a tap on the shade to the page only if the element under it looks pressable */
+.menu[open] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-panel {
+  cursor: auto;
+}
 @media (max-width: 61.99rem) {
   .nav,
   .top-cta {
@@ -192,6 +216,21 @@
   }
   .top > .wrap {
     gap: var(--s2);
+  }
+  /* A reader's large type on a narrow phone: the name grows as far as the line allows and stays clear of the menu */
+  .logo {
+    font-size: min(1.25rem, 8vw);
+  }
+}
+/* A phone on its side: two by two, so the button is on screen with them */
+@media (max-width: 61.99rem) and (min-width: 40rem) and (max-height: 28rem) {
+  .menu-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gap);
+  }
+  .menu-panel .btn {
+    grid-column: 1/-1;
   }
 }
 /* five items (once Blog is in the header) need more room: the full header starts at 70rem */
@@ -281,7 +320,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s2) var(--s6);
-  padding-block: var(--s6);
+  padding-block: var(--s6) max(var(--s6), env(safe-area-inset-bottom, 0px));
+}
+/* The name and the three marks keep to one row down to 22.5rem */
+@media (max-width: 39.99rem) {
+  .foot > .wrap {
+    column-gap: var(--s2);
+  }
 }
 .foot p {
   display: flex;
@@ -304,6 +349,12 @@
 }
 .foot .soc {
   margin-right: -0.5625rem;
+}
+/* On its own line under the name the first mark stands on the margin too */
+@media (max-width: 61.99rem) {
+  .foot .soc {
+    margin-left: -0.5625rem;
+  }
 }
 .foot-rss {
   display: inline-flex;

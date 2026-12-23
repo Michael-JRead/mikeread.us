@@ -50,22 +50,6 @@ export default function Company() {
         <div className="co-say">
           <p className="co-k">My company, Vaelith LLC, builds</p>
           <h2 id="co-h">Archsilient</h2>
-          <p className="co-claim">
-            When a document and the code disagree, the code settles it.
-          </p>
-          <p className="lead">
-            Archsilient reads your code, checks every document against it, then
-            builds your architecture diagram, secure baseline and threat model.
-          </p>
-          <a
-            className="link co-go"
-            href="https://www.vaelith.ai/"
-            target="_blank"
-            rel="noopener"
-          >
-            <span>See it at vaelith.ai</span>
-            <NewTabNote />
-          </a>
         </div>
         <div className="co-show">
           <input
@@ -119,6 +103,24 @@ export default function Company() {
               correct it.
             </span>
           </p>
+        </div>
+        <div className="co-why">
+          <p className="co-claim">
+            When a document and the code disagree, the code settles it.
+          </p>
+          <p className="lead">
+            Archsilient reads your code, checks every document against it, then
+            builds your architecture diagram, secure baseline and threat model.
+          </p>
+          <a
+            className="link co-go"
+            href="https://www.vaelith.ai/"
+            target="_blank"
+            rel="noopener"
+          >
+            <span>See it at vaelith.ai</span>
+            <NewTabNote />
+          </a>
         </div>
       </div>
     </section>

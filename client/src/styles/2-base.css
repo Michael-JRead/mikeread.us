@@ -95,6 +95,15 @@ h4 {
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
+/* A quick second press is a press, not a zoom. Two fingers still zoom. */
+a,
+button,
+summary,
+label,
+input,
+select {
+  touch-action: manipulation;
+}
 .lead {
   font-size: var(--fs-lead);
   line-height: 1.45;
@@ -162,6 +171,13 @@ h4 {
 @media (max-width: 39.99rem) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A link to a band brings its edge to the header's line: the half rem that keeps a heading clear
+   of the header (scroll-padding-top) would show as a strip of the band before it */
+@media (max-width: 61.99rem) {
+  main > section {
+    scroll-margin-top: -0.5rem;
   }
 }
 .band {
