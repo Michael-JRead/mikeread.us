@@ -4,7 +4,7 @@
 
 import { FINDINGS, PRODUCTS } from "virtual:cve-ledger";
 import {
-  BANDS,
+  bandCounts,
   bandOfId,
   bandOfScore,
   bandOfWord,
@@ -39,10 +39,10 @@ export const BY_PRODUCT = vendorCounts(FINDINGS, PRODUCTS);
 const bandsOf = (d: PublishedFinding) => cveIdsOf(d).map(id => bandOfId(d, id));
 
 /** The severities that occur, worst first, with their CVE IDs counted. */
-export const BY_BAND = BANDS.map(key => ({
+export const BY_BAND = bandCounts(FINDINGS).map(({ band: key, count }) => ({
   key,
-  count: FINDINGS.flatMap(bandsOf).filter(band => band === key).length,
-})).filter(({ count }) => count > 0);
+  count,
+}));
 
 /** The product a row counts under. The build checks that there is exactly one. */
 export const productOf = (d: PublishedFinding): VendorInfo =>

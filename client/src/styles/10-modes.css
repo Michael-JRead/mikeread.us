@@ -2,10 +2,12 @@
    MOTION RULES
    1 Words never move. A picture moves once, then stands still. Nothing loops, nothing follows the pointer or the scroll.
    2 Only transform, translate, opacity, clip-path, colour and outline are animated: nothing that changes layout.
+     (The severity bar fills by the size of a dark layer over it, which changes no layout either.)
    3 Every movement sits inside prefers-reduced-motion:no-preference. With reduced motion every state is simply there.
-   4 Nothing waits for a script to be revealed: a hidden start state exists only after Example.tsx has asked for it (.seq),
-      and only on screen, so print and no-script always get the finished picture.
-   There is exactly one scroll-triggered movement on the site: the route in the example drawing. Its pause is the story. */
+   4 Nothing waits for a script to be revealed: a hidden start state exists only after a component has asked for it,
+      and only while it is below the screen, so print and no-script always get the finished picture.
+   Two pictures move when they are first met, both on the home page: the severity bar fills, and the document in the
+   company's example goes out of date. */
 @media (prefers-reduced-motion: no-preference) {
   .btn {
     transition:
@@ -158,30 +160,6 @@
     }
   }
 }
-/* the route: drawn once, when 40% of the drawing is first on screen */
-@media screen and (prefers-reduced-motion: no-preference) {
-  /* The transitions belong to .in: the start state is there at once */
-  .seq .run {
-    transform-box: fill-box;
-    transform-origin: 0 0;
-  }
-  .seq.in .run {
-    transition: transform var(--dur, var(--t-draw)) var(--e-inout)
-      var(--at, 0ms);
-  }
-  .seq:not(.in) .run {
-    transform: scaleX(0);
-  }
-  .seq:not(.in) .run--y {
-    transform: scaleY(0);
-  }
-  .seq.in .land {
-    transition: opacity var(--t-state) linear var(--at, 0ms);
-  }
-  .seq:not(.in) .land {
-    opacity: 0;
-  }
-}
 /* No wash: the row a link landed on is outlined until focus leaves it */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -239,6 +217,16 @@
   }
   .art-copy {
     border-left: 0;
+  }
+  .sv-k {
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+  }
+  .sv-k li {
+    flex: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
   }
 }
 
@@ -344,14 +332,47 @@
   .count strong {
     color: CanvasText;
   }
-  .d,
+  .rec {
+    --off: var(--stone);
+  }
+  /* The bar is a picture on its own ink ground: it keeps its reds; every figure takes the system's
+     text colour */
+  .sv-bar {
+    forced-color-adjust: none;
+    background: #17130f;
+    outline: 1px solid CanvasText;
+  }
+  .sv-alt i::before,
+  .sv-alt i::after,
+  .sv-k b,
+  [data-sv] .sv-k a:not(.on) b {
+    color: CanvasText;
+  }
+  .sv-k a.on > span:not(.vh) {
+    text-decoration-color: Highlight;
+  }
   .lat,
   .steps,
-  .file {
+  .file,
+  .co-art {
     forced-color-adjust: none;
   }
-  .d {
-    background: #f2ede4;
+  .co-art {
+    outline: 1px solid CanvasText;
+  }
+  .co-in {
+    -webkit-appearance: auto;
+    appearance: auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: var(--s3) 0.5rem 0 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+  /* The system's own checkbox, with the ring clear of it */
+  .co-in:focus-visible {
+    outline-offset: 3px;
   }
   .lat {
     background: #17130f;
@@ -450,8 +471,7 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .mast-pic,
-  .rec-pic {
+  .mast-pic {
     max-width: 22rem;
   }
   /* The masthead and its lattice fit the first sheet */
@@ -481,11 +501,39 @@
   .hero > .wrap {
     min-height: 0;
   }
+  .sv {
+    display: block !important;
+    max-width: 34rem;
+  }
+  /* On paper the bar is a picture with its four words; the link follows it */
+  .sv-all {
+    display: inline-block;
+  }
+  .sv-bar i,
+  .co-code,
+  .co-doc {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .co-in,
+  .co-fix {
+    display: none;
+  }
+  .co-show {
+    max-width: 26rem;
+  }
+  .co-art {
+    break-inside: avoid;
+  }
+  /* Paper shows the example as found; a checkbox is nothing there */
+  .co-doc {
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
+  }
   .hero-pt,
   .rec,
   .rec .count::before,
   .lat .b,
-  .d,
   .steps b,
   .file i,
   .file b,
@@ -509,11 +557,6 @@
   h3,
   h4 {
     break-after: avoid;
-  }
-  .run,
-  .land {
-    transform: none !important;
-    opacity: 1 !important;
   }
   .idx-detail[hidden] {
     display: grid !important;

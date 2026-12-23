@@ -187,6 +187,20 @@ export function idCountOf(rows: PublishedFinding[]): number {
   return rows.reduce((n, d) => n + cveIdsOf(d).length, 0);
 }
 
+export interface BandCount {
+  band: Band;
+  count: number;
+}
+
+/** The severity bands that occur, most severe first, with their CVE ID counts. */
+export function bandCounts(rows: PublishedFinding[]): BandCount[] {
+  const bands = rows.flatMap(d => cveIdsOf(d).map(id => bandOfId(d, id)));
+  return BANDS.map(band => ({
+    band,
+    count: bands.filter(b => b === band).length,
+  })).filter(({ count }) => count > 0);
+}
+
 export interface VendorCount {
   vendor: VendorInfo;
   count: number;

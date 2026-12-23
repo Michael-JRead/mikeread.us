@@ -1,9 +1,9 @@
-/* ---------- 5 PICTURES: the numeral, the lattice, the drawing language ---------- */
-/* One rule under all of them: a red square is one thing he found. The logo mark, a lattice block, the actor in the
-   drawing, the current job and the current section marker are the same square. Red appears once per picture.
+/* ---------- 5 PICTURES: the numeral, the lattice, the pictures in the tiles ---------- */
+/* One rule under all of them: a red square is one thing he found. The logo mark, a lattice block, the current
+   job and the current section marker are the same square. Red appears once per picture.
    Rectangles only. No circles, diagonals, rounded corners, shadows or gradients. */
 
-/* COUNT. A figure and its unit on one baseline: <h2 class="count"><strong>68</strong> <span>published CVE IDs</span></h2>
+/* COUNT. A figure and its unit on one baseline: <h2 class="count"><strong>68</strong> <span>published CVEs</span></h2>
    The numeral's box is trimmed to the digits (line-height = digit height), so alignment is exact. */
 :root {
   --num: clamp(4rem, 20.5vw, 7.5rem);
@@ -36,7 +36,9 @@
   font-size: min(1em, calc(var(--num) * 0.3));
   margin-bottom: -0.15em;
 }
-.count[data-digits="3"] strong {
+/* The answer laid over the count on the home page (.sv-alt) keeps to its size */
+.count[data-digits="3"] strong,
+.count[data-digits="3"] .sv-alt b {
   font-size: calc(var(--num) * 0.8);
 }
 
@@ -45,7 +47,7 @@
      <div class="lat-row"><p|button class="lat-k">Name</p> <ul class="lat-run"><li class="b"></li>…</ul></div>
      <div class="lat-row lat-row--rest"><p class="lat-k">19 more products</p> <div class="lat-tail"><ul class="lat-cl" aria-label="Product">…</ul>…</div></div>
    One spacing rule replaces a legend: squares that touch (one gap) are the same product; squares set apart are different products.
-   One colour rule: red = counted and shown, outline = filtered out (.off, inner pages only). No tint ever means anything. */
+   One colour rule: red = counted and shown, outline = filtered out (.off). No tint ever means anything. */
 .lat {
   --g: 4px;
   container-type: inline-size;
@@ -151,55 +153,6 @@ button.lat-k[aria-pressed="true"] .n {
     top: calc((var(--b) - max(var(--b), 1.5rem)) / 2);
     margin: 0;
   }
-}
-
-/* DRAWING (inline SVG, class "d"). An 8-unit grid: every x, y, width and height is a multiple of 8.
-   A block is a thing. A 24 square is whoever is acting. An 8-thick bar is a route.
-   Two strokes only: the 8 route, and a 2 px dashed 8/8 outline that means "should be here and is not".
-   Type: the sans at 700, 20 for labels. A label sits inside its block 24 from the left edge, or under the thing it names. */
-.d {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.d text {
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-  fill: var(--ink);
-}
-.d .on-ink {
-  fill: #fff;
-}
-.d .t-end {
-  text-anchor: end;
-}
-.d .t-mid {
-  text-anchor: middle;
-}
-.f-white {
-  fill: var(--white);
-}
-.f-ink {
-  fill: var(--ink);
-}
-.f-red {
-  fill: var(--red);
-}
-.f-stone {
-  fill: var(--stone);
-}
-.f-stone-d {
-  fill: var(--stone-d);
-}
-.d .absent {
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 2;
-  stroke-dasharray: 8 8;
-  stroke-dashoffset: 4;
 }
 
 /* STEPS and FILE: the two tile pictures, built from boxes so their words keep their size at every width. */

@@ -13,15 +13,16 @@ declare module "virtual:cve-ledger" {
   export const PRODUCTS: VendorInfo[];
 }
 
-/**
- * The ledger as a picture, for the home page and the ledger's masthead, and the
- * CVE from @/data/featured with its score.
- */
+/** The ledger as a picture, for the ledger's masthead. */
 declare module "virtual:record" {
-  import type { ExampleCve } from "@/data/featured";
   import type { LatticeModel } from "@/data/lattice";
   export const RECORD: LatticeModel;
-  export const EXAMPLE: ExampleCve;
+}
+
+/** CVE IDs per severity band, for the home page. */
+declare module "virtual:severity" {
+  import type { BandCount } from "@/data/cve";
+  export const SEVERITY: BandCount[];
 }
 
 /** The last synced Hack The Box figures, for /hackthebox. */

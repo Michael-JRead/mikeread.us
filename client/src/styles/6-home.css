@@ -1,6 +1,6 @@
 /* ---------- 6 HOME: six sections, one axis ----------
-   The page has one vertical axis: the line where column 8 starts. The portrait's left edge, the first lattice square,
-   the example's heading, the second tile and the closing button all stand on it. */
+   The page has one vertical axis: the line where column 8 starts. The portrait's left edge, the link beside the
+   severity bar, the company's example, the second tile and the closing button all stand on it. */
 
 /* 1 HERO. Three flat blocks that interlock: paper (the claim), sand (the portrait), ink (the count).
    The count is not a second mention: it is the heading of the section below. On a desktop screen at least 40rem tall
@@ -144,45 +144,19 @@
   }
 }
 
-/* 2 RECORD. The count, one sentence, one link, the lattice. */
+/* 2 RECORD. The count and its severity bar. */
 /* /#offensive-security lands on the count, which stands above its own section */
 .rec {
   position: relative;
   scroll-margin-top: var(--step);
 }
-.rec > .wrap {
-  padding-bottom: var(--pad);
-}
 .rec .count {
   grid-column: 1/-1;
   padding-top: var(--s5);
 }
-.rec-say {
-  grid-column: 1/-1;
-  margin-top: var(--s6);
-}
-.rec-say .lead {
-  max-width: 25rem;
-}
-.rec-say .link {
-  margin-top: var(--s3);
-}
-.rec-pic {
-  position: relative;
-  grid-column: 1/-1;
-  margin-top: var(--s6);
-}
-/* Pointer only: the picture leads where "See every CVE" leads */
-.rec-pic > a {
-  position: absolute;
-  inset: 0;
-}
 @media (min-width: 40rem) {
   .rec .count {
     padding-top: var(--s7);
-  }
-  .rec-pic {
-    max-width: 34rem;
   }
 }
 @media (min-width: 62rem) {
@@ -190,23 +164,9 @@
     grid-column: 1/8;
     padding-top: var(--pad);
   }
-  .rec-say {
-    grid-column: 1/6;
-    margin-top: var(--s8);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-  .rec-pic {
-    grid-column: 8/13;
-    margin-top: var(--s8);
-    max-width: none;
-  }
 }
 @media (min-width: 62rem) and (min-height: 40rem) {
-  /* Min-height: it grows downwards if the reader's text spacing wraps the
-     words */
+  /* Min-height: it grows downwards if the reader's text spacing wraps the words */
   .rec .count {
     position: relative;
     z-index: 1;
@@ -223,63 +183,690 @@
     background: var(--ink);
   }
 }
-
-/* 3 EXAMPLE. One CVE as a picture: heading, one sentence, one link. */
-.ex > .wrap {
-  row-gap: var(--s7);
-  align-items: center;
+/* 3 SEVERITY. The count is a readout and the bar under it is its level: one flat bar for every CVE, cut by severity, each part as wide as its
+   share. Under each part stand its count, in that part's red, and its word: one link to that part of the list (with the script, a press on the part
+   itself is passed to that link). Point at a part, hold a finger on it or slide along it, or
+   move the keyboard to its word, and the numeral above answers in place (16 critical CVEs): that part, its word's underline and the numeral
+   are the only lit things, the small count under the part goes out, so no number is said twice. Let go and it reads 68 again. The heading's
+   own text never changes and stays in the accessibility tree (it is only made transparent): the answer is a second line laid over it, hidden
+   from assistive technology, whose links carry the counts. The answer's figure is drawn by CSS from data-n, in tabular figures, in a box as
+   wide as the total, so the words beside it never move. Every rule for the answering state is for screens: paper shows the page at rest. */
+[data-b="critical"],
+[data-sv="critical"] {
+  --c: var(--r4);
 }
-.ex-say,
-.ex-pic {
-  grid-column: 1/-1;
+[data-b="high"],
+[data-sv="high"] {
+  --c: var(--r3);
 }
-.ex-say h2 {
-  max-width: 10em;
+[data-b="medium"],
+[data-sv="medium"] {
+  --c: var(--r2);
 }
-.ex-say .lead {
-  margin-top: var(--s5);
-  max-width: 28rem;
-  text-wrap: balance;
+[data-b="low"],
+[data-sv="low"] {
+  --c: var(--r1);
 }
-.ex-say .link {
-  margin-top: var(--s3);
+[data-b="unrated"],
+[data-sv="unrated"] {
+  --c: var(--stone);
 }
-.cve--tall {
-  display: none;
-  max-width: 23rem;
+/* A part that is not the one being pointed at */
+.rec {
+  --off: var(--stone-d);
 }
-@media (max-width: 39.99rem) {
-  .cve--wide {
-    display: none;
+@media (prefers-contrast: more) {
+  .rec {
+    --off: var(--stone);
   }
-  .cve--tall {
-    display: block;
+}
+.sv-h {
+  display: grid;
+  align-content: end;
+}
+.count .sv-now {
+  grid-area: 1/1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 0.38em;
+  row-gap: var(--s4);
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+}
+.count .sv-alt {
+  visibility: hidden;
+}
+.sv-alt b {
+  position: relative;
+  font-size: var(--num);
+  font-weight: 850;
+  line-height: 0.727;
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+/* The box: as wide as the total */
+.sv-alt b::before {
+  content: attr(data-t);
+  visibility: hidden;
+}
+/* Tabular: a narrow 1 fills its place, so 16 and 13 stand as wide as 68 */
+.sv-alt i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  font-style: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* The figure, dark, and over it the same figure in its part's red */
+.sv-alt i::before {
+  content: attr(data-n);
+  color: var(--stone-d);
+}
+.sv-alt i::after {
+  content: attr(data-n);
+  position: absolute;
+  inset: 0 auto 0 0;
+  color: var(--c);
+}
+/* A count with fewer digits keeps to the right of the box, as on any readout: its last digit stands
+   where the 8 stood */
+.sv-alt .r {
+  inset: 0 0 0 auto;
+}
+.sv {
+  --h: 1.5rem;
+  --cap: 0.5rem;
+  --kb: 1.5rem;
+  --kp: 0.625rem;
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--s6);
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sv-bar,
+.sv-k {
+  display: flex;
+  gap: var(--rule);
+  list-style: none;
+}
+.sv-bar {
+  height: var(--h);
+}
+.sv-bar i {
+  position: relative;
+  flex: var(--n) 1 0;
+  background-color: var(--c);
+}
+/* A hand only once the script that makes a part open its list has run */
+.sv-js .sv-bar i {
+  cursor: pointer;
+}
+/* The part a thumb can find: 44 px tall */
+.sv-bar i::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--h) - 2.75rem) / 2) -1px;
+}
+/* The cap: the part being pointed at stands taller; the block itself never moves */
+.sv-bar i::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: var(--cap);
+  background: inherit;
+  transform: scaleY(0);
+  transform-origin: 0 100%;
+}
+/* the words: each label stands on the left edge of its part, the last one ends with the bar. The one before the last has what the last one leaves:
+   with room it stands on its part's left edge like the others; without, its word ends just before the last one and its count alone keeps to the part's edge */
+/* Min-width: if the reader's own spacing makes a word wider than its part, the next one moves along
+   instead of being run into */
+.sv-k li {
+  flex: 0 1 auto;
+  display: flex;
+  width: calc((100% - (var(--k) - 1) * var(--rule)) * var(--n) / var(--t));
+  min-width: max-content;
+  padding-right: 0.375rem;
+}
+.sv-k:not(.sv-flow) li:nth-last-child(2):not(:first-child) {
+  position: relative;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  justify-content: flex-end;
+}
+/* Takes the room there is, so the word stands left; with no room it is nothing and the word keeps
+   right */
+.sv-k:not(.sv-flow) li:nth-last-child(2):not(:first-child)::after {
+  content: "";
+  flex: 1 1 0;
+}
+.sv-k li:last-child:not(:first-child) {
+  flex: none;
+  justify-content: flex-end;
+  padding: 0 0 0 var(--s2);
+}
+/* .sv-flow, set by the build when the last parts are too thin for that or there are five: every
+   label in order, on its part's edge while there is room, never run into */
+.sv-flow li:last-child:not(:first-child) {
+  flex: 0 1 auto;
+}
+.sv-k a {
+  flex: none;
+  display: grid;
+  justify-items: start;
+  margin-inline: -0.5rem;
+  padding: var(--kp) 0.5rem 0.375rem;
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-touch-callout: none;
+}
+/* The last count stands over its own part */
+.sv-k li:last-child:not(:first-child) a {
+  justify-items: end;
+}
+.sv-k b {
+  font-size: var(--kb);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--c);
+}
+/* Keeps the count's line in the link */
+.sv-k:not(.sv-flow) li:nth-last-child(2):not(:first-child) a::before {
+  content: attr(data-n);
+  font-size: var(--kb);
+  font-weight: 800;
+  line-height: 1;
+  visibility: hidden;
+}
+/* The count itself: on its part's left edge, wherever the word had to go */
+.sv-k:not(.sv-flow) li:nth-last-child(2):not(:first-child) b {
+  position: absolute;
+  top: var(--kp);
+  left: 0;
+}
+.sv-k a > span:not(.vh) {
+  text-decoration: underline transparent var(--bar);
+  text-underline-offset: 0.36em;
+}
+.sv-k a:focus-visible {
+  outline-offset: -3px;
+}
+.sv-all {
+  justify-self: start;
+  margin-top: var(--s2);
+}
+@media (hover: hover) {
+  .sv-k a:hover > span {
+    text-decoration-color: var(--c);
+  }
+}
+@media screen {
+  [data-sv] .sv-now:not(.sv-alt) {
+    opacity: 0;
+  }
+  /* Opacity, not visibility: the heading keeps its name */
+  [data-sv] .sv-alt {
+    visibility: visible;
+  }
+  .sv-bar .on::after {
+    transform: none;
+  }
+  [data-sv] .sv-bar i:not(.on) {
+    background-color: var(--off);
+  }
+  .sv-k .on b {
+    opacity: 0;
+  }
+  /* The active count has gone up into the numeral; the others go quiet */
+  [data-sv] .sv-k a:not(.on) b {
+    color: var(--stone);
+  }
+  .sv-k a.on > span:not(.vh) {
+    text-decoration-color: var(--c);
+  }
+}
+@media (max-width: 31.99rem) {
+  /* phones: no room for the word on its part's edge, so the last two labels both read from the right: count and word share one edge */
+  .sv-k:not(.sv-flow) li:nth-last-child(2):not(:first-child) a {
+    justify-items: end;
+  }
+  .sv-k:not(.sv-flow) li:nth-last-child(2):not(:first-child) a::before {
+    content: none;
+  }
+  .sv-k:not(.sv-flow) li:nth-last-child(2):not(:first-child) b {
+    position: static;
+  }
+}
+@media (max-width: 22.49rem) {
+  .sv-k a {
+    font-size: 1rem;
+  }
+  .sv-flow li {
+    padding-right: 0.125rem;
+  }
+}
+@media (min-width: 40rem) {
+  .sv {
+    --h: 1.75rem;
+    margin-top: var(--s7);
   }
 }
 @media (min-width: 62rem) {
-  .ex-pic {
-    grid-column: 1/8;
-    grid-row: 1;
+  /* desktop: the bar is as wide as the count's own block and ends where the portrait began; the one link to the list stands on the page axis, on the bar's line */
+  /* Close under the numeral: a readout and its level */
+  .sv {
+    --h: 2.25rem;
+    --cap: 0.625rem;
+    --kp: 0.75rem;
+    --kb: clamp(1.5rem, 2.1vw, 1.875rem);
+    grid-template-columns: subgrid;
+    margin-top: var(--gap);
   }
-  .ex-say {
+  .sv-bar,
+  .sv-k {
+    grid-column: 1/8;
+  }
+  /* Its 44 px target reaches past the bar's line without making the line taller */
+  .sv-all {
     grid-column: 8/13;
     grid-row: 1;
+    align-self: center;
+    margin: -0.5rem 0;
+  }
+  .sv-k a {
+    font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
   }
 }
-@media (min-width: 62rem) and (max-width: 79.99rem) {
-  .cve--wide {
-    display: none;
+@property --f {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* answers at once, lets go slowly: the part being pointed at lights and rises in a moment; what the hand has left takes its time */
+  .sv-bar i {
+    transition: background-color var(--t-move);
   }
-  .cve--tall {
-    display: block;
-    margin-inline: auto;
+  .sv-bar i::after {
+    transition: transform var(--t-move) var(--e-out);
+  }
+  [data-sv] .sv-bar i:not(.on) {
+    transition-duration: var(--t-show);
+  }
+  .sv-bar .on,
+  .sv-bar .on::after {
+    transition-duration: var(--t-press);
+  }
+  .sv-k a > span,
+  .sv-k b {
+    transition:
+      text-decoration-color var(--t-state),
+      color var(--t-state);
+  }
+  /* The red rises through the figure from a third of the way up; the dark figure under it is whole
+     from the first frame */
+  .sv-alt .go::after {
+    animation: sv-up var(--t-state) var(--e-out);
+  }
+  /* first meeting, only when the bar starts below the first screen: a dark track, cut like the bar, that fills once from the left as soon as half of it is in view */
+  .sv-wait i {
+    background-color: var(--off);
+  }
+  /* The dark layer reaches 1px past its part, so none of the colour under it shows at the edge */
+  .sv-fill i {
+    transition: none;
+    background-image: linear-gradient(var(--off), var(--off));
+    background-repeat: no-repeat;
+    background-position: calc(100% + 1px) 0;
+    background-size: calc(
+        100% + 1px - clamp(0, (var(--f) * var(--t) - var(--a)) / var(--n), 1) *
+          100%
+      )
+      100%;
+  }
+  .sv-fill {
+    animation: sv-fill var(--t-draw) var(--e-inout);
+  }
+}
+@keyframes sv-up {
+  from {
+    clip-path: inset(64% -10% -10%);
+  }
+  to {
+    clip-path: inset(-10%);
+  }
+}
+@keyframes sv-fill {
+  from {
+    --f: 0;
+  }
+}
+
+/* 3a COMPANY. The product in one wrong digit, on the page's own ground. Left of the axis the names, set large; on the axis the picture: the code
+   is an ink slab, a document the white sheet under it, and their two numbers meet at the seam, digit under digit, so the one that differs is
+   found without reading. One native checkbox corrects it and brings it back, with no script: the code's 5 comes down out of the seam and pushes
+   the 6 out of the sheet. Only that digit moves; no word moves; the section keeps one height in both states. */
+.co {
+  --co-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.2 5 9l5-6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+  padding-top: var(--pad);
+}
+/* The record band ends here: room under the bar before the ground changes */
+.rec > .wrap {
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+.co > .wrap {
+  row-gap: var(--s7);
+}
+.co-say,
+.co-show {
+  grid-column: 1/-1;
+}
+.co-say {
+  container-type: inline-size;
+}
+.co-k {
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.co h2 {
+  font-size: var(--fs-page);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  margin: var(--s3) 0 0 -0.02em;
+}
+/* The name is the widest line of its block: one line at every width and every default type size; it
+   may break only when a reader's own letter spacing widens it */
+@supports (width: 1cqw) {
+  .co h2 {
+    font-size: clamp(min(2.5rem, 15cqw), 18.4cqw, 9rem);
+    overflow-wrap: anywhere;
+  }
+  .co-k {
+    font-size: clamp(var(--fs-ui), 5.6cqw, var(--fs-h4));
+  }
+}
+.co-claim {
+  margin-top: var(--s6);
+  max-width: 17em;
+  font-size: var(--fs-h3);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.co .lead {
+  margin-top: var(--s4);
+  max-width: 24em;
+}
+.co-go {
+  display: inline-block;
+  margin-top: var(--s5);
+}
+.co-show {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  container-type: inline-size;
+}
+.co-art {
+  grid-column: 1/-1;
+  --co-p: clamp(0.75rem, 5cqw, 2rem);
+  --cell: calc((100cqw - 2 * var(--co-p)) / 4);
+  --fs: calc(var(--cell) * 1.62);
+  font-size: min(21vw, 11.5rem);
+}
+@supports (width: 1cqw) {
+  .co-art {
+    font-size: var(--fs);
+  }
+}
+.co-code,
+.co-doc {
+  padding: var(--s4) var(--co-p);
+  font-size: 1em;
+}
+.co-code {
+  padding-bottom: 0.05em;
+  background: var(--ink);
+  color: #fff;
+}
+.co-doc {
+  padding-top: 0.05em;
+  background: var(--white);
+}
+.co-art p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--s5);
+  font: 500 var(--fs-min) / 1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+/* The words that explain the picture stand as large as the company line across the axis */
+.co-art p b,
+.co-st {
+  font: 750 var(--fs-h4) / 1.15 var(--sans);
+  letter-spacing: -0.02em;
+}
+.co-code p {
+  flex-wrap: wrap-reverse;
+  padding-bottom: var(--s3);
+}
+.co-doc p {
+  padding-top: var(--s3);
+}
+/* A narrow picture stacks both pairs of words together, the file names outermost */
+@container (max-width:27.5rem) {
+  .co-art p {
+    flex-flow: column;
+  }
+  .co-code p {
+    flex-flow: column-reverse;
+  }
+}
+/* The first and last digit end on the edges of the words above and below them */
+.co-n {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font: 700 1em/0.8 var(--mono);
+  font-variant-numeric: lining-nums;
+  margin-inline: calc(var(--cell) * -0.06) calc(var(--cell) * -0.135);
+}
+/* Centred, not set by line height: a reader's own line spacing leaves each digit in its window */
+.co-n b {
+  display: grid;
+  align-content: center;
+  box-sizing: content-box;
+  height: 0.8em;
+  font-weight: inherit;
+  overflow: hidden;
+}
+.co-n .co-w {
+  display: block;
+}
+/* Its window opens at the seam itself, so the 5 comes straight out of the slab */
+.co-w {
+  margin-top: -0.05em;
+  padding-top: 0.05em;
+}
+.co-w i {
+  display: grid;
+  align-content: center;
+  height: 0.8em;
+  font-style: normal;
+  translate: 0 -100%;
+}
+.co-w i:first-child {
+  translate: 0 calc(-100% - 0.06em);
+}
+.co-w i + i {
+  color: var(--red);
+}
+.co-st {
+  display: grid;
+}
+.co-st span {
+  grid-area: 1/1;
+}
+.co-st span:first-child {
+  color: var(--red);
+}
+.co-st span + span {
+  visibility: hidden;
+}
+.co-in:checked ~ .co-art .co-w i {
+  translate: 0;
+}
+.co-in:checked ~ .co-art .co-st span {
+  visibility: hidden;
+}
+.co-in:checked ~ .co-art .co-st span + span {
+  visibility: visible;
+}
+/* the control: the box is the checkbox itself, 44 px with its edge drawn inside; red while there is something to press, ink and ticked once done */
+.co-in {
+  -webkit-appearance: none;
+  appearance: none;
+  grid-area: 2/1;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: var(--s3) 0 0 -0.5rem;
+  border: 0.5rem solid transparent;
+  background: var(--white) padding-box;
+  box-shadow: inset 0 0 0 var(--rule) var(--red);
+  cursor: pointer;
+}
+.co-in:checked {
+  background: var(--ink) var(--co-tick) center/70% no-repeat padding-box;
+  box-shadow: none;
+}
+.co-in:focus-visible {
+  outline-offset: -0.375rem;
+}
+.co-fix {
+  grid-area: 2/2;
+  justify-self: start;
+  margin-top: var(--s3);
+  padding: 0.75rem var(--s4) 0.75rem 0.25rem;
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The label also lies over the picture: pressing the wrong digit corrects it. No new tab stop, and
+   a finger that starts there still scrolls */
+.co-fix::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 3.5rem;
+}
+.co-eg {
+  grid-column: 1/-1;
+  font-size: var(--fs-min);
+  font-weight: 500;
+}
+/* With a reader's wide spacing these words wrap; the label never does */
+@container (min-width:16.5rem) {
+  .co-eg {
+    grid-area: 2/3;
+    margin-top: var(--s3);
+    text-align: right;
+  }
+}
+@media (min-width: 30rem) and (max-width: 47.99rem) {
+  .co-show {
+    max-width: 30rem;
+  }
+}
+@media (min-width: 48rem) {
+  /* The names start on the slab's top edge; the link ends on the sheet's lower edge */
+  .co-say {
+    grid-column: 1/8;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 var(--s5) calc(var(--s3) + 3.09rem) 0;
+  }
+  .co-k {
+    margin-top: -0.16em;
+  }
+  .co-claim {
+    margin-top: auto;
+    padding-top: var(--s6);
+  }
+  .co-show {
+    grid-column: 8/13;
+    align-self: start;
+  }
+}
+/* A narrow column: the file name and its line number keep to one line */
+@media (min-width: 48rem) and (max-width: 61.99rem) {
+  .co-art {
+    --co-p: 0.75rem;
+  }
+}
+@media (min-width: 62rem) {
+  @supports (width: 1cqw) {
+    .co h2 {
+      font-size: clamp(2.5rem, 14.6cqw, 9rem);
+    }
+  }
+}
+@media (hover: hover) {
+  .co-in:hover,
+  .co-fix:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule);
+    text-underline-offset: 0.3em;
+  }
+  .co-in:not(:checked):hover {
+    box-shadow: inset 0 0 0 var(--bar) var(--red);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .co-w i {
+    transition: translate var(--t-show) var(--e-out);
+  }
+  /* The word changes as the digit lands, not before */
+  .co-st span {
+    transition: visibility 0s calc(var(--t-show) * 0.4);
+  }
+  .co-in {
+    transition:
+      box-shadow var(--t-press),
+      background-color var(--t-press);
+  }
+}
+/* Set by Company.tsx while the picture waits below the first screen: the document still agrees,
+   then goes out of date once */
+@media screen {
+  .co-was .co-w i {
+    translate: 0;
+  }
+  .co-was .co-st span {
+    visibility: hidden;
   }
 }
 
 /* 4 TILES. Two posters, each one link, split on the page axis. Each has a label, a claim, an arrow and a picture standing on its bottom edge. */
-.tiles {
-  padding-top: 0;
-}
 .tiles > .wrap {
   row-gap: var(--gap);
 }

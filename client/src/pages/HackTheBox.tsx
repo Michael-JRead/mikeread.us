@@ -53,7 +53,7 @@ export default function HackTheBox() {
             <a className="card on-dark" href="/offensive-security/" data-vt="">
               <span className="tile-k">Research</span>
               <h3>
-                {`${cveIdCount} published CVE IDs in ${productCount} `}
+                {`${cveIdCount} published CVEs in ${productCount} `}
                 <span className="nb">open-source</span> products
               </h3>
               <ArrowGo />

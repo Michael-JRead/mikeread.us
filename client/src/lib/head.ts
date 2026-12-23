@@ -154,7 +154,7 @@ export const PAGES: PageHead[] = [
     path: "/offensive-security",
     modules: ["src/pages/OffensiveSecurity.tsx"],
     title: TITLES.offensiveSecurity,
-    description: `${cveIdCount} published CVE IDs in ${productCount} open-source products, including ${namedProducts}, each linked to its public record.`,
+    description: `${cveIdCount} published CVEs in ${productCount} open-source products, including ${namedProducts}, each linked to its public record.`,
     priority: "0.9",
   },
   {

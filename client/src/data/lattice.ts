@@ -72,7 +72,7 @@ export function cveLattice(
           clusters: rest.map(p => p.blocks),
         }
       : undefined,
-    summary: `${total} published CVE IDs in ${plural(products.length, "product", "products")}, one block each: ${products
+    summary: `${total} published CVEs in ${plural(products.length, "product", "products")}, one block each: ${products
       .map(p => `${p.label} ${p.blocks.length}`)
       .join(", ")}.`,
   };

@@ -9,7 +9,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
-import { ledgerData, record, siteFacts } from "../client/src/data/facts";
+import {
+  ledgerData,
+  record,
+  severityCounts,
+  siteFacts,
+} from "../client/src/data/facts";
 import { htbSnapshot } from "../client/src/lib/htb";
 
 const HTB_STATS = path.resolve(
@@ -24,10 +29,8 @@ const MODULES: Record<string, () => Exports> = {
     const { findings, products } = ledgerData();
     return { FINDINGS: findings, PRODUCTS: products };
   },
-  "virtual:record": () => {
-    const { lattice, example } = record();
-    return { RECORD: lattice, EXAMPLE: example };
-  },
+  "virtual:record": () => ({ RECORD: record() }),
+  "virtual:severity": () => ({ SEVERITY: severityCounts() }),
   "virtual:htb-snapshot": () => ({ SNAPSHOT: htbSnapshot(htbStats()) }),
   "virtual:site-facts": () => {
     const { products: _p, cveIds: _c, ...counts } = siteFacts();
@@ -44,7 +47,7 @@ export function siteData(): Plugin {
   return {
     name: "site-data",
     buildStart() {
-      // A bad row, example or snapshot fails the build even if no page uses it.
+      // A bad row or snapshot fails the build even if no page uses it.
       record();
       htbSnapshot(htbStats());
     },

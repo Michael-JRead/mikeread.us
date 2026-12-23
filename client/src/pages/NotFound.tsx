@@ -23,7 +23,7 @@ export default function NotFound({ path }: Pick<PageProps, "path">) {
             </li>
             <li>
               <a href="/offensive-security/">
-                {`${cveIdCount} published CVE IDs`}
+                {`${cveIdCount} published CVEs`}
               </a>
             </li>
             <li>

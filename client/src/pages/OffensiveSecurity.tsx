@@ -25,7 +25,7 @@ export default function OffensiveSecurity() {
               id="page-h"
               data-digits={String(cveIdCount).length}
             >
-              <strong>{cveIdCount}</strong> <span>published CVE&nbsp;IDs</span>
+              <strong>{cveIdCount}</strong> <span>published CVEs</span>
             </h1>
             <p className="lead">
               {`Security flaws I found in ${productCount} `}

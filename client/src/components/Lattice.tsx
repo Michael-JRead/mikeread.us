@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { LatticeModel, LatticeRow } from "@/data/lattice";
 import { plural } from "@/lib/plural";
 
-/** What turns the picture into the page's filter. */
+/** What makes the picture the filter of the list below it. */
 export interface LatticeFilter {
   /** Keys of the rows whose names are pressed. */
   pressed: string[];
@@ -18,43 +18,34 @@ export interface LatticeFilter {
 
 /**
  * One square per thing in a list, in rows that carry a name (see
- * @/data/lattice). On its own it is a picture; with `filter`, the names are
- * toggle buttons and the squares follow the list.
+ * @/data/lattice). The names are toggle buttons and the squares follow the list.
  */
 export default function Lattice({
   model: { cols, rows, rest, summary },
   filter,
 }: {
   model: LatticeModel;
-  filter?: LatticeFilter;
+  filter: LatticeFilter;
 }) {
   const captionId = useId();
   const squares = (blocks: string[]) =>
     blocks.map((key, i) => (
-      <li key={i} className={!filter || filter.lit.has(key) ? "b" : "b off"} />
+      <li key={i} className={filter.lit.has(key) ? "b" : "b off"} />
     ));
 
   return (
     <figure
       className="lat"
       style={{ "--cols": cols } as CSSProperties}
-      {...(filter
-        ? { "aria-labelledby": captionId }
-        : { role: "img", "aria-label": summary })}
+      aria-labelledby={captionId}
     >
-      {filter && (
-        <figcaption className="vh" id={captionId}>
-          {summary}
-        </figcaption>
-      )}
-      <div className="lat-in" aria-hidden={!filter || undefined}>
+      <figcaption className="vh" id={captionId}>
+        {summary}
+      </figcaption>
+      <div className="lat-in">
         {rows.map(row => (
           <div key={row.key} className="lat-row">
-            {filter ? (
-              <RowButton row={row} filter={filter} />
-            ) : (
-              <p className="lat-k">{row.label}</p>
-            )}
+            <RowButton row={row} filter={filter} />
             <ul className="lat-run" aria-hidden="true">
               {squares(row.blocks)}
             </ul>

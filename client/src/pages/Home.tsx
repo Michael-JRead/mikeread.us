@@ -1,6 +1,6 @@
 import Page from "@/components/Page";
 import Career from "@/components/home/Career";
-import Example from "@/components/home/Example";
+import Company from "@/components/home/Company";
 import Hero from "@/components/home/Hero";
 import Record from "@/components/home/Record";
 import Tiles from "@/components/home/Tiles";
@@ -12,7 +12,7 @@ export default function Home() {
     <Page current="/" className="home">
       <Hero />
       <Record />
-      <Example />
+      <Company />
       <Tiles />
       <Career />
     </Page>

@@ -1,6 +1,6 @@
 /* The site's styles, one file per layer of the design, in this order. A class says
    which part it belongs to:
-   hero- rec- ex- tile- road- cred- (home), lat- (the lattice), end- foot (every page),
+   hero- rec- sv- (the severity bar) co- (the company) tile- road- cred- (home), lat- (the lattice), end- foot (every page),
    mast- idx- (the CVE ledger and Hack The Box), ref- (case studies, credentials,
    blog), art- (write-ups and posts), lost- (404). */
 

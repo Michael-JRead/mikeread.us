@@ -53,7 +53,8 @@
   --red: #d4241c;
   --red-deep: #a61912;
   --signal: #ff5a4d;
-  /* severity and difficulty in a row's score square: how much red = how severe. The number is always printed on it. */
+  /* severity and difficulty, in a row's score square and in the home page's severity bar: how much red = how severe.
+     The number or the word is always printed on it or under it. */
   --r4: #d4241c;
   --r3: #e4675e;
   --r2: #efa9a1;

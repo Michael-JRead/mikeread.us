@@ -3,15 +3,15 @@
 // (see client/src/virtual.d.ts) and take only the types from here.
 
 import {
+  bandCounts,
   cveIdsOf,
-  cveScoreOf,
   matchesVendor,
   publishedFindings,
   vendorCounts,
+  type BandCount,
   type PublishedFinding,
   type VendorInfo,
 } from "./cve";
-import { EXAMPLE_CVE, type ExampleCve } from "./featured";
 import { cveLattice, type LatticeModel } from "./lattice";
 import { DISCLOSURES, VENDORS } from "./offsec";
 import { CERTIFICATIONS } from "./siteContent";
@@ -90,21 +90,15 @@ function ledgerProblems(findings: PublishedFinding[]): string[] {
   return problems;
 }
 
-/** The ledger as a picture, and the one CVE the home page explains. */
-export function record(): { lattice: LatticeModel; example: ExampleCve } {
+/** The ledger as a picture. */
+export function record(): LatticeModel {
   const { findings, products } = ledgerData();
-  const row = findings.find(d => cveIdsOf(d).includes(EXAMPLE_CVE));
-  const score = row && cveScoreOf(row, EXAMPLE_CVE)?.score;
-  // The home page's sentence and drawing are about this product.
-  if (!score || row.vendor !== "Apache Pulsar")
-    throw new Error(
-      `client/src/data/featured.ts names ${EXAMPLE_CVE}, which is not a scored Apache Pulsar CVE in client/src/data/offsec.ts. Fix the ID, or write and draw the example again (client/src/components/home/Example.tsx).`
-    );
-  return {
-    lattice: cveLattice(findings, vendorCounts(findings, products)),
-    example: { id: EXAMPLE_CVE, score },
-  };
+  return cveLattice(findings, vendorCounts(findings, products));
 }
+
+/** The home page's severity bar. */
+export const severityCounts = (): BandCount[] =>
+  bandCounts(ledgerData().findings);
 
 export function siteFacts(): SiteFacts {
   const { findings, products } = ledgerData();

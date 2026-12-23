@@ -15,8 +15,7 @@ Important paths:
 
 - App HTML template: `client/index.html`
 - Main content data: `client/src/data/siteContent.ts`
-- CVE ledger: `client/src/data/offsec.ts` (`client/src/data/featured.ts` names the
-  one the home page explains)
+- CVE ledger: `client/src/data/offsec.ts`
 - Routes: `client/src/routes.tsx`
 - Page titles: `client/src/lib/titles.ts`; descriptions, structured data and the
   list of prerendered pages: `client/src/lib/head.ts`
@@ -63,7 +62,7 @@ filters in the query string (`query` in `routes.tsx`) or an unknown path, it ren
 from scratch instead.
 
 Numbers such as the CVE count are never typed: pages import them from
-`virtual:site-facts` (see `client/src/virtual.d.ts`), which
+`virtual:site-facts` or `virtual:severity` (see `client/src/virtual.d.ts`), which
 `scripts/vite-site-data.ts` works out from the data files. On the home page, put
 each one inside an element with a `data-fact` attribute so the build can check it.
 
@@ -155,8 +154,14 @@ Add a row to `DISCLOSURES` in `client/src/data/offsec.ts`:
   rating, leave `cveScores` out and put the word in `severity`; if CISA added the
   score, add `source: "cisa"` and the project's own word as `vendorRating`.
 
-Every count, list of products and picture made of squares on the site updates itself,
-and so do the page descriptions. That goes for everything below too.
+Every count, list of products and picture made of squares on the site, and the
+severity bar on the home page, update themselves, and so do the page descriptions. That goes for everything below too.
+
+### Change what the home page says about the company
+
+The text and the example are written by hand in
+`client/src/components/home/Company.tsx`. Keep them to what the company's own site says
+in public.
 
 ### Add a Hack The Box write-up
 

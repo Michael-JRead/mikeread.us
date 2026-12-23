@@ -1,6 +1,6 @@
 /* ---------- 7 INSIDE PAGES: masthead, the filterable index (ledger and Hack The Box), their sections ---------- */
 /* MASTHEAD. Every inside page opens with one block in the colour of the home block that leads to it:
-   ink for the ledger and Hack The Box (the count and the lattice, exactly as on home), white for credentials,
+   ink for the ledger and Hack The Box (the count exactly as on home, and the lattice), white for credentials,
    sand for case studies, paper for reading pages. */
 .mast > .wrap {
   padding-block: var(--pad-ref);

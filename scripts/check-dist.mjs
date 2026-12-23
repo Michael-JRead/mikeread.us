@@ -73,7 +73,7 @@ const { EXPERIENCES, ORIGIN, PAGES, REDIRECTS, SITE_META, addressOf } =
   await import(
     pathToFileURL(path.join(root, "dist", "ssr", "entry-server.js")).href
   );
-const { siteFacts } = await load("client/src/data/facts.ts");
+const { siteFacts, severityCounts } = await load("client/src/data/facts.ts");
 const facts = siteFacts();
 
 // ---------------------------------------------------------------------------
@@ -285,7 +285,13 @@ for (const id of HOME_ANCHORS)
 // ---------------------------------------------------------------------------
 // Numbers. A page marks each one with data-fact, and it has to match the data.
 
-const FACTS = { "cve-ids": facts.cveIdCount, products: facts.productCount };
+const severity = severityCounts();
+const FACTS = {
+  "cve-ids": facts.cveIdCount,
+  ...Object.fromEntries(
+    severity.map(({ band, count }) => [`cves-${band.toLowerCase()}`, count])
+  ),
+};
 for (const [name, value] of Object.entries(FACTS)) {
   const shown = [
     ...home.html.matchAll(new RegExp(`data-fact="${name}"[^>]*>([^<]*)<`, "g")),
@@ -294,14 +300,14 @@ for (const [name, value] of Object.entries(FACTS)) {
     problem(
       home.file,
       `does not show the ${name} count`,
-      `print it from virtual:site-facts inside an element with data-fact="${name}".`
+      `print it from virtual:site-facts or virtual:severity inside an element with data-fact="${name}".`
     );
   for (const text of shown)
     if (text !== String(value))
       problem(
         home.file,
         `shows "${text}" for ${name}, but the data gives ${value}`,
-        "print the value from virtual:site-facts instead of typing it."
+        "print the value from virtual:site-facts or virtual:severity instead of typing it."
       );
 }
 
