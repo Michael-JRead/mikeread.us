@@ -698,8 +698,11 @@
   font-weight: inherit;
   overflow: hidden;
 }
+/* The window onto two digits, one above the other. They start at its top edge: centred, as Safari
+   does with align-content on a block, half of each would show */
 .co-n .co-w {
   display: block;
+  align-content: start;
 }
 /* Its window opens at the seam itself, so the 5 comes straight out of the slab */
 .co-w {
