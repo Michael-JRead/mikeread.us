@@ -263,6 +263,30 @@ export const DISCLOSURES: Disclosure[] = [
     ],
   },
   {
+    title:
+      "Apache Artemis: one STOMP frame that never ends, sent before login, ties up a CPU core and exhausts the broker's memory",
+    short: "Unauthenticated STOMP frame that never ends → pinned CPU core and broker out of memory",
+    vendor: "Apache ActiveMQ Artemis",
+    cwe: "CWE-770",
+    type: "Denial of service (unauthenticated remote client)",
+    // Apache rates it "important" in words; the record carries no CVSS yet.
+    severity: "Important",
+    ref: "CVE-2026-97153",
+    tagline:
+      "Artemis's STOMP decoder had no limit on the size of a frame and, past the first 1 KiB, re-copied everything it had buffered on every network read. A client that had not logged in could open one connection and send a frame that never ends: in small segments the copying costs quadratic CPU on a broker thread, and at any segment size the buffer grows until the broker runs out of memory. The CVE also covers an oversized content-length header. Affects Apache Artemis 2.50.0 through 2.57.0 and Apache ActiveMQ Artemis 1.0.0 through 2.44.0; fixed in 2.58.0.",
+    links: [
+      { label: "CVE-2026-97153", url: "https://www.cve.org/CVERecord?id=CVE-2026-97153" },
+      { label: "NVD", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-97153" },
+      { label: "Apache advisory", url: "https://lists.apache.org/thread.html/sknfqz7n05lvjkq5rrz8csspsfj1qj8o" },
+    ],
+    summary: [
+      "Discovered and responsibly disclosed privately to the Apache security team",
+      "Once a frame passed 1 KiB, StompDecoder.decode() called resizeWorking() on every read, which allocated a buffer of the exact new size and copied the whole accumulated frame into it, with no growth factor and no maximum frame size; decoding runs before authentication, so an unterminated CONNECT frame is enough",
+      "Demonstrated live on 2.44.0: 16 MB of one unterminated frame, sent in small paced segments, held about a full CPU core for roughly 15 seconds; in a benchmark of the same loop, doubling the frame size made the copying take about four times as long",
+      "Affects Apache Artemis 2.50.0 through 2.57.0 and Apache ActiveMQ Artemis 1.0.0 through 2.44.0. 2.58.0 limits a frame to 4 KiB before login and 1 MiB after it by default, and gives the buffer room to grow, so it is no longer copied on every read",
+    ],
+  },
+  {
     title: "Apache ActiveMQ Artemis: JMS/Core message-selector LIKE ReDoS (super-linear CPU DoS)",
     short: "JMS/Core message-selector LIKE ReDoS (super-linear CPU DoS)",
     vendor: "Apache ActiveMQ Artemis",

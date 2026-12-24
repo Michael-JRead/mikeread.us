@@ -14,11 +14,11 @@ import {
 } from "@/data/cve";
 import { plural } from "@/lib/plural";
 import {
-  VENDOR_RATING_TIP,
   cisaTip,
   extraRecords,
   productOf,
   scoreSentence,
+  unscoredTip,
 } from "./ledger";
 
 /** Where the score beside a CVE ID comes from. */
@@ -34,22 +34,28 @@ function ScoreNote({ d, id }: { d: PublishedFinding; id: string }) {
       </>
     );
   }
-  if (bandOfWord(vendorWordOf(d)))
-    return <Toggletip word="Vendor rating" text={VENDOR_RATING_TIP} />;
-  return "Not scored";
+  const word = vendorWordOf(d);
+  if (word && bandOfWord(word))
+    return (
+      <>
+        <span className="vh">Severity </span>
+        {`${bandOfId(d, id)} · `}
+        <Toggletip word="No score yet" text={unscoredTip(word)} />
+      </>
+    );
+  return "No score yet";
 }
 
-/** A CVE ID with the score in its own record or, without one, the vendor's word. */
+/** A CVE ID with the score in its own record: a dash in the severity's colour until there is one. */
 export function IdLine({ d, id }: { d: PublishedFinding; id: string }) {
   const score = cveScoreOf(d, id);
-  const word = vendorWordOf(d);
   return (
     <div className="idx-id" id={id} data-band={bandOfId(d, id)}>
       {score ? (
         <span className="idx-score">{score.score.toFixed(1)}</span>
       ) : (
-        <span className="idx-score idx-score--word">
-          {bandOfWord(word) ? word : "n/a"}
+        <span className="idx-score" aria-hidden="true">
+          –
         </span>
       )}
       <span className="idx-idt">
