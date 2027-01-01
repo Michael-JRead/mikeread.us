@@ -40,13 +40,13 @@ function ScoreNote({ d, id }: { d: PublishedFinding; id: string }) {
       <>
         <span className="vh">Severity </span>
         {`${bandOfId(d, id)} · `}
-        <Toggletip word="No score yet" text={unscoredTip(word)} />
+        <Toggletip word="Vendor rating" text={unscoredTip(word)} />
       </>
     );
-  return "No score yet";
+  return "No score";
 }
 
-/** A CVE ID with the score in its own record: a dash in the severity's colour until there is one. */
+/** A CVE ID with the score in its own record: a dash in the severity's colour where there is none. */
 export function IdLine({ d, id }: { d: PublishedFinding; id: string }) {
   const score = cveScoreOf(d, id);
   return (

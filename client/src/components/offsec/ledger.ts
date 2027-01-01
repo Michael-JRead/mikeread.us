@@ -116,7 +116,7 @@ export function sortRows(rows: PublishedFinding[], sort: SortKey) {
 // Where a score comes from
 
 export const unscoredTip = (word: string) =>
-  `No CVSS score is published yet. The vendor rates it ${word}.`;
+  `The CVE record has no usable CVSS score. The vendor rates it ${word}.`;
 
 export const cisaTip = ({ vendorRating }: CvssScore) =>
   `Scored by CISA in the CVE record. The vendor rates it ${vendorRating ?? "in words only"}.`;
@@ -132,6 +132,6 @@ export function scoreSentence(d: PublishedFinding, id: string): string {
   }
   const word = vendorWordOf(d);
   if (bandOfWord(word))
-    return `${id}: no CVSS score is published yet; the vendor rates it ${word}.`;
-  return `${id}: no CVSS score is published yet.`;
+    return `${id}: the CVE record has no usable CVSS score; the vendor rates it ${word}.`;
+  return `${id}: the CVE record has no usable CVSS score.`;
 }

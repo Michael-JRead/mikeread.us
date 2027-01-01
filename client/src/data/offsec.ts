@@ -269,9 +269,12 @@ export const DISCLOSURES: Disclosure[] = [
     vendor: "Apache ActiveMQ Artemis",
     cwe: "CWE-770",
     type: "Denial of service (unauthenticated remote client)",
-    // Apache rates it "important" in words; the record carries no CVSS yet.
+    // Apache rates it "important" in words; the score is CISA's, added to the same record.
     severity: "Important",
     ref: "CVE-2026-97153",
+    cveScores: {
+      "CVE-2026-97153": { score: 7.5, version: "3.1", source: "cisa", vendorRating: "Important" },
+    },
     tagline:
       "Artemis's STOMP decoder had no limit on the size of a frame and, past the first 1 KiB, re-copied everything it had buffered on every network read. A client that had not logged in could open one connection and send a frame that never ends: in small segments the copying costs quadratic CPU on a broker thread, and at any segment size the buffer grows until the broker runs out of memory. The CVE also covers an oversized content-length header. Affects Apache Artemis 2.50.0 through 2.57.0 and Apache ActiveMQ Artemis 1.0.0 through 2.44.0; fixed in 2.58.0.",
     links: [
